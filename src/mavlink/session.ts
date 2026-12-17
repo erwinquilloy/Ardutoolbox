@@ -1,9 +1,12 @@
 import type { Link } from "../link/Link";
 import { MAV_CMD_DO_SEND_BANNER, detectFirmware, type FirmwareInfo } from "../firmware/detect";
 import {
-  MSG, MavParser, decodeAttitude, decodeHeartbeat, decodeStatusText,
-  encodeCommandLong, encodeV2, type Attitude, type Heartbeat,
+  MSG, MavParser, decodeAttitude, decodeHeartbeat, decodeParamValue, decodeStatusText,
+  encodeCommandLong, encodeParamRequestList, encodeParamRequestRead, encodeParamSet, encodeV2,
+  type Attitude, type Heartbeat,
 } from "./codec";
+
+export interface Param { name: string; value: number; type: number; index: number }
 
 export interface SessionState {
   heartbeat?: Heartbeat;
@@ -12,17 +15,42 @@ export interface SessionState {
   banner: string[];
   firmware: FirmwareInfo;
   attitude?: Attitude;
+  params: Map<string, Param>;
+  paramCount: number;
+  paramsLoading: boolean;
+  /** Bumps whenever a parameter changes, so views can memoise on it (the Map itself is mutated in place). */
+  paramsRev: number;
 }
 
-/** Talks MAVLink over any Link: tracks the vehicle, collects the banner, identifies the firmware. */
+export interface SessionOptions {
+  /** Silence (ms) that ends a parameter download pass. */
+  quietMs?: number;
+  /** Wait (ms) for a PARAM_SET echo before retrying. */
+  setTimeoutMs?: number;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Talks MAVLink over any Link: tracks the vehicle, identifies the firmware, reads and writes parameters. */
 export class MavSession {
-  state: SessionState = { banner: [], firmware: { flavor: "unknown", vehicle: "Unknown" } };
+  state: SessionState = {
+    banner: [], firmware: { flavor: "unknown", vehicle: "Unknown" },
+    params: new Map(), paramCount: 0, paramsLoading: false, paramsRev: 0,
+  };
   private parser = new MavParser();
   private seq = 0;
   private off?: () => void;
   private listeners = new Set<(s: SessionState) => void>();
+  private seenIndex = new Set<number>();
+  private lastParamAt = 0;
+  private waiters = new Map<string, (p: Param) => void>();
+  private quietMs: number;
+  private setTimeoutMs: number;
 
-  constructor(private link: Link) {}
+  constructor(private link: Link, opts: SessionOptions = {}) {
+    this.quietMs = opts.quietMs ?? 1500;
+    this.setTimeoutMs = opts.setTimeoutMs ?? 1000;
+  }
 
   async start() {
     await this.link.open();
@@ -31,16 +59,63 @@ export class MavSession {
   async stop() { this.off?.(); await this.link.close(); }
   subscribe(cb: (s: SessionState) => void) { this.listeners.add(cb); return () => this.listeners.delete(cb); }
 
+  private get target() { return [this.state.sysid ?? 1, this.state.compid ?? 1] as const; }
+
   /** Ask the FC to replay its boot banner (what Mission Planner's Messages tab shows). */
   async requestBanner() {
     this.state.banner = [];
     await this.send(MSG.COMMAND_LONG, encodeCommandLong({
-      command: MAV_CMD_DO_SEND_BANNER, params: [], targetSystem: this.state.sysid ?? 1, targetComponent: this.state.compid ?? 1,
+      command: MAV_CMD_DO_SEND_BANNER, params: [], targetSystem: this.target[0], targetComponent: this.target[1],
     }));
+  }
+
+  /** Download every parameter: one full-list pass, then re-request any indexes that were dropped. */
+  async readAllParams(): Promise<void> {
+    this.state.params = new Map(); this.state.paramCount = 0; this.state.paramsRev++; this.seenIndex = new Set();
+    this.state.paramsLoading = true; this.emit();
+    try {
+      await this.send(MSG.PARAM_REQUEST_LIST, encodeParamRequestList(...this.target));
+      await this.waitQuiet();
+      for (let round = 0; round < 4; round++) {
+        const missing: number[] = [];
+        for (let i = 0; i < this.state.paramCount; i++) if (!this.seenIndex.has(i)) missing.push(i);
+        if (missing.length === 0) break;
+        for (const i of missing) { await this.send(MSG.PARAM_REQUEST_READ, encodeParamRequestRead(...this.target, "", i)); await sleep(2); }
+        await this.waitQuiet();
+      }
+      if (this.state.params.size === 0) throw new Error("No parameters received from the flight controller");
+    } finally { this.state.paramsLoading = false; this.emit(); }
+  }
+
+  /** Write one parameter and read back what the FC actually stored. */
+  async setParam(name: string, value: number): Promise<Param> {
+    const cur = this.state.params.get(name);
+    if (!cur) throw new Error(`Unknown parameter ${name}`);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const echo = new Promise<Param>((res) => this.waiters.set(name, res));
+      await this.send(MSG.PARAM_SET, encodeParamSet(...this.target, name, value, cur.type));
+      const got = await Promise.race([echo, sleep(this.setTimeoutMs).then(() => undefined)]);
+      this.waiters.delete(name);
+      if (got) return got;
+    }
+    throw new Error(`No reply writing ${name}`);
+  }
+
+  private async waitQuiet() {
+    this.lastParamAt = Date.now();
+    while (Date.now() - this.lastParamAt < this.quietMs) {
+      if (this.state.paramCount > 0 && this.seenIndex.size >= this.state.paramCount) return;
+      await sleep(10);
+    }
   }
 
   private send(msgid: number, payload: Uint8Array) {
     return this.link.write(encodeV2(msgid, payload, this.seq++ & 0xff));
+  }
+
+  private emit() {
+    this.state = { ...this.state };
+    this.listeners.forEach((cb) => cb(this.state));
   }
 
   private ingest(data: Uint8Array) {
@@ -54,9 +129,17 @@ export class MavSession {
         this.state.firmware = detectFirmware(this.state.banner);
       } else if (f.msgid === MSG.ATTITUDE) {
         this.state.attitude = decodeAttitude(f.payload);
+      } else if (f.msgid === MSG.PARAM_VALUE) {
+        const v = decodeParamValue(f.payload);
+        const p: Param = { name: v.name, value: v.value, type: v.type, index: v.index };
+        this.state.params.set(v.name, p);
+        this.state.paramCount = v.count;
+        this.state.paramsRev++;
+        if (v.index !== 0xffff) this.seenIndex.add(v.index); // 0xFFFF = unsolicited echo of a PARAM_SET
+        this.lastParamAt = Date.now();
+        this.waiters.get(v.name)?.(p);
       }
     }
-    this.state = { ...this.state };
-    this.listeners.forEach((cb) => cb(this.state));
+    this.emit();
   }
 }

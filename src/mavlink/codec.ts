@@ -2,15 +2,19 @@
 
 export const MSG = {
   HEARTBEAT: 0,
+  PARAM_REQUEST_READ: 20,
+  PARAM_REQUEST_LIST: 21,
+  PARAM_VALUE: 22,
+  PARAM_SET: 23,
   ATTITUDE: 30,
   COMMAND_LONG: 76,
   STATUSTEXT: 253,
 } as const;
 
 /** CRC_EXTRA seeds from the MAVLink common dialect. Unknown ids are skipped, as their CRC can't be checked. */
-const CRC_EXTRA: Record<number, number> = { 0: 50, 30: 39, 76: 152, 253: 83 };
+const CRC_EXTRA: Record<number, number> = { 0: 50, 20: 214, 21: 159, 22: 220, 23: 168, 30: 39, 76: 152, 253: 83 };
 /** Full v2 payload sizes (including extension fields). */
-const PAYLOAD_LEN: Record<number, number> = { 0: 9, 30: 28, 76: 33, 253: 54 };
+const PAYLOAD_LEN: Record<number, number> = { 0: 9, 20: 20, 21: 2, 22: 25, 23: 23, 30: 28, 76: 33, 253: 54 };
 
 export interface Frame {
   version: 1 | 2;
@@ -141,4 +145,54 @@ export function decodeCommandLong(p: Uint8Array): CommandLong {
     params: Array.from({ length: 7 }, (_, i) => v.getFloat32(i * 4, true)),
     command: v.getUint16(28, true), targetSystem: p[30], targetComponent: p[31],
   };
+}
+
+// ---- parameters ----
+
+/** MAV_PARAM_TYPE values ArduPilot uses. */
+export const PARAM_TYPE = { UINT8: 1, INT8: 2, UINT16: 3, INT16: 4, UINT32: 5, INT32: 6, REAL32: 9 } as const;
+
+const readId = (b: Uint8Array) => {
+  const end = b.indexOf(0);
+  return new TextDecoder().decode(end < 0 ? b : b.subarray(0, end));
+};
+const writeId = (p: Uint8Array, off: number, name: string) => p.set(new TextEncoder().encode(name).subarray(0, 16), off);
+
+export interface ParamValue { name: string; value: number; type: number; count: number; index: number }
+export function decodeParamValue(p: Uint8Array): ParamValue {
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return { value: v.getFloat32(0, true), count: v.getUint16(4, true), index: v.getUint16(6, true), name: readId(p.subarray(8, 24)), type: p[24] };
+}
+export function encodeParamValue(x: ParamValue): Uint8Array {
+  const p = new Uint8Array(25);
+  const v = new DataView(p.buffer);
+  v.setFloat32(0, x.value, true); v.setUint16(4, x.count, true); v.setUint16(6, x.index, true);
+  writeId(p, 8, x.name); p[24] = x.type;
+  return p;
+}
+
+export function encodeParamRequestList(targetSystem: number, targetComponent: number): Uint8Array {
+  return Uint8Array.from([targetSystem, targetComponent]);
+}
+export function decodeTarget(p: Uint8Array) { return { targetSystem: p[0], targetComponent: p[1] }; }
+
+/** Read by name, or by index when name is empty. */
+export function encodeParamRequestRead(targetSystem: number, targetComponent: number, name: string, index = -1): Uint8Array {
+  const p = new Uint8Array(20);
+  new DataView(p.buffer).setInt16(0, name ? -1 : index, true);
+  p[2] = targetSystem; p[3] = targetComponent; writeId(p, 4, name);
+  return p;
+}
+export function decodeParamRequestRead(p: Uint8Array) {
+  return { index: new DataView(p.buffer, p.byteOffset, p.byteLength).getInt16(0, true), name: readId(p.subarray(4, 20)) };
+}
+
+export function encodeParamSet(targetSystem: number, targetComponent: number, name: string, value: number, type: number): Uint8Array {
+  const p = new Uint8Array(23);
+  new DataView(p.buffer).setFloat32(0, value, true);
+  p[4] = targetSystem; p[5] = targetComponent; writeId(p, 6, name); p[22] = type;
+  return p;
+}
+export function decodeParamSet(p: Uint8Array) {
+  return { value: new DataView(p.buffer, p.byteOffset, p.byteLength).getFloat32(0, true), name: readId(p.subarray(6, 22)), type: p[22] };
 }

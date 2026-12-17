@@ -3,6 +3,7 @@ import { availableLinks, type Link } from "./link/Link";
 import { MockLink } from "./link/MockLink";
 import { WebSerialLink } from "./link/WebSerialLink";
 import { MavSession, type SessionState } from "./mavlink/session";
+import { ParamsPanel } from "./params/ParamsPanel";
 
 const flavorLabel = { stratos: "Stratos firmware", upstream: "Upstream ArduPilot", unknown: "Unknown firmware" };
 
@@ -49,6 +50,7 @@ export function App() {
             <p>Roll {(state.attitude.roll * 57.3).toFixed(0)}° Pitch {(state.attitude.pitch * 57.3).toFixed(0)}°</p>
           )}
           <details><summary>Messages</summary><pre>{state?.banner.join("\n")}</pre></details>
+          {session.current && state && <ParamsPanel session={session.current} state={state} />}
         </section>
       )}
     </main>

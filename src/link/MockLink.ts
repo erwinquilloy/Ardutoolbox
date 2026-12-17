@@ -1,5 +1,8 @@
 import type { Link } from "./Link";
-import { MSG, MavParser, decodeCommandLong, encodeAttitude, encodeHeartbeat, encodeStatusText, encodeV2 } from "../mavlink/codec";
+import {
+  MSG, MavParser, PARAM_TYPE, decodeCommandLong, decodeParamRequestRead, decodeParamSet,
+  encodeAttitude, encodeHeartbeat, encodeParamValue, encodeStatusText, encodeV2,
+} from "../mavlink/codec";
 import { MAV_CMD_DO_SEND_BANNER } from "../firmware/detect";
 
 /** A scripted fake FC: heartbeats, a moving attitude, and a banner on request. For UI work without hardware. */
@@ -9,6 +12,14 @@ export class MockLink implements Link {
   private parser = new MavParser();
   private timer?: ReturnType<typeof setInterval>;
   private seq = 0;
+  /** name, value, type */
+  params: [string, number, number][] = [
+    ["ARMING_CHECK", 1, PARAM_TYPE.INT32], ["FLTMODE1", 0, PARAM_TYPE.INT8], ["FLTMODE2", 5, PARAM_TYPE.INT8],
+    ["LIM_ROLL_CD", 4500, PARAM_TYPE.INT16], ["LIM_PITCH_MAX", 2000, PARAM_TYPE.INT16],
+    ["RLL2SRV_P", 0.9, PARAM_TYPE.REAL32], ["ARSPD_FBW_MIN", 9, PARAM_TYPE.INT8], ["STRATOS_MODE", 1, PARAM_TYPE.INT8],
+  ];
+  /** Indexes the first full-list pass "loses", to exercise re-requests. */
+  dropOnList = new Set<number>();
   constructor(private banner = ["ArduPlane V4.5.7 (a1b2c3d4)", "ChibiOS: 1234abcd", "Stratos build 12"]) {}
 
   async open() {
@@ -23,9 +34,25 @@ export class MockLink implements Link {
     for (const f of this.parser.push(data)) {
       if (f.msgid === MSG.COMMAND_LONG && decodeCommandLong(f.payload).command === MAV_CMD_DO_SEND_BANNER)
         for (const line of this.banner) this.emit(this.frame(MSG.STATUSTEXT, encodeStatusText(6, line)));
+      if (f.msgid === MSG.PARAM_REQUEST_LIST)
+        this.params.forEach((_, i) => { if (!this.dropOnList.has(i)) this.sendParam(i); });
+      if (f.msgid === MSG.PARAM_REQUEST_READ) {
+        const r = decodeParamRequestRead(f.payload);
+        const i = r.name ? this.params.findIndex((p) => p[0] === r.name) : r.index;
+        if (this.params[i]) this.sendParam(i);
+      }
+      if (f.msgid === MSG.PARAM_SET) {
+        const s = decodeParamSet(f.payload);
+        const i = this.params.findIndex((p) => p[0] === s.name);
+        if (i >= 0) { this.params[i][1] = s.value; this.sendParam(i, 0xffff); }
+      }
     }
   }
   onData(cb: (d: Uint8Array) => void) { this.subs.add(cb); return () => this.subs.delete(cb); }
+  private sendParam(i: number, index = i) {
+    const [name, value, type] = this.params[i];
+    this.emit(this.frame(MSG.PARAM_VALUE, encodeParamValue({ name, value, type, count: this.params.length, index })));
+  }
   private frame(id: number, p: Uint8Array) { return encodeV2(id, p, this.seq++ & 0xff, 1, 1); }
   emit(data: Uint8Array) { this.subs.forEach((cb) => cb(data)); }
 }

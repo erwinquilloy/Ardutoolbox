@@ -27,9 +27,14 @@ editing for advanced users.
   matching the detected board ID. Refuse to flash while armed. Flashing is built last (riskiest).
 
 ## Status
-MAVLink v1/v2 codec (heartbeat, statustext, attitude, command_long), MavSession, WebSerialLink, a scripted MockLink FC, banner detection and a connection screen (USB or Demo aircraft) that shows Stratos or upstream. Tests cover codec, detection and session.
-The manifest and metadata URLs were written from memory and are unverified. Serial has not been tried on a real FC or SITL.
-Not built yet: params, wizard, 3D model, UDP/TCP, missions, flashing.
+Done: MAVLink v1/v2 codec (heartbeat, statustext, attitude, command_long, param_request_list/read, param_value, param_set),
+MavSession, WebSerialLink, scripted MockLink FC (incl. params, dropped-index recovery), banner detection, connection screen,
+parameters: full download with re-request of dropped indexes, verified writes (read back, shows if FC kept a different value),
+searchable editor, enum dropdowns and range warnings from metadata, .param export, .param import with diff and confirm.
+Tests: codec, detection, session, parfile, metadata, params over MockLink (18).
+Unverified: manifest and metadata URLs (written from memory; autotest.ardupilot.org may also lack CORS headers, so the app
+offers "Load metadata file"). CRC_EXTRA seeds are from memory. Serial has never run against a real FC or SITL.
+Not built yet: wizard, 3D model, UDP/TCP, missions, flashing.
 
 ## Open questions
 1. Exact Stratos banner text (paste the Mission Planner Messages-tab lines).
@@ -38,7 +43,7 @@ Not built yet: params, wizard, 3D model, UDP/TCP, missions, flashing.
 
 ## Planned order
 1. (done) MAVLink layer + Web Serial + connection screen.
-2. Parameter read/write and editor using metadata.
+2. (done) Parameter read/write and editor using metadata.
 3. Setup wizard with the 3D model.
 4. UDP/TCP (desktop wrapper).
 5. Mission editor.
