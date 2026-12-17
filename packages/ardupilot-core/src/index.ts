@@ -42,3 +42,5 @@ export {
 export { GCS_DRONECAN_NODE_ID } from './runtime-can-bus-service.js'
 export { AdapterCanBus } from './adapter-can-bus.js'
 export { createDemoSlcanIo } from './demo-slcan.js'
+export { MissionService, MissionError, describeMissionResult } from './runtime-mission-service.js'
+export type { MissionItem, MissionServiceOptions } from './runtime-mission-service.js'
