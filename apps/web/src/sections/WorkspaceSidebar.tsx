@@ -25,19 +25,19 @@ export interface WorkspaceSidebarProps {
 // configure the hardware, tune it, then keep a record and update firmware. A view not listed here falls into "More",
 // so a tab added later is never lost.
 const NAV_GROUPS: { label: string; ids: readonly string[] }[] = [
-  { label: 'Overview', ids: ['setup', 'guided-setup'] },
+  { label: 'Start', ids: ['flash', 'elrs-flash', 'config', 'guided-setup'] },
+  { label: 'Ports', ids: ['ports'] },
   { label: 'Get ready to fly', ids: ['receiver', 'modes', 'motors', 'failsafe', 'power'] },
-  { label: 'Hardware', ids: ['ports', 'servos', 'peripherals', 'osd', 'config', 'rc-mixer'] },
+  { label: 'Hardware', ids: ['servos', 'peripherals', 'osd', 'rc-mixer'] },
   { label: 'Tune', ids: ['tuning'] },
-  { label: 'Records', ids: ['logs', 'parameters', 'can'] },
-  { label: 'Firmware', ids: ['flash', 'elrs-flash'] }
+  { label: 'Records', ids: ['logs', 'parameters', 'can'] }
 ]
 
 // Logs is not a page of this app: it opens the Ardutoolbox Log Analyzer, which runs in the browser on the tools site.
 const LOG_ANALYZER_URL = 'https://erwinquilloy.github.io/ardupilot-tools/log-analyzer.html'
 
 // Ardutoolbox's own tab names.
-const NAV_LABELS: Record<string, string> = { flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Input', setup: 'Status' }
+const NAV_LABELS: Record<string, string> = { flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs', setup: 'Status' }
 
 function groupViews(views: readonly AppViewDescriptor[]) {
   const placed = new Set<string>()
@@ -81,7 +81,6 @@ export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, 
         <nav className="workspace-nav workspace-nav--flat" aria-label="Configurator tabs">
           {groupViews(visibleAppViews).map((group) => (
             <div key={group.label} className="workspace-nav__group" role="group" aria-label={group.label}>
-              <div className="workspace-nav__group-label">{group.label}</div>
               {group.items.map((view) => view.id === 'logs' ? (
                 <a
                   key={view.id}
