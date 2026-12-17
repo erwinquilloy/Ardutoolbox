@@ -14,10 +14,12 @@ export interface Recipe {
   writes: Write[];
   /** The FC must reboot before the change takes effect. */
   reboot?: boolean;
+  /** Shown while some of the params don't exist yet (they appear only after the first step and a restart). */
+  followUp?: string;
 }
 
 export type ModelKind =
-  | { type: "plane" | "wing" | "vtail" }
+  | { type: "plane" | "wing" | "wingsplit" | "vtail" | "tilttri" }
   | { type: "multi"; arms: number; plus: boolean };
 
 export interface FrameOption { id: string; label: string; vehicle: Vehicle; model: ModelKind; recipe: Recipe }
@@ -26,7 +28,7 @@ const w = (name: string, value: number): Write => ({ name, value });
 
 // ArduPilot SERVOn_FUNCTION: 4 aileron, 19 elevator, 21 rudder, 70 throttle,
 // 77/78 elevon left/right, 79/80 v-tail left/right.
-const planeFrame = (id: string, label: string, type: "plane" | "wing" | "vtail", servos: number[], blurb: string): FrameOption => ({
+const planeFrame = (id: string, label: string, type: "plane" | "wing" | "wingsplit" | "vtail", servos: number[], blurb: string): FrameOption => ({
   id, label, vehicle: "Plane", model: { type },
   recipe: {
     id: `frame-${id}`, title: label, vehicles: ["Plane"],
@@ -48,7 +50,19 @@ const copterFrame = (id: string, label: string, cls: number, type: number, arms:
 export const FRAMES: FrameOption[] = [
   planeFrame("plane", "Conventional plane", "plane", [4, 19, 70, 21], "Ailerons, elevator, rudder and throttle."),
   planeFrame("wing", "Flying wing", "wing", [77, 78, 70], "Two elevons and throttle, no tail."),
+  planeFrame("wing-split", "Flying wing, split elevons", "wingsplit", [77, 78, 70, 77, 78],
+    "Inner and outer elevons on each side: servos 1 and 4 left, 2 and 5 right, throttle on 3."),
   planeFrame("vtail", "V-tail plane", "vtail", [4, 79, 70, 80], "Ailerons, two V-tail surfaces and throttle."),
+  {
+    id: "tilt-tri", label: "Tilt-rotor tricopter", vehicle: "Plane", model: { type: "tilttri" },
+    recipe: {
+      id: "frame-tilt-tri", title: "Tilt-rotor tricopter", vehicles: ["Plane"], reboot: true,
+      description: "Turns on the VTOL (QuadPlane) system as a tricopter with tilting motors. The flight controller must restart, " +
+        "then the rest of the VTOL settings become available.",
+      followUp: "Restart the flight controller, reconnect, then press Review again to finish. Motor outputs and the tilt servos still need assigning under Advanced.",
+      writes: [w("Q_ENABLE", 1), w("Q_FRAME_CLASS", 7), w("Q_TILT_ENABLE", 1)],
+    },
+  },
   copterFrame("quad-x", "Quad X", 1, 1, 4),
   copterFrame("quad-plus", "Quad +", 1, 0, 4),
   copterFrame("hex-x", "Hex X", 2, 1, 6),
@@ -125,9 +139,12 @@ export function detectFrame(params: Map<string, { value: number }>, vehicle: Veh
     return list.find((f) => wr(f, "FRAME_CLASS") === cls && wr(f, "FRAME_TYPE") === type) ?? list.find((f) => wr(f, "FRAME_CLASS") === cls);
   }
   if (vehicle === "Plane") {
-    const fns = new Set<number>();
-    for (let i = 1; i <= 8; i++) { const v = params.get(`SERVO${i}_FUNCTION`)?.value; if (v !== undefined) fns.add(v); }
-    const id = fns.has(77) && fns.has(78) ? "wing" : fns.has(79) || fns.has(80) ? "vtail" : fns.has(4) || fns.has(19) ? "plane" : undefined;
+    if (params.get("Q_ENABLE")?.value === 1 && params.get("Q_FRAME_CLASS")?.value === 7 && params.get("Q_TILT_ENABLE")?.value === 1)
+      return FRAMES.find((f) => f.id === "tilt-tri");
+    const fns = new Map<number, number>();
+    for (let i = 1; i <= 8; i++) { const v = params.get(`SERVO${i}_FUNCTION`)?.value; if (v !== undefined) fns.set(v, (fns.get(v) ?? 0) + 1); }
+    const n = (f: number) => fns.get(f) ?? 0;
+    const id = n(77) >= 2 && n(78) >= 2 ? "wing-split" : n(77) && n(78) ? "wing" : n(79) || n(80) ? "vtail" : n(4) || n(19) ? "plane" : undefined;
     return FRAMES.find((f) => f.id === id);
   }
   return undefined;

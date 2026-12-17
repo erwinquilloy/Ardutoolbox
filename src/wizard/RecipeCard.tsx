@@ -38,7 +38,9 @@ export function RecipeCard({ recipe, session, state, onApplied }: { recipe: Reci
           <ul style={{ margin: "8px 0" }}>
             {plan.changes.map((c) => <li key={c.name}><code>{c.name}</code>: {fmt(c.from)} → <b>{fmt(c.to)}</b></li>)}
           </ul>
-          {plan.missing.length > 0 && <p><small>Not on this firmware, skipped: {plan.missing.join(", ")}</small></p>}
+          {plan.missing.length > 0 && (recipe.followUp
+            ? <p><small>{recipe.followUp}</small></p>
+            : <p><small>Not on this firmware, skipped: {plan.missing.join(", ")}</small></p>)}
           {plan.reboot && <p><small>The flight controller needs a restart afterwards.</small></p>}
           <button disabled={busy || plan.changes.length === 0} onClick={apply}>{busy ? "Writing…" : "Apply"}</button>
         </div>

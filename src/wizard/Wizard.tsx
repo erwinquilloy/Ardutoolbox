@@ -20,7 +20,7 @@ export function Wizard({ session, state }: { session: MavSession; state: Session
   const frame: FrameOption | undefined = FRAMES.find((f) => f.id === frameId) ?? detected ?? options[0];
 
   const loaded = state.params.size > 0 && !state.paramsLoading;
-  const frameDone = !!frame && planRecipe(frame.recipe, state.params).changes.length === 0;
+  const frameDone = !!frame && (() => { const p = planRecipe(frame.recipe, state.params); return p.changes.length === 0 && p.missing.length === 0; })();
   const modes = MODE_RECIPES.filter((r) => r.vehicles.includes(vehicle));
   const modesDone = modes.some((r) => planRecipe(r, state.params).changes.length === 0);
   const safety = SAFETY_RECIPES.filter((r) => r.vehicles.includes(vehicle));

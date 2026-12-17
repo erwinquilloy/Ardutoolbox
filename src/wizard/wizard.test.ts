@@ -38,6 +38,9 @@ describe("detectFrame", () => {
   });
   it("plane by servo functions", () => {
     expect(detectFrame(P({ SERVO1_FUNCTION: 77, SERVO2_FUNCTION: 78 }), "Plane")?.id).toBe("wing");
+    expect(detectFrame(P({ SERVO1_FUNCTION: 77, SERVO2_FUNCTION: 78, SERVO4_FUNCTION: 77, SERVO5_FUNCTION: 78 }), "Plane")?.id).toBe("wing-split");
+    expect(detectFrame(P({ Q_ENABLE: 1, Q_FRAME_CLASS: 7, Q_TILT_ENABLE: 1, SERVO1_FUNCTION: 4 }), "Plane")?.id).toBe("tilt-tri");
+    expect(detectFrame(P({ Q_ENABLE: 1, Q_FRAME_CLASS: 1, SERVO1_FUNCTION: 4 }), "Plane")?.id).toBe("plane");
     expect(detectFrame(P({ SERVO1_FUNCTION: 4, SERVO2_FUNCTION: 79, SERVO4_FUNCTION: 80 }), "Plane")?.id).toBe("vtail");
     expect(detectFrame(P({ SERVO1_FUNCTION: 4, SERVO2_FUNCTION: 19 }), "Plane")?.id).toBe("plane");
     expect(detectFrame(P({}), "Plane")).toBeUndefined();
@@ -57,6 +60,23 @@ describe("applying over MockLink", () => {
     expect(res.every((r) => r.ok)).toBe(true);
     expect(planRecipe(wing, s.state.params).changes).toEqual([]);
     expect(detectFrame(s.state.params, "Plane")?.id).toBe("wing");
+    await s.stop();
+  });
+  it("tilt-rotor tricopter: first stage writes Q_ENABLE only, the rest wait for the restart", async () => {
+    const s = await boot(new MockLink());
+    const tri = FRAMES.find((f) => f.id === "tilt-tri")!.recipe;
+    const plan = planRecipe(tri, s.state.params);
+    expect(plan.changes.map((c) => c.name)).toEqual(["Q_ENABLE"]);
+    expect(plan.missing).toEqual(["Q_FRAME_CLASS", "Q_TILT_ENABLE"]);
+    expect(plan.reboot).toBe(true);
+    expect((await applyPlan(s, plan)).every((r) => r.ok)).toBe(true);
+    await s.stop();
+  });
+  it("split elevons: servos 1 and 4 left, 2 and 5 right, throttle on 3", async () => {
+    const s = await boot(new MockLink());
+    const r = FRAMES.find((f) => f.id === "wing-split")!.recipe;
+    expect((await applyPlan(s, planRecipe(r, s.state.params))).every((x) => x.ok)).toBe(true);
+    expect(detectFrame(s.state.params, "Plane")?.id).toBe("wing-split");
     await s.stop();
   });
   it("refuses to write or calibrate while armed", async () => {

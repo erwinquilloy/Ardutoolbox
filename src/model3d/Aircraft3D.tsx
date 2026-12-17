@@ -39,16 +39,50 @@ function Plane({ kind }: { kind: "plane" | "vtail" }) {
   );
 }
 
-function Wing() {
+const Disc = ({ pos, color = "#7aa7d6", r = 0.3, tilt = 0 }: { pos: [number, number, number]; color?: string; r?: number; tilt?: number }) => (
+  <group position={pos} rotation={[0, 0, tilt]}>
+    <mesh><cylinderGeometry args={[0.07, 0.07, 0.25, 12]} /><meshStandardMaterial color="#555b63" /></mesh>
+    <mesh position={[0, 0.16, 0]}><cylinderGeometry args={[r, r, 0.02, 24]} /><meshStandardMaterial color={color} transparent opacity={0.6} /></mesh>
+  </group>
+);
+
+/** Flying wing. `split` gives each side an inner and an outer elevon in different colours. */
+function Wing({ split }: { split?: boolean }) {
+  const side = (s: 1 | -1) => (
+    <group position={[-0.1, 0, 0.85 * s]} rotation={[0, -0.55 * s, 0]}>
+      <mesh><boxGeometry args={[0.8, 0.05, 1.7]} /><meshStandardMaterial color="#b9c4cf" /></mesh>
+      {split ? (
+        <>
+          <mesh position={[-0.33, 0.01, -s * 0.43]}><boxGeometry args={[0.2, 0.06, 0.8]} /><meshStandardMaterial color="#f5a524" /></mesh>
+          <mesh position={[-0.33, 0.01, s * 0.43]}><boxGeometry args={[0.2, 0.06, 0.8]} /><meshStandardMaterial color="#2f9e44" /></mesh>
+        </>
+      ) : (
+        <mesh position={[-0.33, 0.01, 0]}><boxGeometry args={[0.2, 0.06, 1.5]} /><meshStandardMaterial color="#e5484d" /></mesh>
+      )}
+    </group>
+  );
   return (
     <>
       <mesh rotation={[0, 0, Math.PI / 2]} position={[0.1, 0, 0]}><cylinderGeometry args={[0.1, 0.1, 0.9, 16]} /><meshStandardMaterial color="#d8dde2" /></mesh>
       <mesh position={[0.62, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.1, 0.25, 16]} /><meshStandardMaterial color="#e5484d" /></mesh>
-      <Panel args={[0.8, 0.05, 1.7]} pos={[-0.1, 0, 0.85]} rot={[0, -0.55, 0]} />
-      <Panel args={[0.8, 0.05, 1.7]} pos={[-0.1, 0, -0.85]} rot={[0, 0.55, 0]} />
+      {side(1)}{side(-1)}
       <Panel args={[0.3, 0.3, 0.03]} pos={[-0.55, 0.12, 1.6]} />
       <Panel args={[0.3, 0.3, 0.03]} pos={[-0.55, 0.12, -1.6]} />
     </>
+  );
+}
+
+/** Plane with two tilting front motors on the wing and one rear motor, flying as a tricopter. */
+function TiltTri() {
+  return (
+    <Body>
+      <Panel args={[0.55, 0.05, 3.2]} pos={[0.2, 0, 0]} />
+      <Panel args={[0.35, 0.04, 1.0]} pos={[-1.1, 0.02, 0]} />
+      <Panel args={[0.4, 0.45, 0.04]} pos={[-1.1, 0.25, 0]} />
+      <Disc pos={[0.45, 0.1, 1.05]} tilt={-0.7} color="#e5484d" />
+      <Disc pos={[0.45, 0.1, -1.05]} tilt={-0.7} color="#e5484d" />
+      <Disc pos={[-0.95, 0.12, 0]} />
+    </Body>
   );
 }
 
@@ -84,7 +118,8 @@ export function Aircraft3D({ model, attitude, height = 260 }: { model: ModelKind
         <gridHelper args={[8, 16, "#9bb", "#cde"]} position={[0, -1.2, 0]} />
         <group rotation={rot}>
           {model.type === "multi" ? <Multi arms={model.arms} plus={model.plus} />
-            : model.type === "wing" ? <Wing /> : <Plane kind={model.type} />}
+            : model.type === "wing" || model.type === "wingsplit" ? <Wing split={model.type === "wingsplit"} />
+            : model.type === "tilttri" ? <TiltTri /> : <Plane kind={model.type} />}
         </group>
       </Canvas>
     </div>
