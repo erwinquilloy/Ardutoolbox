@@ -167,77 +167,6 @@ export function AppHeader({
         <span aria-hidden="true">···</span>
       </button>
 
-      {/* The connection picker sits in its own block. The Help link, Expert toggle and theme
-          button are grouped at the top right (.app-header__mode-switch). */}
-      <div className="app-header__nav-stack">
-      <div className="app-header__connection" data-testid="header-session-strip">
-        <select
-          data-testid="transport-mode-select"
-          aria-label="Connection transport"
-          value={transportMode}
-          onChange={(event) => onTransportModeChange(event.target.value as TransportMode)}
-          disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
-        >
-          <option value="demo">Demo (Copter)</option>
-          <option value="demo-plane">Demo (Plane)</option>
-          {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-rover'
-            ? <option value="demo-rover">Demo (Rover)</option> : null}
-          {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-sub'
-            ? <option value="demo-sub">Demo (Sub)</option> : null}
-          {webUsbSerialAvailable ? <option value="web-usb-serial">USB (WebUSB)</option> : null}
-          <option
-            value="web-serial"
-            disabled={!webSerialSupported}
-            title={
-              webSerialSupported
-                ? undefined
-                : 'This browser has no Web Serial API. It is desktop-only — Chrome or Edge on Windows, macOS, Linux or ChromeOS; Android has none. Use the WebSocket bridge or the desktop app.'
-            }
-          >
-            Serial / USB{webSerialSupported ? '' : ' (n/a)'}
-          </option>
-          <option value="websocket">WebSocket</option>
-          {udpSupported ? <option value="udp">UDP (direct)</option> : null}
-          {tcpSupported ? <option value="tcp">TCP (direct)</option> : null}
-        </select>
-        {transportMode === 'websocket' ? (
-          <input
-            data-testid="websocket-url-input"
-            className="app-header__connection-input"
-            type="text"
-            value={websocketUrl}
-            onChange={(event) => onWebsocketUrlChange(event.target.value)}
-            disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
-            spellCheck={false}
-            placeholder={DEFAULT_WEBSOCKET_URL}
-          />
-        ) : null}
-        {transportMode === 'udp' ? (
-          <input
-            data-testid="udp-target-input"
-            className="app-header__connection-input"
-            type="text"
-            value={udpTarget}
-            onChange={(event) => onUdpTargetChange(event.target.value)}
-            disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
-            spellCheck={false}
-            placeholder={DEFAULT_UDP_TARGET}
-          />
-        ) : null}
-        {transportMode === 'tcp' ? (
-          <input
-            data-testid="tcp-target-input"
-            className="app-header__connection-input"
-            type="text"
-            value={tcpTarget}
-            onChange={(event) => onTcpTargetChange(event.target.value)}
-            disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
-            spellCheck={false}
-            placeholder={DEFAULT_TCP_TARGET}
-          />
-        ) : null}
-      </div>
-      </div>
 
       {snapshot.connection.kind === 'connected' || snapshot.connection.kind === 'connecting' ? (
         <div className="app-header__telemetry">
@@ -321,6 +250,75 @@ export function AppHeader({
 
       <div className="app-header__actions">
         <div className="app-header__connect-row">
+          <div className="app-header__nav-stack">
+          <div className="app-header__connection" data-testid="header-session-strip">
+            <select
+              data-testid="transport-mode-select"
+              aria-label="Connection transport"
+              value={transportMode}
+              onChange={(event) => onTransportModeChange(event.target.value as TransportMode)}
+              disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
+            >
+              <option value="demo">Demo (Copter)</option>
+              <option value="demo-plane">Demo (Plane)</option>
+              {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-rover'
+                ? <option value="demo-rover">Demo (Rover)</option> : null}
+              {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-sub'
+                ? <option value="demo-sub">Demo (Sub)</option> : null}
+              {webUsbSerialAvailable ? <option value="web-usb-serial">USB (WebUSB)</option> : null}
+              <option
+                value="web-serial"
+                disabled={!webSerialSupported}
+                title={
+                  webSerialSupported
+                    ? undefined
+                    : 'This browser has no Web Serial API. It is desktop-only — Chrome or Edge on Windows, macOS, Linux or ChromeOS; Android has none. Use the WebSocket bridge or the desktop app.'
+                }
+              >
+                Serial / USB{webSerialSupported ? '' : ' (n/a)'}
+              </option>
+              <option value="websocket">WebSocket</option>
+              {udpSupported ? <option value="udp">UDP (direct)</option> : null}
+              {tcpSupported ? <option value="tcp">TCP (direct)</option> : null}
+            </select>
+            {transportMode === 'websocket' ? (
+              <input
+                data-testid="websocket-url-input"
+                className="app-header__connection-input"
+                type="text"
+                value={websocketUrl}
+                onChange={(event) => onWebsocketUrlChange(event.target.value)}
+                disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
+                spellCheck={false}
+                placeholder={DEFAULT_WEBSOCKET_URL}
+              />
+            ) : null}
+            {transportMode === 'udp' ? (
+              <input
+                data-testid="udp-target-input"
+                className="app-header__connection-input"
+                type="text"
+                value={udpTarget}
+                onChange={(event) => onUdpTargetChange(event.target.value)}
+                disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
+                spellCheck={false}
+                placeholder={DEFAULT_UDP_TARGET}
+              />
+            ) : null}
+            {transportMode === 'tcp' ? (
+              <input
+                data-testid="tcp-target-input"
+                className="app-header__connection-input"
+                type="text"
+                value={tcpTarget}
+                onChange={(event) => onTcpTargetChange(event.target.value)}
+                disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
+                spellCheck={false}
+                placeholder={DEFAULT_TCP_TARGET}
+              />
+            ) : null}
+          </div>
+          </div>
           <div className="app-header__disconnected-pill" data-testid="header-disconnected-pill" title="No flight controller connected.">
             <span className="app-header__disconnected-dot" aria-hidden="true" />
             <span>Disconnected</span>
