@@ -4520,6 +4520,9 @@ export function App() {
     const appliedParamIds: string[] = []
     setBusyAction(busyKey)
     setScopedWriteProgress({ completed: 0, total: stagedDrafts.length, scopeLabel })
+    // The FC's own parameter total before the writes: a changed total afterwards
+    // means a write opened (or closed) a sub-tree, e.g. OSD1_ENABLE 0 -> 1.
+    const totalParametersBefore = runtime.getSnapshot().parameterStats.total
     try {
       const rebootRequiredCount = stagedDrafts.filter((entry) => entry.definition?.rebootRequired).length
       // Write AP_PARAM_FLAG_ENABLE gates (e.g. RCL<n>_FUNC) before their
@@ -4546,21 +4549,30 @@ export function App() {
             : `Verified ${result.applied.length} ${scopeLabel.toLowerCase()} change(s) from this view.`) +
           describeUnconfirmedWrites(result.unconfirmed)
       })
-      setParameterFollowUp({
-        requiresReboot: rebootRequiredCount > 0,
-        refreshRequired: true,
-        changedCount: result.applied.length,
-        text:
-          rebootRequiredCount > 0
-            ? `${scopeLabel} changed settings that need a reboot.`
-            : `${scopeLabel} written. Refreshing parameters…`
+      // Same rule as Apply all: every written value is already verified by its
+      // PARAM_VALUE echo, so the whole table is pulled again only when a write
+      // changed its size (an enable gate opened a sub-tree). Reboot-required
+      // writes still wait for the reboot.
+      const resync = decidePostWriteResync({
+        totalBefore: totalParametersBefore,
+        totalAfter: runtime.getSnapshot().parameterStats.total,
+        rebootRequiredCount,
+        appliedCount: result.applied.length
       })
-      // Auto-refresh the parameter snapshot when no reboot is required —
-      // the user previously had to click a separate Refresh button to
-      // clear the refreshRequired follow-up bit. Reboot-required follow-
-      // ups intentionally do NOT auto-refresh: the operator must reboot
-      // first or the pull races the still-old running firmware.
-      if (rebootRequiredCount === 0 && result.applied.length > 0) {
+      setParameterFollowUp(
+        rebootRequiredCount > 0 || resync.resync
+          ? {
+              requiresReboot: rebootRequiredCount > 0,
+              refreshRequired: resync.resync,
+              changedCount: result.applied.length,
+              text:
+                rebootRequiredCount > 0
+                  ? `${scopeLabel} changed settings that need a reboot.`
+                  : `${scopeLabel} written. The parameter list changed. Refreshing…`
+            }
+          : undefined
+      )
+      if (resync.resync) {
         try {
           await runtime.requestParameterList({ fresh: true })
           await runtime.waitForParameterSync()
