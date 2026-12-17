@@ -30,6 +30,7 @@ import {
   type MotorTestRequest,
   applyArducopter47CatalogOverrides,
   applySfdValtCatalogOverrides,
+  applyStratosModeCatalogOverrides,
   applySfdFailsafeAltholdCatalogOverrides,
   detectSfdFailsafeAltholdDrift,
   detectSfdValtMode,
@@ -837,23 +838,27 @@ export function App() {
       // Fork gates run AFTER the version gate: they only ever append fork
       // options and definitions, and return the catalog by identity on stock
       // builds.
-      applySfdFailsafeAltholdCatalogOverrides(
-        applySfdValtCatalogOverrides(
-          applyArducopter47CatalogOverrides(
-            normalizeFirmwareMetadata(activeMetadataBundle),
-            snapshot.hardware.board?.firmwareVersionParts,
-            snapshot.vehicle?.vehicle === 'ArduCopter'
+      applyStratosModeCatalogOverrides(
+        applySfdFailsafeAltholdCatalogOverrides(
+          applySfdValtCatalogOverrides(
+            applyArducopter47CatalogOverrides(
+              normalizeFirmwareMetadata(activeMetadataBundle),
+              snapshot.hardware.board?.firmwareVersionParts,
+              snapshot.vehicle?.vehicle === 'ArduCopter'
+            ),
+            valtModeAvailable
           ),
-          valtModeAvailable
+          failsafeAltholdDriftAvailable
         ),
-        failsafeAltholdDriftAvailable
+        isStratos && snapshot.vehicle?.vehicle === 'ArduPlane'
       ),
     [
       activeMetadataBundle,
       snapshot.hardware.board?.firmwareVersionParts,
       snapshot.vehicle?.vehicle,
       valtModeAvailable,
-      failsafeAltholdDriftAvailable
+      failsafeAltholdDriftAvailable,
+      isStratos
     ]
   )
   const setupSectionIds = useMemo(

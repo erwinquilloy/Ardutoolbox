@@ -141,6 +141,42 @@ export function detectStratos(parameterIds: Iterable<string>): boolean {
   return false
 }
 
+/**
+ * Stratos reuses ArduPlane mode 26 for Course Hold (upstream's 26 is Autoland,
+ * compiled out on the fork) and adds Auto Trim as 27. The curated Plane catalog
+ * keeps its own FLTMODE options, so a Stratos build needs them set here.
+ * Returns the SAME catalog object when it is not Stratos.
+ */
+export function applyStratosModeCatalogOverrides<
+  T extends { parameters: Record<string, ParameterDefinition> }
+>(catalog: T, isStratos: boolean): T {
+  if (!isStratos) {
+    return catalog
+  }
+  const parameters = { ...catalog.parameters }
+  let changed = false
+  for (const id of FLIGHT_MODE_PARAM_IDS) {
+    const base = parameters[id]
+    if (!base?.options) {
+      continue
+    }
+    const kept = base.options.filter((option) => option.value !== 26 && option.value !== 27)
+    // Idempotent: skip when the list already reads Course Hold / Auto Trim.
+    if (
+      base.options.some((o) => o.value === 26 && o.label === 'Course Hold') &&
+      base.options.some((o) => o.value === 27 && o.label === 'Auto Trim')
+    ) {
+      continue
+    }
+    parameters[id] = {
+      ...base,
+      options: [...kept, { value: 26, label: 'Course Hold' }, { value: 27, label: 'Auto Trim' }]
+    }
+    changed = true
+  }
+  return changed ? { ...catalog, parameters } : catalog
+}
+
 export function detectSfdValtMode(parameterIds: Iterable<string>): boolean {
   for (const id of parameterIds) {
     if (id === SFD_VALT_DETECTION_PARAM_ID) {
