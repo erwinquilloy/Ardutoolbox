@@ -353,8 +353,6 @@ import { SnapshotsSection } from './sections/SnapshotsSection'
 import { NotificationAlertsCard } from './sections/NotificationAlertsCard'
 import { RelaysView } from './views/RelaysView'
 import { TuningCopterSection } from './sections/TuningCopterSection'
-import { BetaflightConnect } from './views/BetaflightConnect'
-import { useBetaflightMsp } from './hooks/use-betaflight-msp'
 import { InitialTuneView } from './views/InitialTune'
 import { FiltersFromGyro } from './views/FiltersFromGyro'
 import { buildFilterBank, buildFilterIndexOptions } from './view-models/filter-bank'
@@ -682,9 +680,6 @@ export function App() {
     reacquireSerialPort
   } = useTransportSelection(webSerialSupported)
   const [productMode, setProductMode] = useProductMode()
-  // Betaflight-over-MSP, on its own Web Serial link. Declared here so the Flash
-  // tab's slot keeps its state across tab switches.
-  const betaflightMsp = useBetaflightMsp()
   const [gpsCoordFormat, setGpsCoordFormat] = useGpsCoordFormat()
   const [activeViewId, setActiveViewId] = useState<AppViewId>('setup')
   // Expert-only tabs a basic-mode action opened this session ("Show changes"
@@ -11368,7 +11363,6 @@ export function App() {
 
       {activeViewId === 'flash' ? (
         <FirmwareFlasher
-          betaflightSlot={<BetaflightConnect msp={betaflightMsp} disabled={busyAction !== undefined} />}
           onEnterDfu={
             // Reboot to bootloader / DFU. Only wire when we have a live
             // MAVLink link — otherwise the flasher's wizard works fine
@@ -11476,7 +11470,6 @@ export function App() {
           firmwareIndex={relayFirmwareSource}
           dfuFirmwareIndex={relayHexFirmwareSource}
           connectedBoard={flashConnectedBoard}
-          betaflightTargetName={betaflightMsp.identity?.targetName}
         />
       ) : null}
 

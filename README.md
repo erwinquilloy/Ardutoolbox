@@ -12,30 +12,7 @@ If you fly stock ArduPilot multirotors, the upstream project at <https://arducon
 
 ## What is different in Ardutoolbox
 
-**Stratos support**
-- Detects Stratos firmware from its parameters and loads the Stratos parameter descriptions ahead of the stock ArduPlane ones.
-- 19 extra OSD elements from Stratos (radar, ADS-B and more) in the OSD editor.
-- A Stratos settings panel on the OSD tab: radar, ADS-B alert, warnings and display options.
-- Names retired Stratos option bits (for example RC_OPTIONS bit 20). Unnamed bits read "Unnamed bit N".
-
-**Interface**
-- New header: Ardutoolbox wordmark with the version under it, Stratos mark, connection pickers beside Connect, and mode controls on the right. The sensor strip shows labels, as INAV Configurator does.
-- Reordered left rail with a self-drawn icon set: Firmware Flasher first, then Setup, Ports, Inputs/Outputs. MavFTP is grouped with the logs and records.
-- Status landing page with the 3D aircraft model, Connect and baud selection. The demo vehicles are removed.
-- Larger type, buttons and badges. Phone layout with a single scrolling tab row; tablet layout with brand left and controls right.
-- An About dialog with source, Stratos links and credits.
-
-**Simplified for end users**
-- The Wizard (upstream's Guided Setup) and the CAN Bus tab only appear in Expert mode.
-- MAVLink signing is removed from Ports. The thermal calibration card is removed.
-- Outputs sub-tabs are named Output Test and Output Mapping.
-
-**OSD editor**
-- Wider preview column and taller canvas. Elements are placed by dragging (the typed X/Y column is removed).
-- Clear screen button, Screen ON / Screen OFF toggle, and no centre crosshair overlay.
-
-**Missions (groundwork)**
-- Mission download, upload and clear over MAVLink in the core runtime, with tests. There is no mission editor screen yet.
+Ardutoolbox is ArduConfigurator made simpler for everyday pilots. The screens are clearer, with larger type, and work on a phone or tablet as well as a desktop. Advanced tools such as the Wizard and CAN Bus sit in Expert mode so the common jobs come first, and the OSD editor lets you place elements by dragging them. It also adds full support for ArduPlane Stratos: the firmware is detected automatically, its parameters are described, and its extra OSD elements (radar, ADS-B and more) and settings are ready to use.
 
 ## Preview
 
