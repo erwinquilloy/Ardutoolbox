@@ -1,4 +1,13 @@
-# Ardutoolbox
+<p align="center">
+  <img src="docs/images/ardutoolbox-icon.png" alt="Ardutoolbox" width="128" height="128">
+</p>
+
+<h1 align="center">Ardutoolbox</h1>
+
+<p align="center">
+  <strong>Set up and configure ArduPilot from your browser or desktop. First-class support for ArduPlane Stratos.</strong><br>
+  <a href="https://ardutoolbox.pages.dev">Live app</a> · <a href="https://github.com/erwinquilloy/Ardutoolbox/releases/latest">Desktop downloads</a> · <a href="#what-is-different-in-ardutoolbox">What is different</a> · <a href="#quick-start">Quick start</a>
+</p>
 
 **Ardutoolbox** is a browser-based setup and configuration tool for ArduPilot, with first-class support for **ArduPlane Stratos**, the custom ArduPlane fork. Connect a flight controller over USB (Web Serial) or WebSocket. You can then flash firmware, set up ports, inputs and outputs, peripherals such as the airspeed sensor, calibrate, lay out the OSD, and edit parameters, all without installing a ground station.
 
