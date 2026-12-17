@@ -15129,7 +15129,8 @@ details.bf-gui-box:not([open]) > summary::after {
   display: grid;
   /* Preview column can shrink (its screen scales via aspect-ratio) so it
      never forces the layout wider than the content well. */
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  /* The preview is where elements are placed, so it gets the wider column. */
+  grid-template-columns: minmax(300px, 0.7fr) minmax(0, 1.5fr);
   gap: var(--space-3);
   align-items: start;
 }
@@ -25700,3 +25701,12 @@ a.workspace-nav__item {
 .about-dialog__note { color: var(--text-muted, #9aa3ad); font-size: var(--text-md); }
 .about-dialog__close { margin-top: 16px; float: right; }
 [data-theme='light'] .about-dialog { background: #ffffff; color: #1b2127; border-color: #c9d0d6; }
+
+/* A larger OSD canvas for laying elements out: stack on narrow windows, never shrink the preview on wide ones. */
+@media (max-width: 1100px) {
+  .osd-bf-layout { grid-template-columns: minmax(0, 1fr); }
+  .osd-bf-preview { position: static; }
+}
+.osd-bf-preview .osd-preview-screen {
+  min-height: 420px;
+}
