@@ -472,6 +472,13 @@ export function OsdView(props: OsdViewProps) {
     }
     return cell.liveValue === 1
   }
+  const shownOnActiveScreen = elementMatrix.flatMap((row) =>
+    row.cells.filter((cell) => cell.screen === activeScreen && matrixCellChecked(cell))
+  )
+  // Stages every element on the previewed screen as hidden. Nothing is written until the OSD is saved.
+  const clearActiveScreen = (): void => {
+    shownOnActiveScreen.forEach((cell) => onEditChange(cell.parameterId, '0'))
+  }
   return (
     <section className="grid one-up">
       <Panel title="OSD">
@@ -507,6 +514,16 @@ export function OsdView(props: OsdViewProps) {
               {canPasteLayout && pasteSourceScreen !== undefined
                 ? `Paste Layout (from OSD${pasteSourceScreen})`
                 : 'Paste Layout'}
+            </button>
+            <button
+              type="button"
+              data-testid="osd-clear-screen"
+              style={buttonStyle()}
+              onClick={clearActiveScreen}
+              disabled={isBusy || shownOnActiveScreen.length === 0}
+              title={`Hide every element on OSD${activeScreen}. Staged only: nothing changes on the aircraft until you save.`}
+            >
+              {`Clear OSD${activeScreen}`}
             </button>
           </div>
 
@@ -562,7 +579,7 @@ export function OsdView(props: OsdViewProps) {
                                   title={`OSD${screen} is ON. Click to turn this OSD screen off.`}
                                   onClick={() => onEditChange(enableParam.id, '0')}
                                 >
-                                  Screen ON
+                                  ON
                                 </button>
                               ) : (
                                 <button
@@ -574,7 +591,7 @@ export function OsdView(props: OsdViewProps) {
                                   title={`OSD${screen} is OFF, so none of its elements show. Click to turn this OSD screen on.`}
                                   onClick={() => onEditChange(enableParam.id, '1')}
                                 >
-                                  Screen OFF
+                                  OFF
                                 </button>
                               )}
                             </span>
