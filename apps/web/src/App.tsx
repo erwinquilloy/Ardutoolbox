@@ -7678,7 +7678,7 @@ export function App() {
   // in the canonical order (allAppViews is already sorted).
   // Ardutoolbox leaves these tabs out for now: Presets and Snapshots (to come back later) and VTX (dropped).
   const visibleAppViews = useMemo(() => {
-    const hidden = new Set<string>(['presets', 'vtx', 'snapshots', 'servos', 'setup'])
+    const hidden = new Set<string>(['presets', 'vtx', 'snapshots', 'servos', 'setup', 'guided-setup'])
     const shown =
       revealedViewIds.length === 0
         ? baseVisibleAppViews

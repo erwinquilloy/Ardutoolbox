@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'react'
 
 import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
 
-import { AppHeaderLogo } from '../app-header-logo'
 import { APP_VERSION, GIT_BRANCH, GIT_HASH } from '../build-info'
 import { connectButtonLabel } from '../connection-helpers'
 import { batteryHealthTone } from '../device-display'
@@ -141,7 +140,7 @@ export function AppHeader({
         onClick={onGoToSetup}
       >
         <span className="app-header__mark" aria-hidden="true">
-          <AppHeaderLogo />
+          <img src="/ardutoolbox-logo.png" alt="" width={56} height={56} />
         </span>
         <span className="app-header__brand-copy">
           <strong>Ardutoolbox</strong>
@@ -284,28 +283,9 @@ export function AppHeader({
             <progress className="header-sync-panel__progress" value={headerParameterPercent} max={100} aria-label="Parameter sync progress" />
           </div>
         </div>
-      ) : (
-        <div className="app-header__disconnected-pill" data-testid="header-disconnected-pill" title="No flight controller connected.">
-          <span className="app-header__disconnected-dot" aria-hidden="true" />
-          <span>Disconnected</span>
-        </div>
-      )}
+      ) : null}
 
       <div className="app-header__mode-switch">
-        <a
-          className="app-header__wiki"
-          data-testid="header-wiki-link"
-          href={WIKI_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Open the help wiki (opens in a new tab)"
-        >
-          {/* A letter mark, like every entry in the side nav. The emoji that was
-              here rendered in the system emoji font at a size nothing else in the
-              chrome used. */}
-          <span className="app-header__wiki-icon" aria-hidden="true">?</span>
-          <span className="app-header__wiki-label">Help</span>
-        </a>
 
         <label className="expert-mode-toggle">
           <input
@@ -341,6 +321,25 @@ export function AppHeader({
       </div>
 
       <div className="app-header__actions">
+        <div className="app-header__connect-row">
+          <div className="app-header__disconnected-pill" data-testid="header-disconnected-pill" title="No flight controller connected.">
+            <span className="app-header__disconnected-dot" aria-hidden="true" />
+            <span>Disconnected</span>
+          </div>
+          <a
+            className="app-header__wiki"
+            data-testid="header-wiki-link"
+            href={WIKI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open the help wiki (opens in a new tab)"
+          >
+            {/* A letter mark, like every entry in the side nav. The emoji that was
+                here rendered in the system emoji font at a size nothing else in the
+                chrome used. */}
+            <span className="app-header__wiki-icon" aria-hidden="true">?</span>
+            <span className="app-header__wiki-label">Help</span>
+          </a>
         <div className="app-header__primary-actions">
           <button
             data-testid="connect-button"
@@ -400,6 +399,7 @@ export function AppHeader({
               Disconnect
             </button>
           ) : null}
+        </div>
         </div>
       </div>
     </header>
