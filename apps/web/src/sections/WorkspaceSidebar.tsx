@@ -30,14 +30,14 @@ const NAV_GROUPS: { label: string; ids: readonly string[] }[] = [
   { label: 'Get ready to fly', ids: ['receiver', 'modes', 'motors', 'failsafe', 'power'] },
   { label: 'Hardware', ids: ['servos', 'peripherals', 'osd', 'rc-mixer'] },
   { label: 'Tune', ids: ['tuning'] },
-  { label: 'Records', ids: ['logs', 'parameters', 'can'] }
+  { label: 'Records', ids: ['logs', 'parameters', 'files', 'can'] }
 ]
 
 // Logs is not a page of this app: it opens the Ardutoolbox Log Analyzer, which runs in the browser on the tools site.
 const LOG_ANALYZER_URL = 'https://erwinquilloy.github.io/ardupilot-tools/log-analyzer.html'
 
 // Ardutoolbox's own tab names.
-const NAV_LABELS: Record<string, string> = { flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs', setup: 'Status' }
+const NAV_LABELS: Record<string, string> = { files: 'MavFTP', can: 'CAN Bus', flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs', setup: 'Status' }
 
 function groupViews(views: readonly AppViewDescriptor[]) {
   const placed = new Set<string>()
