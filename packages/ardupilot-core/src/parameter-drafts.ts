@@ -1,6 +1,7 @@
 import type { ParameterDefinition } from '@arduconfig/param-metadata'
 import { categoryForParameterId } from '@arduconfig/param-metadata'
 
+import { detectStratos } from './firmware-overrides.js'
 import { approximatelyEqualParameterValue } from './runtime-helpers.js'
 import type { ParameterState } from './types.js'
 
@@ -52,10 +53,20 @@ export function deriveParameterDraftEntries(
   enumOverrides?: ReadonlySet<string>
 ): ParameterDraftEntry[] {
   const parameterById = new Map(parameters.map((parameter) => [parameter.id, parameter]))
+  // Stratos extends ranges and bitmasks beyond what upstream ArduPilot documents
+  // (extra bits in FLIGHT_OPTIONS and the like), so the upper-limit check would
+  // refuse values the firmware accepts. Stock ArduPilot keeps the check.
+  const isStratos = detectStratos(parameterById.keys())
 
   return Object.entries(draftValues)
     .map(([paramId, rawValue]) =>
-      deriveParameterDraftEntry(parameterById.get(paramId), rawValue, paramId, enumOverrides?.has(paramId) === true)
+      deriveParameterDraftEntry(
+        parameterById.get(paramId),
+        rawValue,
+        paramId,
+        enumOverrides?.has(paramId) === true,
+        isStratos
+      )
     )
     .sort(compareParameterDraftEntries)
 }
@@ -131,7 +142,8 @@ function deriveParameterDraftEntry(
   parameter: ParameterState | undefined,
   rawValue: string,
   paramId: string,
-  enumOverride: boolean = false
+  enumOverride: boolean = false,
+  skipMaximumCheck: boolean = false
 ): ParameterDraftEntry {
   const label = parameter?.definition?.label ?? paramId
   // Fall back to the family the parameter belongs to before giving up. Only
@@ -229,7 +241,7 @@ function deriveParameterDraftEntry(
   // representable value is every documented bit set.
   const effectiveMaximum =
     parameter.definition?.maximum ?? bitmaskMaximum(parameter.definition)
-  if (effectiveMaximum !== undefined && parsedValue > effectiveMaximum) {
+  if (!skipMaximumCheck && effectiveMaximum !== undefined && parsedValue > effectiveMaximum) {
     if (!enumOverride) {
       return {
         id: paramId,
