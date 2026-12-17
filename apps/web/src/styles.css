@@ -152,7 +152,7 @@
    * must never be ellipsized (field feedback: no shortened words). */
   /* Labels only (the letter codes went): wide enough for the longest one,
      "MAVLink Inspector", at each viewport's type step. */
-  --sidebar-width: 216px;
+  --sidebar-width: 248px;
   background: var(--bg-app);
   color: var(--text);
 }
@@ -362,7 +362,7 @@
    laptop, and a 27-inch display at 2000px wide read as small everywhere. */
 @media (min-width: 1800px) {
   :root {
-    --sidebar-width: 226px;
+    --sidebar-width: 256px;
     --text-xs: 11px;
     --text-sm: 12px;
     --text-md: 13px;
@@ -373,7 +373,7 @@
 }
 @media (min-width: 2300px) {
   :root {
-    --sidebar-width: 248px;
+    --sidebar-width: 268px;
     --text-xs: 12px;
     --text-sm: 13px;
     --text-md: 14px;
@@ -25590,4 +25590,34 @@ button.plot-side-list__name {
   .landing__stage {
     grid-template-columns: 1fr;
   }
+}
+
+/* Rail: bigger labels and a divider line on every item. The rail is built from groups, and the old
+   rule drew the line only between neighbours inside one group, so the first item of each group lost its line. */
+.workspace-nav--flat .workspace-nav__item strong {
+  font-size: 16px;
+}
+.workspace-nav--flat .workspace-nav__item {
+  min-height: 44px;
+  box-shadow: none;
+  margin-top: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--border-soft);
+}
+.workspace-nav--flat .workspace-nav__item + .workspace-nav__item {
+  box-shadow: none;
+  margin-top: 0;
+}
+.workspace-nav--flat .workspace-nav__group:first-child .workspace-nav__item:first-child {
+  border-top: 0;
+}
+.workspace-nav--flat .workspace-nav__item:last-child {
+  border-bottom: 0;
+}
+.workspace-nav__group + .workspace-nav__group {
+  margin-top: 0;
+}
+.workspace-nav--flat .workspace-nav__icon {
+  width: 20px;
+  height: 20px;
 }
