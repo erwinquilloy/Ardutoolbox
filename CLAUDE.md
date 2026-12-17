@@ -27,9 +27,9 @@ editing for advanced users.
   matching the detected board ID. Refuse to flash while armed. Flashing is built last (riskiest).
 
 ## Status
-Scaffold only: link interface, mock link, banner detection (with tests), manifest fetch, metadata selection,
-a demo App. The manifest and metadata URLs were written from memory and are unverified.
-No real MAVLink, serial, params, wizard, 3D model or flashing yet.
+MAVLink v1/v2 codec (heartbeat, statustext, attitude, command_long), MavSession, WebSerialLink, a scripted MockLink FC, banner detection and a connection screen (USB or Demo aircraft) that shows Stratos or upstream. Tests cover codec, detection and session.
+The manifest and metadata URLs were written from memory and are unverified. Serial has not been tried on a real FC or SITL.
+Not built yet: params, wizard, 3D model, UDP/TCP, missions, flashing.
 
 ## Open questions
 1. Exact Stratos banner text (paste the Mission Planner Messages-tab lines).
@@ -37,7 +37,7 @@ No real MAVLink, serial, params, wizard, 3D model or flashing yet.
 3. Which vehicles first: planes, copters, or both.
 
 ## Planned order
-1. MAVLink layer + Web Serial + connection screen.
+1. (done) MAVLink layer + Web Serial + connection screen.
 2. Parameter read/write and editor using metadata.
 3. Setup wizard with the 3D model.
 4. UDP/TCP (desktop wrapper).
