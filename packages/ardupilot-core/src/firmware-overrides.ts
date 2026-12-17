@@ -142,6 +142,26 @@ export function detectStratos(parameterIds: Iterable<string>): boolean {
 }
 
 /**
+ * One FLTMODEn definition with Stratos's modes: 26 reads Course Hold (stock
+ * Autoland) and 27 Auto Trim is added. Returns the SAME definition when it is
+ * not a flight-mode slot or already carries them.
+ */
+export function applyStratosModeOverride(definition: ParameterDefinition): ParameterDefinition {
+  if (!FLIGHT_MODE_PARAM_IDS.includes(definition.id) || !definition.options) {
+    return definition
+  }
+  const options = definition.options
+  if (
+    options.some((o) => o.value === 26 && o.label === 'Course Hold') &&
+    options.some((o) => o.value === 27 && o.label === 'Auto Trim')
+  ) {
+    return definition
+  }
+  const kept = options.filter((option) => option.value !== 26 && option.value !== 27)
+  return { ...definition, options: [...kept, { value: 26, label: 'Course Hold' }, { value: 27, label: 'Auto Trim' }] }
+}
+
+/**
  * Stratos reuses ArduPlane mode 26 for Course Hold (upstream's 26 is Autoland,
  * compiled out on the fork) and adds Auto Trim as 27. The curated Plane catalog
  * keeps its own FLTMODE options, so a Stratos build needs them set here.
@@ -157,22 +177,14 @@ export function applyStratosModeCatalogOverrides<
   let changed = false
   for (const id of FLIGHT_MODE_PARAM_IDS) {
     const base = parameters[id]
-    if (!base?.options) {
+    if (!base) {
       continue
     }
-    const kept = base.options.filter((option) => option.value !== 26 && option.value !== 27)
-    // Idempotent: skip when the list already reads Course Hold / Auto Trim.
-    if (
-      base.options.some((o) => o.value === 26 && o.label === 'Course Hold') &&
-      base.options.some((o) => o.value === 27 && o.label === 'Auto Trim')
-    ) {
-      continue
+    const next = applyStratosModeOverride(base)
+    if (next !== base) {
+      parameters[id] = next
+      changed = true
     }
-    parameters[id] = {
-      ...base,
-      options: [...kept, { value: 26, label: 'Course Hold' }, { value: 27, label: 'Auto Trim' }]
-    }
-    changed = true
   }
   return changed ? { ...catalog, parameters } : catalog
 }

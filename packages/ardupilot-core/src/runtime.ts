@@ -78,7 +78,7 @@ import {
   parseUartsFile,
   type MavftpDirectoryEntry,
 } from './mavftp.js'
-import { applyArducopter47Override } from './firmware-overrides.js'
+import { applyArducopter47Override, applyStratosModeOverride, detectStratos } from './firmware-overrides.js'
 import { LEGACY_PARAM_ALIASES, MODERN_TO_LEGACY_ALIASES } from './parameter-aliases.js'
 import { listMavftpLogFiles } from './mavftp-log-directories.js'
 import {
@@ -875,12 +875,21 @@ export class ArduPilotConfiguratorRuntime {
     // no-op on the trust-anchor path.
     const applyCopter47Override = this.vehicle?.vehicle === 'ArduCopter'
     const firmwareVersionParts = this.hardwareBoard?.firmwareVersionParts
+    // Stratos (custom ArduPlane fork) reuses mode 26 for Course Hold and adds
+    // 27 Auto Trim; stock Plane keeps upstream's Autoland for 26.
+    const applyStratosModes = this.vehicle?.vehicle === 'ArduPlane' && detectStratos(this.parameters.keys())
     const parameters = [...this.parameters.values()]
       .map((parameter) => {
-        if (!applyCopter47Override || parameter.definition === undefined) {
+        if (parameter.definition === undefined) {
           return parameter
         }
-        const definition = applyArducopter47Override(parameter.definition, firmwareVersionParts)
+        let definition = parameter.definition
+        if (applyCopter47Override) {
+          definition = applyArducopter47Override(definition, firmwareVersionParts)
+        }
+        if (applyStratosModes) {
+          definition = applyStratosModeOverride(definition)
+        }
         return definition === parameter.definition ? parameter : { ...parameter, definition }
       })
       .sort((left, right) => left.id.localeCompare(right.id))
