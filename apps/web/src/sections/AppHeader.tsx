@@ -144,7 +144,7 @@ export function AppHeader({
           <AppHeaderLogo />
         </span>
         <span className="app-header__brand-copy">
-          <strong>ArduConfigurator</strong>
+          <strong>Ardutoolbox</strong>
           <small className="app-header__build" data-testid="app-build-info">
             v{APP_VERSION}
             {snapshot.hardware.board?.firmwareVersion ? ` · FW ${snapshot.hardware.board.firmwareVersion}` : ''}
@@ -168,24 +168,9 @@ export function AppHeader({
         <span aria-hidden="true">···</span>
       </button>
 
-      {/* Wiki + connection picker stack vertically to keep the header from
-          overflowing on narrower/zoomed layouts. */}
+      {/* The connection picker sits in its own block. The Help link, Expert toggle and theme
+          button are grouped at the top right (.app-header__mode-switch). */}
       <div className="app-header__nav-stack">
-      <a
-        className="app-header__wiki"
-        data-testid="header-wiki-link"
-        href={WIKI_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Open the ArduConfigurator wiki (opens in a new tab)"
-      >
-        {/* A letter mark, like every entry in the side nav. The emoji that was
-            here rendered in the system emoji font at a size nothing else in the
-            chrome used. */}
-        <span className="app-header__wiki-icon" aria-hidden="true">WIK</span>
-        <span className="app-header__wiki-label">Wiki</span>
-      </a>
-
       <div className="app-header__connection" data-testid="header-session-strip">
         <select
           data-testid="transport-mode-select"
@@ -196,6 +181,7 @@ export function AppHeader({
         >
           <option value="demo">Demo (Copter)</option>
           <option value="demo-plane">Demo (Plane)</option>
+          <option value="demo-stratos">Demo (Stratos Plane)</option>
           {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-rover'
             ? <option value="demo-rover">Demo (Rover)</option> : null}
           {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-sub'
@@ -306,6 +292,21 @@ export function AppHeader({
       )}
 
       <div className="app-header__mode-switch">
+        <a
+          className="app-header__wiki"
+          data-testid="header-wiki-link"
+          href={WIKI_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open the help wiki (opens in a new tab)"
+        >
+          {/* A letter mark, like every entry in the side nav. The emoji that was
+              here rendered in the system emoji font at a size nothing else in the
+              chrome used. */}
+          <span className="app-header__wiki-icon" aria-hidden="true">?</span>
+          <span className="app-header__wiki-label">Help</span>
+        </a>
+
         <label className="expert-mode-toggle">
           <input
             type="checkbox"

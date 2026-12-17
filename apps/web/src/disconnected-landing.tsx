@@ -6,6 +6,7 @@ import { relayFirmwareSource, relayHexFirmwareSource } from './firmware/firmware
 export type LandingTransportMode =
   | 'demo'
   | 'demo-plane'
+  | 'demo-stratos'
   | 'demo-rover'
   | 'demo-sub'
   | 'web-serial'
@@ -112,6 +113,7 @@ export function DisconnectedLanding(props: DisconnectedLandingProps) {
             >
               <option value="demo">Demo (Copter)</option>
               <option value="demo-plane">Demo (Plane)</option>
+              <option value="demo-stratos">Demo (Stratos Plane)</option>
               <option value="demo-rover">Demo (Rover)</option>
               <option value="demo-sub">Demo (Sub)</option>
               <option

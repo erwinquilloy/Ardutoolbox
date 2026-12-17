@@ -11,7 +11,7 @@ function inputs(overrides: Partial<FeatureSearchIndexInputs> = {}): FeatureSearc
       { id: 'motors', label: 'Motors', description: 'Motor order, direction and ESC protocol.' },
       { id: 'servos', label: 'Servos' },
       { id: 'failsafe', label: 'Failsafe' },
-      { id: 'osd', label: 'OSD & VTX' },
+      { id: 'osd', label: 'OSD' },
       { id: 'parameters', label: 'Parameters' },
       { id: 'servos', label: 'Servos' }
     ],

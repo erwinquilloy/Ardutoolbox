@@ -363,7 +363,6 @@ import { PlaneSoaringAdsbSection } from './sections/PlaneSoaringAdsbSection'
 import { TuningPlaneSection } from './sections/TuningPlaneSection'
 import { TuningRoverSection } from './sections/TuningRoverSection'
 import { TuningSubSection } from './sections/TuningSubSection'
-import { VtxSection } from './sections/VtxSection'
 import { PowerView, type PowerFieldSpec } from './views/Power'
 import { CanBusView } from './views/CanBus'
 import { CanEnablePrompt } from './views/CanEnablePrompt'
@@ -1912,9 +1911,6 @@ export function App() {
     }
   }, [runtime])
 
-  // OSD and VTX share one nav tab. Both keep their own panel (and their own
-  // apply scope) — this only chooses which is on screen.
-  const [osdVtxTab, setOsdVtxTab] = useState<'osd' | 'vtx'>('osd')
   const restoredSetupProgressKeyRef = useRef<string | undefined>(undefined)
   // The key whose first save pass has run. The restore and save effects run in
   // the SAME commit the key appears in, and the restored state only lands on
@@ -7680,11 +7676,16 @@ export function App() {
   )
   // The rail: the mode's tabs, plus any Expert-only tab revealed this session,
   // in the canonical order (allAppViews is already sorted).
+  // Ardutoolbox leaves these tabs out for now: Presets and Snapshots (to come back later) and VTX (dropped).
   const visibleAppViews = useMemo(() => {
-    if (revealedViewIds.length === 0) return baseVisibleAppViews
-    return allAppViews.filter(
-      (view) => baseVisibleAppViews.some((shown) => shown.id === view.id) || revealedViewIds.includes(view.id)
-    )
+    const hidden = new Set<string>(['presets', 'vtx', 'snapshots', 'servos'])
+    const shown =
+      revealedViewIds.length === 0
+        ? baseVisibleAppViews
+        : allAppViews.filter(
+            (view) => baseVisibleAppViews.some((s) => s.id === view.id) || revealedViewIds.includes(view.id)
+          )
+    return shown.filter((view) => !hidden.has(view.id))
   }, [baseVisibleAppViews, allAppViews, revealedViewIds])
   const activeViewDescriptor = visibleAppViews.find((view) => view.id === activeViewId) ?? visibleAppViews[0]
   // The ids the vehicle reports, as one string: the search index rebuilds
@@ -8935,6 +8936,8 @@ export function App() {
   const setupTransportLabel =
     transportMode === 'demo'
       ? 'Demo transport (Copter)'
+      : transportMode === 'demo-stratos'
+        ? 'Demo transport (Stratos Plane)'
       : transportMode === 'demo-plane'
         ? 'Demo transport (Plane)'
       : transportMode === 'demo-rover'
@@ -9553,29 +9556,7 @@ export function App() {
   )
   const showLanding = (activeViewId === 'setup' || activeViewId === 'guided-setup') && snapshot.connection.kind !== 'connected'
 
-  // The OSD/VTX switcher, handed to whichever section is showing instead of
-  // being rendered above it. Every other view puts its tab strip under the page
-  // title; this one sat above, which read as a different kind of control.
-  const osdVtxNav = (
-    <div className="tab-strip config-category-nav" data-testid="osd-vtx-nav" role="tablist">
-      {([
-        { id: 'osd' as const, label: 'OSD' },
-        { id: 'vtx' as const, label: 'VTX' }
-      ]).map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          role="tab"
-          aria-selected={osdVtxTab === tab.id}
-          className={`tab-strip__tab${osdVtxTab === tab.id ? ' is-active' : ''}`}
-          data-testid={`osd-vtx-tab-${tab.id}`}
-          onClick={() => setOsdVtxTab(tab.id)}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
-  )
+  // VTX configuration was dropped from Ardutoolbox: the OSD page stands alone, with no OSD/VTX switcher.
 
   const configPageDrafts = unionDrafts(configDraftEntries, powerDraftEntries, powerAdditionalDraftEntries)
   const peripheralPageDrafts = unionDrafts(
@@ -10339,21 +10320,8 @@ export function App() {
 	      ) : null}
 
 
-        {activeViewId === 'osd' && osdVtxTab === 'vtx' ? (
-          <VtxSection
-            headerNav={osdVtxNav}
-            snapshot={snapshot}
-            serialPortViewModels={serialPortViewModels}
-            editedValues={editedValues}
-            setDraft={setDraft}
-            parameterDraftById={parameterDraftById}
-            busyAction={busyAction}
-          />
-        ) : null}
-
-        {activeViewId === 'osd' && osdVtxTab === 'osd' ? (
+        {activeViewId === 'osd' ? (
           <OsdSection
-            headerNav={osdVtxNav}
             snapshot={snapshot}
             osdParameterById={osdParameterById}
             serialPortViewModels={serialPortViewModels}
@@ -10495,6 +10463,26 @@ export function App() {
       ) : null}
 
       {(activeViewId === 'motors' || activeViewId === 'servos') ? (
+      <>
+      {/* Motors and Servos are one "Outputs" tab in Ardutoolbox: a switch picks the page. */}
+      <div className="tab-strip config-category-nav" data-testid="outputs-nav" role="tablist">
+        {([
+          { id: 'motors' as const, label: 'Motors' },
+          { id: 'servos' as const, label: 'Servos' }
+        ]).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeViewId === tab.id}
+            className={`tab-strip__tab${activeViewId === tab.id ? ' is-active' : ''}`}
+            data-testid={`outputs-tab-${tab.id}`}
+            onClick={() => setActiveViewId(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
       <OutputsSection
         // Motors and Servos are the same component with a different prop, so
         // React reconciles them as one element: the DOM nodes, internal state
@@ -10589,6 +10577,7 @@ export function App() {
           setOutputTaskOverride
         }}
       />
+      </>
       ) : null}
 
       {activeViewId === 'snapshots' ? (

@@ -21,6 +21,36 @@ export interface WorkspaceSidebarProps {
   searchSlot?: ReactNode
 }
 
+// Ardutoolbox orders the rail as a journey with headings: look at the aircraft, get it ready to fly, wire and
+// configure the hardware, tune it, then keep a record and update firmware. A view not listed here falls into "More",
+// so a tab added later is never lost.
+const NAV_GROUPS: { label: string; ids: readonly string[] }[] = [
+  { label: 'Overview', ids: ['setup', 'guided-setup'] },
+  { label: 'Get ready to fly', ids: ['receiver', 'modes', 'motors', 'failsafe', 'power'] },
+  { label: 'Hardware', ids: ['ports', 'servos', 'peripherals', 'osd', 'config', 'rc-mixer'] },
+  { label: 'Tune', ids: ['tuning'] },
+  { label: 'Records', ids: ['logs', 'parameters', 'can'] },
+  { label: 'Firmware', ids: ['flash', 'elrs-flash'] }
+]
+
+// Logs is not a page of this app: it opens the Ardutoolbox Log Analyzer, which runs in the browser on the tools site.
+const LOG_ANALYZER_URL = 'https://erwinquilloy.github.io/ardupilot-tools/log-analyzer.html'
+
+// Ardutoolbox's own tab names.
+const NAV_LABELS: Record<string, string> = { flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Input', setup: 'Status' }
+
+function groupViews(views: readonly AppViewDescriptor[]) {
+  const placed = new Set<string>()
+  const groups = NAV_GROUPS.map((group) => {
+    const items = group.ids.flatMap((id) => views.filter((view) => view.id === id))
+    items.forEach((view) => placed.add(view.id))
+    return { label: group.label, items }
+  })
+  const rest = views.filter((view) => !placed.has(view.id))
+  if (rest.length > 0) groups.push({ label: 'More', items: rest })
+  return groups.filter((group) => group.items.length > 0)
+}
+
 export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, searchSlot }: WorkspaceSidebarProps) {
   const asideRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -49,35 +79,55 @@ export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, 
             another tab. The detail lives in Snapshots. */}
 
         <nav className="workspace-nav workspace-nav--flat" aria-label="Configurator tabs">
-          {visibleAppViews.map((view) => (
-            <button
-              key={view.id}
-              type="button"
-              data-testid={`view-button-${view.id}`}
-              className={`workspace-nav__item workspace-nav__item--tab${view.id === activeViewId ? ' is-active' : ''}`}
-              onClick={() => onSelectView(view.id)}
-            >
-              {/* A symbol, not a letter code ("CFG"): it reads at a glance. */}
-              <NavIcon viewId={view.id} />
-              <span className="workspace-nav__item-copy">
-                <strong>{view.label}</strong>
-              </span>
-              {/* The rail stays quiet: badges live in the active-view header, not
-                  here. Guided Setup is the one exception, for its "beta"
-                  under-development flag.
+          {groupViews(visibleAppViews).map((group) => (
+            <div key={group.label} className="workspace-nav__group" role="group" aria-label={group.label}>
+              <div className="workspace-nav__group-label">{group.label}</div>
+              {group.items.map((view) => view.id === 'logs' ? (
+                <a
+                  key={view.id}
+                  data-testid="view-button-logs"
+                  className="workspace-nav__item workspace-nav__item--tab"
+                  href={LOG_ANALYZER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open the Log Analyzer (new tab)"
+                >
+                  <NavIcon viewId={view.id} />
+                  <span className="workspace-nav__item-copy">
+                    <strong>Log Analyzer ↗</strong>
+                  </span>
+                </a>
+              ) : (
+                <button
+                  key={view.id}
+                  type="button"
+                  data-testid={`view-button-${view.id}`}
+                  className={`workspace-nav__item workspace-nav__item--tab${view.id === activeViewId ? ' is-active' : ''}`}
+                  onClick={() => onSelectView(view.id)}
+                >
+                  {/* A symbol, not a letter code ("CFG"): it reads at a glance. */}
+                  <NavIcon viewId={view.id} />
+                  <span className="workspace-nav__item-copy">
+                    <strong>{NAV_LABELS[view.id] ?? view.label}</strong>
+                  </span>
+                  {/* The rail stays quiet: badges live in the active-view header, not
+                      here. Guided Setup is the one exception, for its "beta"
+                      under-development flag.
 
-                  A Snapshots drift badge was tried and removed. It read as the
-                  one thing the deleted Active Baseline panel did that the
-                  Snapshots tab cannot — tell you about drift while you are
-                  elsewhere — but a count like "94 diff" is wider than the rail
-                  has room for, so it sat on top of the label. Drift is on the
-                  Snapshots tab, which is where you act on it. */}
-              {view.id === 'guided-setup' && view.badge ? (
-                <span className="workspace-nav__badge">
-                  <StatusBadge tone={view.tone}>{view.badge}</StatusBadge>
-                </span>
-              ) : null}
-            </button>
+                      A Snapshots drift badge was tried and removed. It read as the
+                      one thing the deleted Active Baseline panel did that the
+                      Snapshots tab cannot — tell you about drift while you are
+                      elsewhere — but a count like "94 diff" is wider than the rail
+                      has room for, so it sat on top of the label. Drift is on the
+                      Snapshots tab, which is where you act on it. */}
+                  {view.id === 'guided-setup' && view.badge ? (
+                    <span className="workspace-nav__badge">
+                      <StatusBadge tone={view.tone}>{view.badge}</StatusBadge>
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
       </div>

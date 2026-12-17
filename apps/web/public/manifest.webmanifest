@@ -1,5 +1,5 @@
 {
-  "name": "ArduConfigurator",
+  "name": "Ardutoolbox",
   "short_name": "ArduConfig",
   "description": "ArduPilot flight controller configurator — connect, calibrate, tune, and write parameters from the browser.",
   "start_url": "/",

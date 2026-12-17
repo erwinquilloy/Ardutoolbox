@@ -479,7 +479,7 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
     },
     {
       id: 'osd',
-      label: 'OSD & VTX',
+      label: 'OSD',
       description: 'FPV display backend, overlay switching, and video-transmitter control.',
       order: 4
     },

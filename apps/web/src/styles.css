@@ -1163,6 +1163,9 @@ textarea:focus {
 .app-header__mode-switch {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
+  /* Help link, Expert toggle and theme sit together at the top right. */
+  margin-left: auto;
   flex-shrink: 0;
   /* The header top-aligns its children (align-items: flex-start) so the
      multi-line brand reads correctly, but the short expert-mode toggle then
@@ -25497,4 +25500,21 @@ button.plot-side-list__name {
 .active-imu-off button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Ardutoolbox nav: the rail is grouped into a journey, each group under a small heading. */
+.workspace-nav__group + .workspace-nav__group {
+  margin-top: 10px;
+}
+.workspace-nav__group-label {
+  padding: 4px 12px 4px;
+  color: var(--text-dim);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.workspace-nav--flat .workspace-nav__group-label + .workspace-nav__item {
+  box-shadow: none;
+  margin-top: 0;
 }
