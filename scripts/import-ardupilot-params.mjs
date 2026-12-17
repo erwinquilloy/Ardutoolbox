@@ -17,7 +17,7 @@
 // Source data is CC-BY / GPL ArduPilot project metadata.
 
 import { mkdir, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const SOURCES = {
@@ -79,7 +79,7 @@ function transformParameter(meta) {
   return Object.keys(entry).length > 0 ? entry : undefined
 }
 
-function transformBundle(raw) {
+export function transformBundle(raw) {
   const out = {}
   for (const group of Object.values(raw)) {
     if (!group || typeof group !== 'object') continue
@@ -115,7 +115,10 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error)
-  process.exit(1)
-})
+// Only run when invoked directly, so import-stratos-params.mjs can reuse transformBundle.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(error)
+    process.exit(1)
+  })
+}

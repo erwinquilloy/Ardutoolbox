@@ -1,5 +1,9 @@
 # ArduConfigurator
 
+> **Ardutoolbox** is a fork of [ArduConfigurator](https://github.com/j-w9/arduconfigurator) (GPL-3.0), kept in step with it through the `upstream` remote.
+> It adds **Stratos** support (the ArduPlane custom fork: detected from its parameters, with its own parameter descriptions and OSD elements such as radar and ADS-B),
+> a mission editor, and an end-user setup flow. Everything else is ArduConfigurator's work and stays under its licence and copyright.
+
 A browser-first configurator for ArduPilot, focused on setup and configuration for FPV multirotors. It targets the same workflow space as `app.betaflight.com`, but for ArduPilot — a guided, configuration-first experience rather than a raw-parameter editor or a general-purpose ground station.
 
 **Live app:** <https://arduconfigurator.com> — runs a bundled in-browser mock runtime, so you can explore the full interface with no hardware connected.

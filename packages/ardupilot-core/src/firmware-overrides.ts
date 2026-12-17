@@ -113,6 +113,34 @@ export function detectSfdBaroThrustCompensation(parameterIds: Iterable<string>):
   return false
 }
 
+// ---------------------------------------------------------------------------
+// Stratos (ArduPlane custom fork) detection.
+//
+// A Stratos build keeps the STOCK boot banner ("ArduPlane V4.7.3"), so the banner cannot tell it from upstream.
+// Like the SFD gates above it is detected by PARAMETER PRESENCE: these parameters exist only in the Stratos fork
+// (adaptive pitch trim, 32 RC channels, emergency-landing and radar parameters) and never in stock ArduPilot.
+// Any one of them marks the build as Stratos. Stock firmware never sees a changed catalog.
+
+/** Parameters present only on Stratos. One match is enough. */
+export const STRATOS_DETECTION_PARAM_IDS: readonly string[] = [
+  'PTCH_TRIM_SPD1',
+  'PTCH_TRIM_SPD2',
+  'PTCH_TRIM_OFS1',
+  'RC_32CH_ENABLE',
+  'FS_ELAND_DELAY',
+  'RADAR_TYPE'
+]
+
+export function detectStratos(parameterIds: Iterable<string>): boolean {
+  const known = new Set(STRATOS_DETECTION_PARAM_IDS)
+  for (const id of parameterIds) {
+    if (known.has(id)) {
+      return true
+    }
+  }
+  return false
+}
+
 export function detectSfdValtMode(parameterIds: Iterable<string>): boolean {
   for (const id of parameterIds) {
     if (id === SFD_VALT_DETECTION_PARAM_ID) {

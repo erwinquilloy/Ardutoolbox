@@ -33,6 +33,7 @@ import {
   applySfdFailsafeAltholdCatalogOverrides,
   detectSfdFailsafeAltholdDrift,
   detectSfdValtMode,
+  detectStratos,
   isNonNegativeGainParameterId,
   type ParameterBackupFile,
   type ParameterBackupImportOptions,
@@ -63,6 +64,7 @@ import {
   type UpstreamParameterMap
 } from '@arduconfig/param-metadata'
 import { loadUpstreamParameters } from './generated/param-upstream'
+import { loadStratosParameters } from './generated/param-stratos'
 import {
   ARDUPILOT_USB_PRODUCT_IDS,
   ARDUPILOT_USB_VENDOR_ID,
@@ -743,6 +745,32 @@ export function App() {
     { vehicle: string; params: UpstreamParameterMap } | undefined
   >(undefined)
   const activeVehicle = snapshot.vehicle?.vehicle
+  // Stratos keeps the stock banner, so it is detected from its own parameters (see firmware-overrides.ts).
+  const isStratos = useMemo(
+    () => detectStratos(snapshot.parameters.map((parameter) => parameter.id)),
+    [snapshot.parameters]
+  )
+  const [stratosParameters, setStratosParameters] = useState<
+    { vehicle: string; params: UpstreamParameterMap } | undefined
+  >(undefined)
+  useEffect(() => {
+    if (!isStratos || !activeVehicle) {
+      return
+    }
+    let cancelled = false
+    loadStratosParameters(activeVehicle)
+      .then((params) => {
+        if (!cancelled && params) {
+          setStratosParameters({ vehicle: activeVehicle, params })
+        }
+      })
+      .catch(() => {
+        // Best-effort: without the Stratos file the upstream descriptions still apply.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isStratos, activeVehicle])
   useEffect(() => {
     if (!activeVehicle) {
       return
@@ -778,11 +806,18 @@ export function App() {
         // modern name (CAM1_SERVO_ON) also resolve for a controller streaming
         // the legacy one (CAM_SERVO_ON), which otherwise rendered with no
         // metadata at all.
-        parameters: mergeUpstreamParameters(base.parameters, upstreamParameters.params, LEGACY_PARAM_ALIASES)
+        parameters: mergeUpstreamParameters(
+          base.parameters,
+          // On a Stratos build its own entries go over the upstream ones.
+          isStratos && stratosParameters && stratosParameters.vehicle === activeVehicle
+            ? { ...upstreamParameters.params, ...stratosParameters.params }
+            : upstreamParameters.params,
+          LEGACY_PARAM_ALIASES
+        )
       }
     }
     return base
-  }, [activeVehicle, upstreamParameters])
+  }, [activeVehicle, upstreamParameters, isStratos, stratosParameters])
   // The Params view reads definitions from this catalog. Apply the version-gated
   // ArduCopter 4.7 overrides when a >= 4.7 build is detected; pre-connect /
   // Unknown / 4.6 / non-copter get the untouched base catalog.
@@ -9213,7 +9248,7 @@ export function App() {
             <div className="setup-gui-box__kv-list">
               <div className="setup-gui-box__kv-row"><span>Transport</span><strong>{setupTransportLabel}</strong></div>
               <div className="setup-gui-box__kv-row"><span>Vehicle</span><strong>{snapshot.vehicle?.vehicle ?? '—'}</strong></div>
-              <div className="setup-gui-box__kv-row"><span>Firmware</span><strong>{snapshot.vehicle?.firmware ?? '—'}</strong></div>
+              <div className="setup-gui-box__kv-row"><span>Firmware</span><strong>{isStratos ? 'Stratos (ArduPilot custom)' : snapshot.vehicle?.firmware ?? '—'}</strong></div>
               {/* The FW version doubles as the way into the
                *  Flash tab. It replaces the "Enter DFU mode"
                *  button that used to sit above the craft view:

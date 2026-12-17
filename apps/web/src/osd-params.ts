@@ -76,7 +76,28 @@ export const OSD_ELEMENTS = [
   { id: 'STATS', label: 'Stats' },
   { id: 'TER_HGT', label: 'Terrain height' },
   { id: 'VTX_PWR', label: 'VTX power' },
-  { id: 'XTRACK', label: 'Crosstrack error' }
+  { id: 'XTRACK', label: 'Crosstrack error' },
+  // Stratos-only elements (the ArduPlane custom fork). Absent on stock firmware, where the OSD editor skips any
+  // element whose OSDn_<id>_EN parameter does not exist, so they only show up on a Stratos build.
+  { id: 'RADAR', label: 'Radar: nearby aircraft (Stratos)' },
+  { id: 'ADSB', label: 'ADS-B: nearest aircraft (Stratos)' },
+  { id: 'AOA', label: 'Angle of attack (Stratos)' },
+  { id: 'ACC_LONG', label: 'Acceleration, longitudinal (Stratos)' },
+  { id: 'ACC_LAT', label: 'Acceleration, lateral (Stratos)' },
+  { id: 'ACC_VERT', label: 'Acceleration, vertical (Stratos)' },
+  { id: 'PEAK_RR', label: 'Peak roll rate (Stratos)' },
+  { id: 'PEAK_PR', label: 'Peak pitch rate (Stratos)' },
+  { id: 'RC_FS', label: 'RC failsafe status (Stratos)' },
+  { id: 'RC_THR', label: 'Pilot throttle input (Stratos)' },
+  { id: 'AUTO_FLP', label: 'Flap deployment (Stratos)' },
+  { id: 'ASPD_DEM', label: 'Demanded airspeed (Stratos)' },
+  { id: 'LOIT_RAD', label: 'Loiter radius (Stratos)' },
+  { id: 'TUNED_PN', label: 'Parameter being tuned: name (Stratos)' },
+  { id: 'TUNED_PV', label: 'Parameter being tuned: value (Stratos)' },
+  { id: 'EFFA', label: 'Efficiency over air distance (Stratos)' },
+  { id: 'AVG_EFA', label: 'Average efficiency, air (Stratos)' },
+  { id: 'AVG_EFG', label: 'Average efficiency, ground (Stratos)' },
+  { id: 'DEBUG', label: 'Debug value (Stratos)' }
 ] as const
 
 // ArduPilot exposes 4 OSD screens (OSD1/OSD2/OSD3/OSD4); each has its

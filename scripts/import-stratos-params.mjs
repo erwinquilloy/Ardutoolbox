@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+// Import the Stratos (custom ArduPilot fork) parameter metadata.
+//
+// Stratos keeps the stock firmware banner, so it is told apart by its parameters (see
+// packages/ardupilot-core/src/firmware-overrides.ts). Its own parameters (adaptive pitch trim, FS_ELAND_*,
+// radar and ADSB OSD elements, STATS_*, ...) are not in ArduPilot's published apm.pdef.json, so they come from
+// the fork's own metadata: run ArduPilot's param_parse on the Stratos source, then this script.
+//
+//   python Tools/autotest/param_metadata/param_parse.py --vehicle ArduPlane --format json   (in the Stratos tree; writes apm.pdef.json)
+//   node scripts/import-stratos-params.mjs --pdef <path to that apm.pdef.json> [--vehicle arduplane] [--source <tag or commit>]
+//
+// Output: apps/web/src/generated/param-stratos/<vehicle>.json holds only what DIFFERS from the upstream file
+// (new parameters, or changed text/range/options), so it stays small and is merged OVER upstream when a Stratos
+// build is connected.
+
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { transformBundle } from './import-ardupilot-params.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const arg = (flag, fallback) => {
+  const i = process.argv.indexOf(flag)
+  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback
+}
+const pdefPath = arg('--pdef')
+const vehicle = arg('--vehicle', 'arduplane')
+const source = arg('--source', 'unknown')
+if (!pdefPath) {
+  console.error('usage: node scripts/import-stratos-params.mjs --pdef <apm.pdef.json> [--vehicle arduplane] [--source <tag>]')
+  process.exit(2)
+}
+
+const upstreamFile = join(here, '..', 'apps', 'web', 'src', 'generated', 'param-upstream', `${vehicle}.json`)
+const outDir = join(here, '..', 'apps', 'web', 'src', 'generated', 'param-stratos')
+
+const stratos = transformBundle(JSON.parse(await readFile(pdefPath, 'utf8')))
+const upstream = JSON.parse(await readFile(upstreamFile, 'utf8'))
+
+const delta = {}
+let added = 0
+let changed = 0
+for (const [name, entry] of Object.entries(stratos)) {
+  const base = upstream[name]
+  if (!base) { delta[name] = entry; added += 1 } else if (JSON.stringify(base) !== JSON.stringify(entry)) { delta[name] = entry; changed += 1 }
+}
+await mkdir(outDir, { recursive: true })
+await writeFile(join(outDir, `${vehicle}.json`), JSON.stringify(delta) + '\n', 'utf8')
+await writeFile(join(outDir, `${vehicle}.source.txt`), `Generated from the Stratos source (${source}) with param_parse.\n`, 'utf8')
+console.log(`${vehicle}: ${added} Stratos-only parameters, ${changed} changed from upstream, ${Math.round(JSON.stringify(delta).length / 1024)} KB`)
