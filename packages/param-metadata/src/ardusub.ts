@@ -87,7 +87,7 @@ function buildServoChannelParameterDefinitions(maxChannelNumber: number): Firmwa
   for (let channelNumber = 1; channelNumber <= maxChannelNumber; channelNumber += 1) {
     definitions[`SERVO${channelNumber}_FUNCTION`] = {
       id: `SERVO${channelNumber}_FUNCTION`,
-      label: `Output ${channelNumber} Function`,
+      label: `S${channelNumber} Function`,
       description: `Assigned function for output channel ${channelNumber}.`,
       category: 'outputs',
       notes: ['After remapping outputs, confirm the new assignment with a guarded motor or output review before flight.'],
@@ -95,7 +95,7 @@ function buildServoChannelParameterDefinitions(maxChannelNumber: number): Firmwa
     }
     definitions[`SERVO${channelNumber}_MIN`] = {
       id: `SERVO${channelNumber}_MIN`,
-      label: `Output ${channelNumber} PWM Min`,
+      label: `S${channelNumber} PWM Min`,
       description: `Minimum PWM value (microseconds) for output channel ${channelNumber}.`,
       category: 'outputs',
       unit: 'µs',
@@ -105,7 +105,7 @@ function buildServoChannelParameterDefinitions(maxChannelNumber: number): Firmwa
     }
     definitions[`SERVO${channelNumber}_MAX`] = {
       id: `SERVO${channelNumber}_MAX`,
-      label: `Output ${channelNumber} PWM Max`,
+      label: `S${channelNumber} PWM Max`,
       description: `Maximum PWM value (microseconds) for output channel ${channelNumber}.`,
       category: 'outputs',
       unit: 'µs',
@@ -115,7 +115,7 @@ function buildServoChannelParameterDefinitions(maxChannelNumber: number): Firmwa
     }
     definitions[`SERVO${channelNumber}_TRIM`] = {
       id: `SERVO${channelNumber}_TRIM`,
-      label: `Output ${channelNumber} PWM Trim`,
+      label: `S${channelNumber} PWM Trim`,
       description: `Centre/idle PWM value (microseconds) for output channel ${channelNumber}.`,
       category: 'outputs',
       unit: 'µs',
@@ -125,7 +125,7 @@ function buildServoChannelParameterDefinitions(maxChannelNumber: number): Firmwa
     }
     definitions[`SERVO${channelNumber}_REVERSED`] = {
       id: `SERVO${channelNumber}_REVERSED`,
-      label: `Output ${channelNumber} Reversed`,
+      label: `S${channelNumber} Reversed`,
       description: `Whether the output direction on channel ${channelNumber} is inverted.`,
       category: 'outputs',
       minimum: 0,

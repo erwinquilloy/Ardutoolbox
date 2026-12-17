@@ -123,7 +123,7 @@ export function ServoFunctionMappingView(props: ServoFunctionMappingViewProps) {
                     data-testid={`servo-mapping-row-${channel}`}
                   >
                     <th scope="row" className="servo-mapping__channel">
-                      <strong>SERVO{channel}</strong>
+                      <strong>S{channel}</strong>
                     </th>
                     <td className="servo-mapping__function">
                       <ScopedSelectField

@@ -146,7 +146,7 @@ export function evaluateMotorTestEligibility(
     } else {
       selectedOutput = selectedOutputs.find((output) => output.channelNumber === request.outputChannel)
       if (!selectedOutput) {
-        reasons.push(`OUT${request.outputChannel} is not mapped as a motor output.`)
+        reasons.push(`S${request.outputChannel} is not mapped as a motor output.`)
       }
     }
   }
@@ -241,7 +241,7 @@ export function motorTestInstructions(
   return [
     'Remove all propellers before running any motor test.',
     'Keep the vehicle restrained and the test area clear of people, tools, and loose objects.',
-    `This request spins ${selectedOutput ? `OUT${selectedOutput.channelNumber}${selectedOutput.motorNumber !== undefined ? ` / M${selectedOutput.motorNumber}` : ''}` : 'the selected output'} at ${request.throttlePercent}% for ${request.durationSeconds.toFixed(1)} seconds and then stops automatically.`,
+    `This request spins ${selectedOutput ? `S${selectedOutput.channelNumber}${selectedOutput.motorNumber !== undefined ? ` / M${selectedOutput.motorNumber}` : ''}` : 'the selected output'} at ${request.throttlePercent}% for ${request.durationSeconds.toFixed(1)} seconds and then stops automatically.`,
   ]
 }
 

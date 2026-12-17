@@ -132,14 +132,14 @@ async function completeAccelerometerCalibrationFromSetup(page: Page): Promise<vo
   // Wait for the first pose prompt explicitly. If a cold-start CI runner is
   // late, the timeout here points at the boot delay rather than blaming the
   // sequential .click() chain below.
-  await expect(page.getByRole('button', { name: 'Confirm Level Position' })).toBeVisible({ timeout: CAL_FLOW_TIMEOUT })
+  await expect(page.getByRole('button', { name: 'Click when Done' })).toBeVisible({ timeout: CAL_FLOW_TIMEOUT })
   for (const ctaLabel of [
-    'Confirm Level Position',
-    'Confirm Left Side Position',
-    'Confirm Right Side Position',
-    'Confirm Nose Down Position',
-    'Confirm Nose Up Position',
-    'Confirm Back Position'
+    'Click when Done',
+    'Click when Done',
+    'Click when Done',
+    'Click when Done',
+    'Click when Done',
+    'Click when Done'
   ]) {
     await page.getByRole('button', { name: ctaLabel }).click()
   }

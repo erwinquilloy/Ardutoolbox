@@ -170,10 +170,10 @@ export function accelerometerPoseFromAction(snapshot: ConfiguratorSnapshot): Acc
   if (prompt.includes('right')) {
     return 'right'
   }
-  if (prompt.includes('nose down')) {
+  if (prompt.includes('nose down') || prompt.includes('nosedown')) {
     return 'nose-down'
   }
-  if (prompt.includes('nose up')) {
+  if (prompt.includes('nose up') || prompt.includes('noseup')) {
     return 'nose-up'
   }
   if (prompt.includes('back')) {

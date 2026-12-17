@@ -1641,7 +1641,7 @@ test('arducopter catalog covers SERVO1..32 with FUNCTION/MIN/MAX/TRIM/REVERSED m
   const params = arducopterMetadata.parameters
   for (const channel of [1, 11, 14, 16, 24, 32]) {
     assert.ok(params[`SERVO${channel}_FUNCTION`], `SERVO${channel}_FUNCTION present`)
-    assert.equal(params[`SERVO${channel}_FUNCTION`]?.label, `Output ${channel} Function`)
+    assert.equal(params[`SERVO${channel}_FUNCTION`]?.label, `S${channel} Function`)
     assert.ok((params[`SERVO${channel}_FUNCTION`]?.options ?? []).length > 0, `SERVO${channel}_FUNCTION has options`)
     assert.equal(params[`SERVO${channel}_MIN`]?.unit, 'µs')
     assert.equal(params[`SERVO${channel}_MAX`]?.unit, 'µs')

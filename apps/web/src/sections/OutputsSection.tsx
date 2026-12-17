@@ -810,7 +810,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                       className={`vehicle-output-row vehicle-output-row--${output.kind}`}
                                       data-testid={`vehicle-output-row-${output.channelNumber}`}
                                     >
-                                      <strong>OUT{output.channelNumber}</strong>
+                                      <strong>S{output.channelNumber}</strong>
                                       <span>{output.functionLabel}</span>
                                       <StatusBadge tone={toneForOutputKind(output.kind)}>{outputKindLabel(output.kind)}</StatusBadge>
                                     </div>
@@ -840,7 +840,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                       {surface.channels
                                         .map(
                                           (channel) =>
-                                            `OUT${channel.channelNumber}${channel.side ? ` ${channel.side}` : ''}${
+                                            `S${channel.channelNumber}${channel.side ? ` ${channel.side}` : ''}${
                                               channel.reversed ? ' (rev)' : ''
                                             }`
                                         )
@@ -995,7 +995,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                               outputLabelByMotor={Object.fromEntries(
                                 outputMapping.motorOutputs
                                   .filter((output) => output.motorNumber !== undefined)
-                                  .map((output) => [output.motorNumber as number, `OUT${output.channelNumber}`])
+                                  .map((output) => [output.motorNumber as number, `S${output.channelNumber}`])
                               )}
                               vehicleShape={isQuadPlane ? 'plane' : 'copter'}
                               className="motor-mixer-preview--test"
@@ -1126,7 +1126,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                       }
                                     />
                                     <span>
-                                      {output.functionLabel} · OUT{output.channelNumber}
+                                      {output.functionLabel} · S{output.channelNumber}
                                       {reversed ? ' — reversed' : ''}
                                     </span>
                                   </label>

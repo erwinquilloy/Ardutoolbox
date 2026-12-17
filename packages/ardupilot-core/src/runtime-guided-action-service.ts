@@ -1042,10 +1042,7 @@ export class GuidedActionService {
       }
 
       if (stepIndex + 1 < ACCELEROMETER_CALIBRATION_STEPS.length) {
-        const posture = ACCELEROMETER_CALIBRATION_STEPS[stepIndex].ctaLabel
-          .replace(/^Confirm /, '')
-          .replace(/ Position$/, '')
-          .toLowerCase()
+        const posture: string = ACCELEROMETER_CALIBRATION_STEPS[stepIndex].posture
         this.setAction('calibrate-accelerometer', {
           ...current,
           status: 'running',
@@ -1446,8 +1443,8 @@ export class GuidedActionService {
     this.setAction('calibrate-accelerometer', {
       ...current,
       status: 'running',
-      summary: `Hold still — calibrating ${step.ctaLabel.replace(/^Confirm /, '').replace(/ Position$/, '').toLowerCase()}…`,
-      instructions: [`Hold the frame still while ArduPilot records the ${step.ctaLabel.replace(/^Confirm /, '').replace(/ Position$/, '').toLowerCase()} posture.`],
+      summary: `Hold still — calibrating ${step.posture}…`,
+      instructions: [`Hold the frame still while ArduPilot records the ${step.posture} posture.`],
       ctaLabel: undefined,
       updatedAtMs: Date.now(),
       completedAtMs: undefined

@@ -377,7 +377,7 @@ export function MotorReorderDialog({
                             {node.motorNumber}
                           </text>
                           <text x={x} y={y + (node.stack ? 46 : 42)} textAnchor="middle" className="motor-mixer-preview__channel-label">
-                            {selectedOutput ? `OUT${selectedOutput.channelNumber}` : 'UNMAPPED'}
+                            {selectedOutput ? `S${selectedOutput.channelNumber}` : 'UNMAPPED'}
                           </text>
                         </g>
                       )
@@ -409,7 +409,7 @@ export function MotorReorderDialog({
                   <p>
                     {guidedReorderAwaitingSpin ? (
                       <>
-                        <strong>OUT{effectiveMotorOutputs[guidedReorderStep]?.channelNumber ?? '?'}</strong>
+                        <strong>S{effectiveMotorOutputs[guidedReorderStep]?.channelNumber ?? '?'}</strong>
                         {' '}({guidedReorderStep + 1} / {effectiveMotorOutputs.length}) —{' '}
                         {guidedReorderAutoSpin && guidedReorderStep > 0
                           ? 'spinning now (or click Spin).'
@@ -417,7 +417,7 @@ export function MotorReorderDialog({
                       </>
                     ) : (
                       <>
-                        <strong>OUT{effectiveMotorOutputs[guidedReorderStep]?.channelNumber ?? '?'} spun</strong>
+                        <strong>S{effectiveMotorOutputs[guidedReorderStep]?.channelNumber ?? '?'} spun</strong>
                         {' '}({guidedReorderStep + 1} / {effectiveMotorOutputs.length}). Click the position that moved
                         {guidedReorderAutoSpin ? ' — that stops this motor and spins the next one.' : ', or Spin again.'}
                       </>
@@ -497,7 +497,7 @@ export function MotorReorderDialog({
                     >
                       {effectiveMotorOutputs.map((output) => (
                         <option key={`motor-reorder-option:${row.motorNumber}:${output.channelNumber}`} value={String(output.channelNumber)}>
-                          OUT{output.channelNumber} · {output.functionLabel}
+                          S{output.channelNumber} · {output.functionLabel}
                         </option>
                       ))}
                     </select>
@@ -508,7 +508,7 @@ export function MotorReorderDialog({
 
               {motorReorderDuplicateChannels.length > 0 ? (
                 <div className="bf-note bf-note--warning">
-                  <p>Each motor must use a unique output. Resolve the duplicate selections on {motorReorderDuplicateChannels.map((channelNumber) => `OUT${channelNumber}`).join(', ')}.</p>
+                  <p>Each motor must use a unique output. Resolve the duplicate selections on {motorReorderDuplicateChannels.map((channelNumber) => `S${channelNumber}`).join(', ')}.</p>
                 </div>
               ) : null}
 
@@ -659,7 +659,7 @@ export function MotorReorderDialog({
                             {node.motorNumber}
                           </text>
                           <text x={x} y={y + (node.stack ? 46 : 42)} textAnchor="middle" className="motor-mixer-preview__channel-label">
-                            {output ? `OUT${output.channelNumber}` : 'UNMAPPED'}
+                            {output ? `S${output.channelNumber}` : 'UNMAPPED'}
                           </text>
                         </g>
                       )
@@ -757,7 +757,7 @@ export function MotorReorderDialog({
                               }
                             />
                             <span>
-                              M{output.motorNumber ?? '?'} · OUT{output.channelNumber}
+                              M{output.motorNumber ?? '?'} · S{output.channelNumber}
                               {reversed ? ' — reversed' : ''}
                             </span>
                           </label>

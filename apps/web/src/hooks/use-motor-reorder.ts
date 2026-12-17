@@ -50,9 +50,9 @@ export function useMotorReorder(input: {
           return {
             motorNumber: output.motorNumber ?? 0,
             currentChannelNumber: output.channelNumber,
-            currentOutputLabel: `OUT${output.channelNumber}`,
+            currentOutputLabel: `S${output.channelNumber}`,
             selectedChannelNumber,
-            selectedOutputLabel: selectedOutput ? `OUT${selectedOutput.channelNumber}` : `OUT${selectedChannelNumber}`,
+            selectedOutputLabel: selectedOutput ? `S${selectedOutput.channelNumber}` : `S${selectedChannelNumber}`,
             functionValue: output.functionValue,
             functionLabel: output.functionLabel
           }

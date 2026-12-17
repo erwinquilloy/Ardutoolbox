@@ -86,57 +86,69 @@ export const GUIDED_ACTION_IDS: GuidedActionId[] = [
 export const ACCELEROMETER_CALIBRATION_STEPS = [
   {
     commandValue: 1,
-    summary: 'Place the vehicle level and keep it still.',
+    posture: 'level',
+    // Mission Planner's prompt for this pose
+    summary: 'Please place vehicle LEVEL',
     instructions: [
       'Set the frame level on a stable surface.',
       'When the frame is motionless, press Confirm Level Position — the remaining postures then record themselves.'
     ],
-    ctaLabel: 'Confirm Level Position'
+    ctaLabel: 'Click when Done'
   },
   {
     commandValue: 2,
-    summary: 'Place the vehicle on its left side and keep it still.',
+    posture: 'left side',
+    // Mission Planner's prompt for this pose
+    summary: 'Please place vehicle LEFT',
     instructions: [
       'Move the frame onto its left side.',
       'Hold it still — this posture records itself once the frame settles.'
     ],
-    ctaLabel: 'Confirm Left Side Position'
+    ctaLabel: 'Click when Done'
   },
   {
     commandValue: 3,
-    summary: 'Place the vehicle on its right side and keep it still.',
+    posture: 'right side',
+    // Mission Planner's prompt for this pose
+    summary: 'Please place vehicle RIGHT',
     instructions: [
       'Move the frame onto its right side.',
       'Hold it still — this posture records itself once the frame settles.'
     ],
-    ctaLabel: 'Confirm Right Side Position'
+    ctaLabel: 'Click when Done'
   },
   {
     commandValue: 4,
-    summary: 'Place the vehicle nose down and keep it still.',
+    posture: 'nose down',
+    // Mission Planner's prompt for this pose
+    summary: 'Please place vehicle NOSEDOWN',
     instructions: [
       'Tilt the frame nose-down.',
       'Hold it still — this posture records itself once the frame settles.'
     ],
-    ctaLabel: 'Confirm Nose Down Position'
+    ctaLabel: 'Click when Done'
   },
   {
     commandValue: 5,
-    summary: 'Place the vehicle nose up and keep it still.',
+    posture: 'nose up',
+    // Mission Planner's prompt for this pose
+    summary: 'Please place vehicle NOSEUP',
     instructions: [
       'Tilt the frame nose-up.',
       'Hold it still — this posture records itself once the frame settles.'
     ],
-    ctaLabel: 'Confirm Nose Up Position'
+    ctaLabel: 'Click when Done'
   },
   {
     commandValue: 6,
-    summary: 'Place the vehicle on its back and keep it still.',
+    posture: 'back',
+    // Mission Planner's prompt for this pose
+    summary: 'Please place vehicle BACK',
     instructions: [
       'Flip the frame onto its back.',
       'Hold it still — this posture records itself once the frame settles.'
     ],
-    ctaLabel: 'Confirm Back Position'
+    ctaLabel: 'Click when Done'
   }
 ] as const
 
@@ -781,42 +793,42 @@ export function matchGuidedActionText(
     if (actionIsActive && normalized.includes('level')) {
       return {
         status: 'running',
-        summary: 'Place the vehicle level and keep it still.',
+        summary: 'Please place vehicle LEVEL',
         instructions: ['Set the frame level on a stable surface and wait for the next orientation prompt.']
       }
     }
     if (actionIsActive && normalized.includes('left')) {
       return {
         status: 'running',
-        summary: 'Place the vehicle on its left side and keep it still.',
+        summary: 'Please place vehicle LEFT',
         instructions: ['Move the frame onto its left side and avoid motion until the next prompt.']
       }
     }
     if (actionIsActive && normalized.includes('right')) {
       return {
         status: 'running',
-        summary: 'Place the vehicle on its right side and keep it still.',
+        summary: 'Please place vehicle RIGHT',
         instructions: ['Move the frame onto its right side and avoid motion until the next prompt.']
       }
     }
     if (actionIsActive && normalized.includes('nose down')) {
       return {
         status: 'running',
-        summary: 'Place the vehicle nose down and keep it still.',
+        summary: 'Please place vehicle NOSEDOWN',
         instructions: ['Tilt the frame nose-down and hold it steady until the autopilot advances.']
       }
     }
     if (actionIsActive && normalized.includes('nose up')) {
       return {
         status: 'running',
-        summary: 'Place the vehicle nose up and keep it still.',
+        summary: 'Please place vehicle NOSEUP',
         instructions: ['Tilt the frame nose-up and hold it steady until the autopilot advances.']
       }
     }
     if (actionIsActive && normalized.includes('back')) {
       return {
         status: 'running',
-        summary: 'Place the vehicle on its back and keep it still.',
+        summary: 'Please place vehicle BACK',
         instructions: ['Flip the frame onto its back and keep it motionless until calibration completes.']
       }
     }

@@ -653,7 +653,7 @@ export const ARDUCOPTER_DSHOT_ESC_TYPE_LABELS: Record<number, string> = {
 // on outputs 9 and up. Motor reversal is exercised during motor-direction
 // setup, so the ceiling bit precisely where it hurts.
 export const ARDUCOPTER_OUTPUT_CHANNEL_BIT_LABELS: Record<number, string> = Object.fromEntries(
-  Array.from({ length: 32 }, (_, bit) => [bit, `Output ${bit + 1}`])
+  Array.from({ length: 32 }, (_, bit) => [bit, `S${bit + 1}`])
 )
 
 // ArduPilot RC_OPTIONS bitmask (bit index -> label), per the RC_Channels

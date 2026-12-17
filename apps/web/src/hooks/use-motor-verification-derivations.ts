@@ -26,7 +26,7 @@ export function useMotorVerificationDerivations(input: {
     if (motorVerification.status === 'running') {
       return motorVerification.currentOutputChannel === undefined
         ? 'Pick the next output.'
-        : `Spin OUT${motorVerification.currentOutputChannel}${motorVerification.currentMotorNumber !== undefined ? ` / M${motorVerification.currentMotorNumber}` : ''}, then confirm the correct motor and direction.`
+        : `Spin S${motorVerification.currentOutputChannel}${motorVerification.currentMotorNumber !== undefined ? ` / M${motorVerification.currentMotorNumber}` : ''}, then confirm the correct motor and direction.`
     }
     return 'Spin each motor on its own to check order and direction. Props off.'
   })()

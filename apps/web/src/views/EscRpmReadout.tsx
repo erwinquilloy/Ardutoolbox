@@ -55,7 +55,7 @@ function renderTable(model: EscRpmReadoutViewModel): ReactElement {
                     output, and on a board where motors do not start at OUT1
                     those two numbers differ. */}
                 <th scope="row">
-                  OUT{row.channelNumber}
+                  S{row.channelNumber}
                   {row.motorLabel ? <small> {row.motorLabel}</small> : null}
                 </th>
                 {/* An em dash, not a zero: 0 RPM is a real reading that means

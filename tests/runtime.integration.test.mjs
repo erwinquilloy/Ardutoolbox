@@ -761,10 +761,10 @@ test('guided accelerometer flow exposes posture confirmation steps after the cal
     await runtime.runGuidedAction('calibrate-accelerometer')
     let action = runtime.getSnapshot().guidedActions['calibrate-accelerometer']
     assert.equal(action.status, 'running')
-    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Confirm Level Position', 200)
+    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Click when Done', 200)
     action = runtime.getSnapshot().guidedActions['calibrate-accelerometer']
-    assert.equal(action.ctaLabel, 'Confirm Level Position')
-    assert.equal(action.summary, 'Place the vehicle level and keep it still.')
+    assert.equal(action.ctaLabel, 'Click when Done')
+    assert.equal(action.summary, 'Please place vehicle LEVEL')
 
     await runtime.runGuidedAction('calibrate-accelerometer')
     await waitFor(
@@ -797,12 +797,12 @@ test('guided accelerometer flow falls back to the first posture prompt when no a
     await runtime.waitForParameterSync({ timeoutMs: 200 })
 
     await runtime.runGuidedAction('calibrate-accelerometer')
-    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Confirm Level Position', 250)
+    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Click when Done', 250)
 
     const action = runtime.getSnapshot().guidedActions['calibrate-accelerometer']
     assert.equal(action.status, 'running')
-    assert.equal(action.ctaLabel, 'Confirm Level Position')
-    assert.equal(action.summary, 'Place the vehicle level and keep it still.')
+    assert.equal(action.ctaLabel, 'Click when Done')
+    assert.equal(action.summary, 'Please place vehicle LEVEL')
   } finally {
     await runtime.disconnect().catch(() => {})
     runtime.destroy()
@@ -827,7 +827,7 @@ test('guided accelerometer flow does not advance postures or declare success on 
     await runtime.waitForParameterSync({ timeoutMs: 200 })
 
     await runtime.runGuidedAction('calibrate-accelerometer')
-    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Confirm Level Position', 250)
+    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Click when Done', 250)
     await runtime.runGuidedAction('calibrate-accelerometer')
     await sleep(80)
 
@@ -853,7 +853,7 @@ test('guided accelerometer flow fails when the autopilot reports accelerometer c
     await runtime.waitForParameterSync({ timeoutMs: 200 })
 
     await runtime.runGuidedAction('calibrate-accelerometer')
-    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Confirm Level Position', 200)
+    await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].ctaLabel === 'Click when Done', 200)
     await runtime.runGuidedAction('calibrate-accelerometer')
     await waitFor(() => runtime.getSnapshot().guidedActions['calibrate-accelerometer'].status === 'failed', 500)
 
@@ -2172,7 +2172,7 @@ test('single motor test translates the MOT number into the frame TEST ORDER on a
     assert.equal(snapshot.motorTest.status, 'running')
     assert.equal(snapshot.motorTest.selectedOutputChannel, 2)
     assert.equal(snapshot.motorTest.selectedMotorNumber, 1)
-    assert.match(snapshot.motorTest.summary, /OUT2 \/ M1/i)
+    assert.match(snapshot.motorTest.summary, /S2 \/ M1/i)
   } finally {
     await runtime.disconnect().catch(() => {})
     runtime.destroy()

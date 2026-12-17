@@ -1635,7 +1635,7 @@ export function App() {
       : motorTestOutput === ALL_MOTOR_TEST_OUTPUT_SIMULTANEOUS
         ? `All ${outputMapping.motorOutputs.length} mapped motors (at once)`
         : motorTestEligibility.selectedOutput
-        ? `OUT${motorTestEligibility.selectedOutput.channelNumber}${
+        ? `S${motorTestEligibility.selectedOutput.channelNumber}${
             motorTestEligibility.selectedOutput.motorNumber !== undefined ? ` / M${motorTestEligibility.selectedOutput.motorNumber}` : ''
           }`
         : undefined
@@ -5631,7 +5631,7 @@ export function App() {
         await runtime.runMotorTest(request as MotorTestRequest)
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Motor test failed.'
-        setMotorDialogSpinError(`OUT${channelNumber}: ${message}`)
+        setMotorDialogSpinError(`S${channelNumber}: ${message}`)
       } finally {
         setBusyAction(undefined)
       }
@@ -5681,7 +5681,7 @@ export function App() {
       // motor moved. MotorTestService also records failure in the
       // snapshot, but that's invisible from the dialog context.
       const message = error instanceof Error ? error.message : 'Motor test failed.'
-      setMotorDialogSpinError(`OUT${output.channelNumber}: ${message}`)
+      setMotorDialogSpinError(`S${output.channelNumber}: ${message}`)
     }
   }
 
@@ -6044,7 +6044,7 @@ export function App() {
         ? {
             ...current,
             status: 'failed',
-            failureReason: `Motor verification failed on OUT${current.currentOutputChannel ?? '?'}. Check motor order, direction, and output mapping before flight.`,
+            failureReason: `Motor verification failed on S${current.currentOutputChannel ?? '?'}. Check motor order, direction, and output mapping before flight.`,
             completedAtMs: Date.now()
           }
         : current
@@ -6589,7 +6589,7 @@ export function App() {
       ? outputMapping.motorOutputs.find((output) => output.channelNumber === motorVerification.currentOutputChannel)
       : undefined
   const currentMotorVerificationLabel = currentMotorVerificationOutput
-    ? `OUT${currentMotorVerificationOutput.channelNumber}${
+    ? `S${currentMotorVerificationOutput.channelNumber}${
         currentMotorVerificationOutput.motorNumber !== undefined ? ` / M${currentMotorVerificationOutput.motorNumber}` : ''
       }`
     : undefined
@@ -6599,7 +6599,7 @@ export function App() {
   const selectedMotorTestOutputMotorNumber = selectedMotorTestOutput?.motorNumber
   const motorTestSliderTargets = outputMapping.motorOutputs.map((output) => ({
     value: output.channelNumber,
-    label: output.motorNumber !== undefined ? `M${output.motorNumber}` : `OUT${output.channelNumber}`
+    label: output.motorNumber !== undefined ? `M${output.motorNumber}` : `S${output.channelNumber}`
   }))
   const outputAssignmentReviewLabel =
     outputAssignmentInvalidDrafts.length > 0

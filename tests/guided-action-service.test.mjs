@@ -217,8 +217,8 @@ test('GuidedActionService advances the posture step when the FC emits ACCELCAL_V
 
     const action = service.getAction('calibrate-accelerometer')
     assert.equal(action.status, 'running')
-    assert.equal(action.ctaLabel, 'Confirm Level Position')
-    assert.equal(action.summary, 'Place the vehicle level and keep it still.')
+    assert.equal(action.ctaLabel, 'Click when Done')
+    assert.equal(action.summary, 'Please place vehicle LEVEL')
   } finally {
     service.destroy()
   }
@@ -1162,12 +1162,12 @@ test('the PREFLIGHT_CALIBRATION ack opens the accelerometer gate in wire order (
     assert.equal(service.getAction('calibrate-accelerometer').status, 'running')
     // The first pose prompt right behind the ack (same transport chunk).
     service.handleCommandLong(accelPoseCommand(1), VEHICLE.systemId, VEHICLE.componentId)
-    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Confirm Level Position')
+    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Click when Done')
 
     resolveStart()
     await run
     // The awaiting runner must not reset the step the prompt already set.
-    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Confirm Level Position')
+    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Click when Done')
   } finally {
     service.destroy()
   }
@@ -1211,7 +1211,7 @@ test('a pose prompt shortly after a timed-out start resumes the accelerometer ca
     service.handleCommandLong(accelPoseCommand(1), VEHICLE.systemId, VEHICLE.componentId)
     const resumed = service.getAction('calibrate-accelerometer')
     assert.equal(resumed.status, 'running')
-    assert.equal(resumed.ctaLabel, 'Confirm Level Position')
+    assert.equal(resumed.ctaLabel, 'Click when Done')
     assert.ok(harness.statusEntries.some((e) => /resuming/i.test(e.text)))
     assert.equal(service.hasActiveAction(), true)
   } finally {
@@ -1303,10 +1303,10 @@ test('the posture step does not advance on the timer — it waits for the autopi
 
     // The autopilot rejected the sample and asks for level AGAIN.
     service.handleCommandLong(accelPoseCommand(1), VEHICLE.systemId, VEHICLE.componentId)
-    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Confirm Level Position')
+    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Click when Done')
     // …and then moves on.
     service.handleCommandLong(accelPoseCommand(2), VEHICLE.systemId, VEHICLE.componentId)
-    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Confirm Left Side Position')
+    assert.equal(service.getAction('calibrate-accelerometer').summary, 'Please place vehicle LEFT')
   } finally {
     service.destroy()
   }
@@ -1423,7 +1423,7 @@ test('accel prompt watchdog is fed by the autopilot\'s 1 Hz prompt re-sends and 
       service.handleCommandLong(accelPoseCommand(2), VEHICLE.systemId, VEHICLE.componentId)
     }
     assert.equal(service.getAction('calibrate-accelerometer').status, 'running')
-    assert.equal(service.getAction('calibrate-accelerometer').ctaLabel, 'Confirm Left Side Position')
+    assert.equal(service.getAction('calibrate-accelerometer').summary, 'Please place vehicle LEFT')
   } finally {
     service.destroy()
   }

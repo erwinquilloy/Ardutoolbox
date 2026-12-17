@@ -122,8 +122,8 @@ export class MotorTestService {
         : runningSequential
           ? `Queueing a motor test across all ${selectedOutputCount} mapped motors.`
           : selectedOutput?.motorNumber !== undefined
-            ? `Queueing a motor test for OUT${singleOutputChannel} / M${selectedOutput.motorNumber}.`
-            : `Queueing a motor test for OUT${singleOutputChannel}.`,
+            ? `Queueing a motor test for S${singleOutputChannel} / M${selectedOutput.motorNumber}.`
+            : `Queueing a motor test for S${singleOutputChannel}.`,
       instructions,
       allOutputsSelected: runningAllOutputs,
       simultaneousOutputs: runningSimultaneous,
@@ -221,8 +221,8 @@ export class MotorTestService {
       const selectedOutputLabel = runningAllOutputs
         ? `all ${selectedOutputCount} mapped motors`
         : selectedOutput?.motorNumber !== undefined
-          ? `OUT${singleOutputChannel} / M${selectedOutput.motorNumber}`
-          : `OUT${singleOutputChannel}`
+          ? `S${singleOutputChannel} / M${selectedOutput.motorNumber}`
+          : `S${singleOutputChannel}`
       this.state = {
         ...this.state,
         status: 'running',
@@ -306,7 +306,7 @@ export class MotorTestService {
       if (token !== this.sweepToken) return
       this.state = {
         ...this.state,
-        summary: `Motor test running on OUT${output.channelNumber}${output.motorNumber !== undefined ? ` / M${output.motorNumber}` : ''} (${index + 1} of ${ordered.length}) at ${request.throttlePercent}% for ${request.durationSeconds.toFixed(1)} seconds per motor.`,
+        summary: `Motor test running on S${output.channelNumber}${output.motorNumber !== undefined ? ` / M${output.motorNumber}` : ''} (${index + 1} of ${ordered.length}) at ${request.throttlePercent}% for ${request.durationSeconds.toFixed(1)} seconds per motor.`,
         updatedAtMs: Date.now()
       }
       this.host.emit()
@@ -392,7 +392,7 @@ export class MotorTestService {
       const selectedOutputLabel = this.state.allOutputsSelected
         ? `all ${this.state.selectedOutputCount ?? 0} mapped motors`
         : this.state.selectedOutputChannel !== undefined
-          ? `OUT${this.state.selectedOutputChannel}${this.state.selectedMotorNumber !== undefined ? ` / M${this.state.selectedMotorNumber}` : ''}`
+          ? `S${this.state.selectedOutputChannel}${this.state.selectedMotorNumber !== undefined ? ` / M${this.state.selectedMotorNumber}` : ''}`
           : 'the selected output'
       this.state = {
         ...this.state,
