@@ -80,4 +80,17 @@ describe('mixer presets', () => {
     expect(writes).toContainEqual({ paramId: 'SERVO2_FUNCTION', value: '0' })
     expect(writes.find((w) => w.paramId === 'SERVO8_FUNCTION')).toBeUndefined()
   })
+
+  it('puts the motor on the first output, not the last, like INAV', () => {
+    // SpeedyBee F405 Wing V2 style layouts end in a lone timer; the throttle must not go there.
+    for (const [id, n] of [[1105, 14], [2024, 13], [127, 10], [1082, 9], [1149, 11]] as const) {
+      for (const pid of ['delta', 'conventional']) {
+        const plan = planMixerPreset(preset(pid), boardOutputLayout(id, n), {})
+        const motor = plan.assignments.find((a) => a.role === 'motor')!
+        const servos = plan.assignments.filter((a) => a.role === 'servo')
+        expect(motor.channel, `${id} ${pid}`).toBeLessThanOrEqual(2)
+        expect(servos.every((x) => x.timer !== motor.timer), `${id} ${pid} timers`).toBe(true)
+      }
+    }
+  })
 })

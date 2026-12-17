@@ -146,9 +146,9 @@ export interface MixerPlan {
 /**
  * Place a preset on the board's outputs.
  *
- * Motors go on the smallest timer group that holds them (preferring one that supports
- * bidirectional DShot), so the fewest outputs are lost to the motor's protocol; servos
- * then take the lowest-numbered outputs on the other timers. If the servos do not fit
+ * As in INAV Configurator the motor(s) take the first output(s): the lowest-numbered
+ * timer group that holds them and still leaves room for the servos. Servos then take
+ * the lowest-numbered outputs on the other timers, in role order. If the servos do not fit
  * away from the motor's timer, they share it and the plan says so.
  */
 export function planMixerPreset(
@@ -178,21 +178,21 @@ export function planMixerPreset(
 
   let motorGroups: typeof groupList = []
   if (layout.known) {
-    // Smallest group that holds all motors; if none does, spread across the smallest groups.
-    const holders = groupList
-      .filter((g) => g.outs.length >= motors.length)
-      .sort(
-        (a, b) =>
-          Number(b.outs.some((o) => o.bidir)) - Number(a.outs.some((o) => o.bidir)) ||
-          a.outs.length - b.outs.length ||
-          a.outs[0].channel - b.outs[0].channel
-      )
-    if (holders.length > 0) {
-      motorGroups = [holders[0]]
+    // Like INAV Configurator, the motor takes the first output: lowest-numbered timer
+    // group that can hold every motor and still leaves room for the servos on other
+    // timers. (Choosing the smallest group instead sent the throttle to the last
+    // output on boards with a lone trailing timer.)
+    const byFirstChannel = [...groupList].sort((a, b) => a.outs[0].channel - b.outs[0].channel)
+    const fitsServos = (g: (typeof groupList)[number]) => usable.length - g.outs.length >= servos.length
+    const holder =
+      byFirstChannel.find((g) => g.outs.length >= motors.length && fitsServos(g)) ??
+      byFirstChannel.find((g) => g.outs.length >= motors.length)
+    if (holder) {
+      motorGroups = [holder]
     } else {
-      const bySize = [...groupList].sort((a, b) => a.outs.length - b.outs.length || a.outs[0].channel - b.outs[0].channel)
+      // No single timer holds every motor: spread over the lowest groups.
       let have = 0
-      for (const g of bySize) {
+      for (const g of byFirstChannel) {
         motorGroups.push(g)
         have += g.outs.length
         if (have >= motors.length) break
@@ -204,9 +204,8 @@ export function planMixerPreset(
 
   const motorChannels = motorGroups
     .flatMap((g) => g.outs)
-    .sort((a, b) => Number(b.bidir) - Number(a.bidir) || a.channel - b.channel)
-    .slice(0, motors.length)
     .sort((a, b) => a.channel - b.channel)
+    .slice(0, motors.length)
   const motorTimers = new Set(motorGroups.map((g) => g.timer))
   const taken = new Set(motorChannels.map((o) => o.channel))
 
