@@ -30,7 +30,9 @@ export function isExpertOnlyView(viewId: AppViewId): boolean {
     // A tool for people who already know what it is (operator call,
     // 2026-10-30): the rail stays short for getting a build flying. CAN stays
     // visible; its tools past the device list are Expert-only inside the tab.
-    viewId === 'files'
+    viewId === 'files' ||
+    // CAN is Expert-only in Ardutoolbox (operator call): DroneCAN tooling is for people who already know it.
+    viewId === 'can'
   )
 }
 
