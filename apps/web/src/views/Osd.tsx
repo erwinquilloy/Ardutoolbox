@@ -142,6 +142,9 @@ export interface OsdPreviewToolbarData {
   cellsText: string
 }
 
+// Elements are placed by dragging them on the preview; the typed X / Y boxes are switched off.
+const SHOW_XY_INPUTS = Boolean(0)
+
 // One renderable OSD element, positioned by character-cell coordinates. The
 // grid size depends on the selected video system (analog 30x16/30x13, or HD
 // 50x18 / 60x22 for MSP DisplayPort) — positions are clamped to the active
@@ -522,10 +525,9 @@ export function OsdView(props: OsdViewProps) {
                   {elementMatrix.length === 0 ? (
                     <p>No OSD element parameters reported by this autopilot. The matrix populates once the FC's OSD layout parameters arrive.</p>
                   ) : (
-                    <div className={`osd-matrix${dragEnabled ? ' osd-matrix--align' : ''}`} data-testid="osd-element-matrix">
+                    <div className="osd-matrix" data-testid="osd-element-matrix">
                       <div className="osd-matrix__row osd-matrix__row--head">
                         <span className="osd-matrix__label">Element</span>
-                        {dragEnabled ? <span className="osd-matrix__label osd-matrix__align-head">Position</span> : null}
                         {screenColumns.map((screen) => {
                           const enableEntry = screenEnableEntries.find((entry) => entry.screen === screen)
                           const enableParam = enableEntry?.parameter
@@ -632,7 +634,7 @@ export function OsdView(props: OsdViewProps) {
                                 </span>
                                 {/* X / Y sit on the element's own line, in a column of their
                                     own between the name and the screens. */}
-                                {showAlign && placed ? (
+                                {SHOW_XY_INPUTS && showAlign && placed ? (
                                   <span className="osd-matrix__align" data-testid={`osd-element-align-${row.elementId}`}>
                                     <label>
                                       X
@@ -664,8 +666,6 @@ export function OsdView(props: OsdViewProps) {
                                       />
                                     </label>
                                   </span>
-                                ) : dragEnabled ? (
-                                  <span className="osd-matrix__align" aria-hidden="true" />
                                 ) : null}
                                 {screenColumns.map((screen) => {
                                   const cell = row.cells.find((entry) => entry.screen === screen)
