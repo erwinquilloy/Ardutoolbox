@@ -559,10 +559,10 @@ export function OsdView(props: OsdViewProps) {
                                   data-testid={`osd-screen-${screen}-toggle`}
                                   aria-pressed="true"
                                   aria-label={`Disable OSD${screen}`}
-                                  title={`OSD${screen} enabled — click to stage a disable`}
+                                  title={`OSD${screen} is ON. Click to turn this OSD screen off.`}
                                   onClick={() => onEditChange(enableParam.id, '0')}
                                 >
-                                  on
+                                  Screen ON
                                 </button>
                               ) : (
                                 <button
@@ -571,10 +571,10 @@ export function OsdView(props: OsdViewProps) {
                                   data-testid={`osd-screen-${screen}-toggle`}
                                   aria-pressed="false"
                                   aria-label={`Enable OSD${screen}`}
-                                  title={`OSD${screen} disabled — click to stage an enable`}
+                                  title={`OSD${screen} is OFF, so none of its elements show. Click to turn this OSD screen on.`}
                                   onClick={() => onEditChange(enableParam.id, '1')}
                                 >
-                                  enable
+                                  Screen OFF
                                 </button>
                               )}
                             </span>
