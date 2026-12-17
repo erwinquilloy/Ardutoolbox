@@ -161,22 +161,6 @@ export function DisconnectedLanding(props: DisconnectedLandingProps) {
                 </label>
               ) : null}
 
-              {transportMode === 'web-serial' ? (
-                <label className="landing__field">
-                  <span>Baud rate</span>
-                  <select
-                    data-testid="landing-baud-select"
-                    value={baudRate}
-                    onChange={(event) => onBaudRateChange(Number(event.target.value))}
-                    disabled={connectDisabled}
-                  >
-                    {BAUD_RATES.map((rate) => (
-                      <option key={rate} value={rate}>{rate}</option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
-
               {transportMode === 'websocket' ? (
                 <label className="landing__field landing__field--wide">
                   <span>WebSocket URL</span>

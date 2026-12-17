@@ -126,17 +126,18 @@
   /* Type scale. These are the sizes the app already used — 520 declarations
      across nine px values, none of them named. Naming them is what stops the
      tenth from being 12.5px. */
-  --text-2xs: 9px;
-  --text-xs: 10px;
-  --text-sm: 11px;
-  --text-md: 12px;
-  --text-lg: 13px;
-  --text-xl: 14px;
-  --text-2xl: 15px;
-  --text-3xl: 16px;
+  /* Ardutoolbox raised the whole scale by 2px: the upstream sizes (9-16px) read too small. */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 15px;
+  --text-xl: 16px;
+  --text-2xl: 17px;
+  --text-3xl: 18px;
   /* The one tracking value for an uppercase micro-label. Was six values. */
   --tracking-label: 0.08em;
-  --font-title: 18px;
+  --font-title: 20px;
   /* Global density lever (2026-06-10 audit). Ships at 1.0 — the px
    * densification already delivers the target density; calibrate to
    * 0.95/0.9 only after the px PRs are reviewed, never both at once.
@@ -363,23 +364,23 @@
 @media (min-width: 1800px) {
   :root {
     --sidebar-width: 256px;
-    --text-xs: 11px;
-    --text-sm: 12px;
-    --text-md: 13px;
-    --text-lg: 14px;
-    --text-xl: 15px;
-    --font-title: 20px;
+    --text-xs: 13px;
+    --text-sm: 14px;
+    --text-md: 15px;
+    --text-lg: 16px;
+    --text-xl: 17px;
+    --font-title: 22px;
   }
 }
 @media (min-width: 2300px) {
   :root {
     --sidebar-width: 268px;
-    --text-xs: 12px;
-    --text-sm: 13px;
-    --text-md: 14px;
-    --text-lg: 16px;
-    --text-xl: 17px;
-    --font-title: 22px;
+    --text-xs: 14px;
+    --text-sm: 15px;
+    --text-md: 16px;
+    --text-lg: 18px;
+    --text-xl: 19px;
+    --font-title: 24px;
   }
 }
 
@@ -25620,4 +25621,10 @@ button.plot-side-list__name {
 .workspace-nav--flat .workspace-nav__icon {
   width: 20px;
   height: 20px;
+}
+
+/* The Log Analyzer entry is an <a>; keep it looking like the other rail rows. */
+a.workspace-nav__item {
+  text-decoration: none;
+  color: inherit;
 }
