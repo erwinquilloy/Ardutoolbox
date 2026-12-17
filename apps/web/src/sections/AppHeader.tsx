@@ -11,6 +11,7 @@ import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
 
 import { connectButtonLabel } from '../connection-helpers'
 import { batteryHealthTone } from '../device-display'
+import { APP_VERSION } from '../build-info'
 import type { ParameterFollowUp } from '../hooks/use-parameter-feedback'
 import type { ProductMode } from '../hooks/use-product-mode'
 import {
@@ -139,6 +140,7 @@ export function AppHeader({
         </span>
         <span className="app-header__brand-copy">
           <strong>Ardutoolbox</strong>
+          <small className="app-header__version" data-testid="header-version">v{APP_VERSION}</small>
         </span>
       </div>
 

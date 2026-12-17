@@ -25863,3 +25863,13 @@ a.workspace-nav__item {
     flex: 1 1 0;
   }
 }
+
+/* The app version under the wordmark. */
+.app-header__version {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted, #9aa3ad);
+  letter-spacing: 0.02em;
+}
+.about-dialog__head p.about-dialog__version { color: var(--primary-500, #ffbb00); font-weight: 600; }

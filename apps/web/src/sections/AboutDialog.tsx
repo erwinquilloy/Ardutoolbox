@@ -29,7 +29,8 @@ export function AboutDialog({ version, onClose }: { version: string; onClose: ()
           <img src="/ardutoolbox-logo.png" alt="" width={56} height={56} />
           <div>
             <h2>Ardutoolbox</h2>
-            <p>A beginner-friendly configurator for ArduPilot, with built-in support for Stratos. Version {version}.</p>
+            <p className="about-dialog__version" data-testid="about-version">Version {version}</p>
+            <p>A beginner-friendly configurator for ArduPilot, with built-in support for Stratos.</p>
           </div>
         </header>
 
