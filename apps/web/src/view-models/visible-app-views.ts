@@ -128,10 +128,9 @@ export function buildVisibleAppViews(inputs: VisibleAppViewsInputs): AppViewDesc
     id: 'guided-setup',
     label: 'Guided Setup',
     description: 'Guided Setup — the bench steps, then the first flights: hover throttle, filters, and what each step still needs.',
-    // 'beta' flags the tab as still under active development (not a
-    // setup-progress indicator) — the guided flow is being built out.
-    badge: 'beta',
-    tone: 'warning'
+    // No badge: Ardutoolbox shows Guided Setup without the upstream "beta" flag.
+    badge: '',
+    tone: 'neutral'
   }
   // Peripherals — attached hardware (GPS, compass, gimbal, rangefinder/flow).
   // Always visible: the empty-state copy inside each group names the parameter
@@ -225,7 +224,7 @@ export function buildVisibleAppViews(inputs: VisibleAppViewsInputs): AppViewDesc
   const AI_ASSISTANT_ENABLED = false
   const combined = [
     ...relabelled,
-    ...(isExpertMode ? [guidedSetupDescriptor] : []),
+    guidedSetupDescriptor,
     peripheralsDescriptor,
     // Calibration is a Setup category now, not a tab.
     ...(isExpertMode ? [canBusDescriptor] : []),
