@@ -10468,7 +10468,7 @@ export function App() {
       {/* Motors and Servos are one "Outputs" tab in Ardutoolbox: a switch picks the page. */}
       <div className="tab-strip config-category-nav" data-testid="outputs-nav" role="tablist">
         {([
-          { id: 'motors' as const, label: 'ESC & Motor Test' },
+          { id: 'motors' as const, label: 'Output Test' },
           { id: 'servos' as const, label: 'Output Mapping' }
         ]).map((tab) => (
           <button

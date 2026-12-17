@@ -66,21 +66,21 @@ export function buildVehicleOutputSummary(
     case 'ArduPlane':
       return {
         title: 'Fixed-wing / QuadPlane outputs',
-        description: 'Control-surface and throttle assignments read from SERVOn_FUNCTION. Edit them in the Servos tab.',
+        description: 'Control-surface and throttle assignments read from SERVOn_FUNCTION. Edit them in Outputs ▸ Output Mapping.',
         groups: groupBy(all, PLANE_PRIMARY, PLANE_SECONDARY, 'Primary flight controls', 'Secondary surfaces'),
         configuredCount
       }
     case 'ArduRover':
       return {
         title: 'Rover outputs',
-        description: 'Steering and throttle assignments read from SERVOn_FUNCTION. Edit them in the Servos tab.',
+        description: 'Steering and throttle assignments read from SERVOn_FUNCTION. Edit them in Outputs ▸ Output Mapping.',
         groups: groupBy(all, ROVER_PRIMARY, new Set<number>(), 'Steering & throttle', ''),
         configuredCount
       }
     case 'ArduSub':
       return {
         title: 'Sub outputs',
-        description: 'Thruster and accessory assignments read from SERVOn_FUNCTION. Edit them in the Servos tab.',
+        description: 'Thruster and accessory assignments read from SERVOn_FUNCTION. Edit them in Outputs ▸ Output Mapping.',
         groups: groupBy(all, SUB_PRIMARY, new Set<number>(), 'Thrusters', ''),
         configuredCount
       }
@@ -89,7 +89,7 @@ export function buildVehicleOutputSummary(
       // sensible generic grouping rather than throwing.
       return {
         title: 'Vehicle outputs',
-        description: 'Output assignments read from SERVOn_FUNCTION. Edit them in the Servos tab.',
+        description: 'Output assignments read from SERVOn_FUNCTION. Edit them in Outputs ▸ Output Mapping.',
         groups: groupBy(all, new Set<number>(), new Set<number>(), 'Outputs', ''),
         configuredCount
       }

@@ -149,7 +149,7 @@ export function findActuatorConflict(
 
 export function actuatorConflictText(conflict: ActuatorConflict, nodeLabel: string): string {
   const what = conflict.dataTypeId === 1030 ? 'ESC commands' : conflict.dataTypeId === 1010 ? 'servo commands' : 'safety and arming state'
-  return `${nodeLabel} is sending ${what} on this bus, so a test here would be fought. Test motors from the Motors tab, or connect the ESCs and servos through a USB-CAN adapter without the autopilot.`
+  return `${nodeLabel} is sending ${what} on this bus, so a test here would be fought. Test motors from Outputs ▸ Output Test, or connect the ESCs and servos through a USB-CAN adapter without the autopilot.`
 }
 
 /** Why a tool cannot start, or undefined when it can. Order: the most basic first. */

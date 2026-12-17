@@ -187,7 +187,7 @@ export function CanEscToolView(props: CanEscToolViewProps): ReactElement {
       </table>
       <p className="can-actuators__note">
         ESC settings (direction, pole count, telemetry rate) are the ESC node&apos;s parameters on Devices. With the autopilot on the bus, test
-        motors from the Motors tab: it is the one commanding these ESCs.
+        motors from Outputs ▸ Output Test: it is the one commanding these ESCs.
       </p>
     </section>
   )

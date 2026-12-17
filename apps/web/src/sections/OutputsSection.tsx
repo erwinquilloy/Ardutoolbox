@@ -560,7 +560,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                 .map((id) => outputTaskCards.find((card) => card.id === id))
                 .filter((card): card is (typeof outputTaskCards)[number] => card !== undefined)
         }
-        title={activeViewId === 'motors' ? 'ESC & Motor Test' : 'Output Mapping'}
+        title={activeViewId === 'motors' ? 'Output Test' : 'Output Mapping'}
         // No subtitle on either tab: the tab name says what the page is and
         // the first row of controls is in view. The line only pushed
         // everything down.
@@ -793,7 +793,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                           </div>
                           {vehicleOutputSummary.groups.length === 0 ? (
                             <p className="bf-note">
-                              No outputs are assigned yet. Map functions to the SERVOn outputs in the Servos tab.
+                              No outputs are assigned yet. Map functions to the SERVOn outputs in Outputs ▸ Output Mapping.
                             </p>
                           ) : (
                             vehicleOutputSummary.groups.map((group) => (
@@ -854,7 +854,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                               </div>
                             </section>
                           ) : null}
-                          <p className="bf-note">Edit any assignment, PWM range, trim, or reverse in the Servos tab.</p>
+                          <p className="bf-note">Edit any assignment, PWM range, trim, or reverse in Outputs ▸ Output Mapping.</p>
                         </div>
                   </div>
                 )
@@ -872,7 +872,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                           ? ' Steering should track the stick and throttle should drive forward. Reverse any motor running the wrong way with DShot reverse below, or swap leads.'
                           : isSubVehicle
                             ? ' Each thruster should respond to the correct joystick axis. Reverse any thruster spinning the wrong way with the direction toggles below.'
-                            : ' Control surfaces should deflect in the correct direction. Reverse any that move backwards in the Servos tab.'}
+                            : ' Control surfaces should deflect in the correct direction. Reverse any that move backwards in Outputs ▸ Output Mapping.'}
                       </p>
                     </div>
                   </section>
@@ -1469,8 +1469,8 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                         {spinWizard.status === 'idle' && spinWizardAckMissing ? (
                           <p className="switch-exercise-warning" data-testid="spin-wizard-blocked">
                             {!propsRemovedAcknowledged || !testAreaAcknowledged
-                              ? 'Confirm props are off and the vehicle is restrained — the checkbox at the top of the Motors tab — before measuring. This spins every motor.'
-                              : 'Confirm the craft is on the bench — the USB acknowledgement at the top of the Motors tab — before measuring. This spins every motor.'}
+                              ? 'Confirm props are off and the vehicle is restrained — the checkbox at the top of Outputs ▸ Output Test — before measuring. This spins every motor.'
+                              : 'Confirm the craft is on the bench — the USB acknowledgement at the top of Outputs ▸ Output Test — before measuring. This spins every motor.'}
                           </p>
                         ) : spinWizard.status === 'idle' && !spinWizardEligibility.allowed ? (
                           <p className="switch-exercise-warning" data-testid="spin-wizard-blocked">
