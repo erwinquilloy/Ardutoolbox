@@ -1,9 +1,10 @@
 /**
  * Identify the firmware on a connected FC from its boot banner.
  * The banner is the STATUSTEXT lines the FC sends at boot; connecting later,
- * we replay it with MAV_CMD_DO_SEND_BANNER (id 3000), as Mission Planner does.
+ * we replay it with MAV_CMD_DO_SEND_BANNER, as Mission Planner does.
  */
-export const MAV_CMD_DO_SEND_BANNER = 3000;
+/** ArduPilot-dialect command (ardupilotmega.xml), NOT in common.xml. */
+export const MAV_CMD_DO_SEND_BANNER = 42428;
 
 export type Flavor = "stratos" | "upstream" | "unknown";
 export type Vehicle = "Plane" | "Copter" | "Rover" | "Sub" | "Blimp" | "Unknown";

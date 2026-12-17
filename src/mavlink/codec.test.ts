@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { MAV_CMD_DO_SEND_BANNER } from "../firmware/detect";
+import { CMD_CALIBRATE, CMD_REBOOT } from "../wizard/apply";
 import { MSG, MavParser, crcX25, decodeCommandLong, decodeHeartbeat, decodeStatusText, encodeCommandLong, encodeHeartbeat, encodeStatusText, encodeV2 } from "./codec";
 
 describe("codec", () => {
@@ -23,9 +25,9 @@ describe("codec", () => {
     expect(decodeStatusText(f.payload)).toEqual({ severity: 6, text: "ArduPlane V4.5.7 (a1b2c3d4)" });
   });
   it("round-trips command_long", () => {
-    const c = { command: 3000, params: [1, 2], targetSystem: 1, targetComponent: 1 };
+    const c = { command: 42428, params: [1, 2], targetSystem: 1, targetComponent: 1 };
     const [f] = new MavParser().push(encodeV2(MSG.COMMAND_LONG, encodeCommandLong(c), 0));
-    expect(decodeCommandLong(f.payload)).toMatchObject({ command: 3000, targetSystem: 1, params: [1, 2, 0, 0, 0, 0, 0] });
+    expect(decodeCommandLong(f.payload)).toMatchObject({ command: 42428, targetSystem: 1, params: [1, 2, 0, 0, 0, 0, 0] });
   });
   it("handles split chunks, garbage and bad CRC", () => {
     const good = encodeV2(MSG.HEARTBEAT, encodeHeartbeat({ type: 1, autopilot: 3, baseMode: 0, customMode: 0, systemStatus: 3 }), 1);
@@ -34,5 +36,11 @@ describe("codec", () => {
     expect(p.push(Uint8Array.from([1, 2, 3, ...bad]))).toHaveLength(0);
     expect(p.push(good.subarray(0, 5))).toHaveLength(0);
     expect(p.push(good.subarray(5))).toHaveLength(1);
+  });
+
+  it("uses the command numbers from the MAVLink spec (checked with tools/verify-mavlink.py)", () => {
+    expect(MAV_CMD_DO_SEND_BANNER).toBe(42428); // ardupilotmega.xml, not common.xml
+    expect(CMD_CALIBRATE).toBe(241);
+    expect(CMD_REBOOT).toBe(246);
   });
 });

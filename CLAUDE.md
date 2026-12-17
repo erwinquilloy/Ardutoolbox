@@ -23,7 +23,7 @@ authorship is NOT verified. Keep the attribution file updated when adding or cha
 
 ## Firmware
 - Detect the running firmware from the boot banner (STATUSTEXT). When already booted, replay it with
-  `MAV_CMD_DO_SEND_BANNER` (3000), as Mission Planner's Messages tab does. See `src/firmware/detect.ts`.
+  `MAV_CMD_DO_SEND_BANNER` (42428, ardupilotmega dialect), as Mission Planner's Messages tab does. See `src/firmware/detect.ts`.
 - Flavor is Stratos (our custom ArduPilot fork) or upstream. Stratos is currently detected by any banner
   line containing "Stratos". The exact banner format is NOT confirmed yet.
 - Parameters and metadata: Stratos build -> Stratos metadata, otherwise upstream `apm.pdef.json`
@@ -50,8 +50,12 @@ Tests: 34 (codec, detection, session, parfile, metadata, params, recipes, frame 
 Verified against the ArduPilot source (commit 209b64a; sparse clone of ArduPlane, ArduCopter, libraries/AP_Motors and SRV_Channel):
 recipe parameter names and numbers (SERVO functions, plane and copter mode numbers, frame class/type, failsafe params, the
 tilt-tricopter layout and Q_TILT_MASK). Not yet run on a real FC.
-STILL UNVERIFIED (written from memory): MAVLink CRC_EXTRA seeds, MAV_CMD_PREFLIGHT_CALIBRATION param layout, the firmware
-manifest URL and the autotest metadata URL (autotest.ardupilot.org may lack CORS; the app offers "Load metadata file").
+Also verified against ArduPilot/mavlink (commit ed44169) with `python3 tools/verify-mavlink.py <message_definitions/v1.0>`:
+every CRC_EXTRA seed, payload size and field offset in the codec, and the command numbers. That check found one real bug:
+MAV_CMD_DO_SEND_BANNER is 42428 (ardupilotmega dialect), not 3000, so banner replay (and Stratos detection) would have failed
+on a real FC. The calibration layout (gyro p1=1, baro p3=1, level/trim p5=2) was confirmed in ArduPilot's GCS_Common.cpp.
+STILL UNVERIFIED: the firmware manifest URL and the autotest metadata URL (autotest.ardupilot.org may lack CORS; the app
+offers "Load metadata file"). Rerun the script whenever messages or commands are added.
 Not built yet: 6-position accel and compass calibration, live radio (RC_CHANNELS) check, motor test, battery failsafe,
 UDP/TCP, missions, flashing, Stratos-specific wizard steps.
 
