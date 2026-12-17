@@ -2411,12 +2411,19 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
 
           // Accel: nonzero INS_ACC*OFFS on any bound instance = calibrated.
           const accelVerdict = accelerometerCalibrationVerdict(snapshot)
-          const accelCalibrated = accelVerdict === 'calibrated'
+          // A calibration that just succeeded here counts even before the stored
+          // offsets are re-read: the post-calibration refresh is best-effort, and
+          // until it lands (or if it is missed) the old zero offsets would keep
+          // reporting "still needed" for a calibration the operator just finished.
+          const accelCalibrated =
+            accelVerdict === 'calibrated' || snapshot.guidedActions['calibrate-accelerometer'].status === 'succeeded'
 
           // Level: AHRS_TRIM_X/Y both exactly zero = never leveled.
           const trimX = readParameterValue(snapshot, 'AHRS_TRIM_X')
           const trimY = readParameterValue(snapshot, 'AHRS_TRIM_Y')
-          const levelCalibrated = trimX !== undefined && trimY !== undefined && (trimX !== 0 || trimY !== 0)
+          const levelCalibrated =
+            (trimX !== undefined && trimY !== undefined && (trimX !== 0 || trimY !== 0)) ||
+            snapshot.guidedActions['calibrate-level'].status === 'succeeded'
 
           // Compass: skip the check when no compass is enabled.
           const compassEnabled = compassSetupAvailability.enabledCompassCount > 0
