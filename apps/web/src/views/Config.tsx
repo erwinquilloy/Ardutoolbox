@@ -81,6 +81,7 @@ export type ConfigCategoryId =
   | 'compass'
   | 'gimbal'
   | 'flow-lidar'
+  | 'airspeed'
   | 'alerts'
   | 'relays'
   | 'rc'
@@ -122,6 +123,8 @@ export const CONFIG_CATEGORIES: readonly ConfigCategory[] = [
   { id: 'compass', label: 'Compass' },
   { id: 'gimbal', label: 'Camera & Gimbal' },
   { id: 'flow-lidar', label: 'Flow & Lidar' },
+  // The pitot / airspeed sensor: attached hardware, shown only when the vehicle has ARSPD_TYPE.
+  { id: 'airspeed', label: 'Airspeed' },
   // Notification hardware and switched outputs came from the Servos tab: an LED
   // strip and a relay are things wired to the board, not servo setup.
   { id: 'alerts', label: 'LEDs & Buzzer' },

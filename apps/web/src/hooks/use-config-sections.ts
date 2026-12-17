@@ -25,6 +25,7 @@ export const PERIPHERAL_CATEGORY_IDS: readonly ConfigCategoryId[] = [
   'compass',
   'gimbal',
   'flow-lidar',
+  'airspeed',
   'alerts',
   'relays'
 ]
@@ -54,6 +55,7 @@ const CATEGORY_BY_SECTION: Record<string, ConfigCategoryId> = {
   'system-rates': 'system',
   'fast-loop-rate': 'system',
   gps: 'gps',
+  airspeed: 'airspeed',
   'receiver-signal': 'rc',
   arming: 'arming',
   identity: 'system',
@@ -114,6 +116,8 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
   // subsystem, so only the enable toggle renders and the rest is hidden via
   // showWhen (which reads drafts, so the fields react immediately).
   const hasCompass = configParametersById.has('COMPASS_USE')
+  // Pitot / airspeed sensor settings exist on Plane (and any build with ARSPD_TYPE).
+  const hasAirspeed = configParametersById.has('ARSPD_TYPE')
   // Frame class/type — present on Copter (and Heli); Plane/Rover use different
   // frame params, so gate on FRAME_CLASS actually being in the synced tree.
   const hasFrame = configParametersById.has('FRAME_CLASS')
@@ -218,6 +222,44 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
               { paramId: 'COMPASS_AUTO_ROT', label: 'Auto-check orientation', digits: 0, showWhen: compassEnabledGate },
               ...(configParametersById.has('COMPASS_DISBLMSK')
                 ? [{ paramId: 'COMPASS_DISBLMSK', label: 'Disabled compass drivers', digits: 0, showWhen: compassEnabledGate }]
+                : [])
+            ]
+          }
+        ]
+      : []),
+    ...(hasAirspeed
+      ? [
+          {
+            id: 'airspeed',
+            title: 'Airspeed sensor',
+            wide: true,
+            description:
+              'The pitot airspeed sensor. Pick the sensor type and where it is wired (I2C bus, or analog pin), then choose whether the autopilot flies on it. Leave the type at None if there is no pitot: ArduPilot then estimates airspeed. Calibrate on the ground in still air (ground-level cover over the pitot), and reboot after changing the type.',
+            fields: [
+              { paramId: 'ARSPD_TYPE', label: 'Sensor type', digits: 0 },
+              { paramId: 'ARSPD_USE', label: 'Use airspeed for flight control', digits: 0 },
+              ...(configParametersById.has('ARSPD_BUS')
+                ? [{ paramId: 'ARSPD_BUS', label: 'I2C bus', digits: 0 }]
+                : []),
+              ...(configParametersById.has('ARSPD_PIN')
+                ? [{ paramId: 'ARSPD_PIN', label: 'Analog pin', digits: 0 }]
+                : []),
+              ...(configParametersById.has('ARSPD_AUTOCAL')
+                ? [{ paramId: 'ARSPD_AUTOCAL', label: 'Auto calibration', digits: 0 }]
+                : []),
+              { paramId: 'ARSPD_RATIO', label: 'Calibration ratio', digits: 3 },
+              ...(configParametersById.has('ARSPD_OFFSET')
+                ? [{ paramId: 'ARSPD_OFFSET', label: 'Zero offset', digits: 1 }]
+                : []),
+              ...(configParametersById.has('ARSPD_PSI_RANGE')
+                ? [{ paramId: 'ARSPD_PSI_RANGE', label: 'Sensor range (psi)', digits: 2 }]
+                : []),
+              ...(configParametersById.has('ARSPD_TUBE_ORDER')
+                ? [{ paramId: 'ARSPD_TUBE_ORDER', label: 'Tube order', digits: 0 }]
+                : []),
+              { paramId: 'ARSPD_SKIP_CAL', label: 'Skip boot calibration', digits: 0 },
+              ...(configParametersById.has('ARSPD_PRIMARY')
+                ? [{ paramId: 'ARSPD_PRIMARY', label: 'Primary sensor', digits: 0 }]
                 : [])
             ]
           }
@@ -397,6 +439,7 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
     // Caught as an intermittently missing Compass sub-tab on Peripherals; the
     // same staleness could drop the card from Config before the move.
     hasCompass,
+    hasAirspeed,
     configParametersById,
     armingChecksParamId,
     armingChecksLabel,
