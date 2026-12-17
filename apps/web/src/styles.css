@@ -15725,8 +15725,9 @@ details.bf-gui-box:not([open]) > summary::after {
 
 .vehicle-output-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   padding: 8px 10px;
   border-radius: var(--radius-md);
   border: 1px solid var(--surface-400);
@@ -15740,8 +15741,11 @@ details.bf-gui-box:not([open]) > summary::after {
 }
 
 .vehicle-output-row > span:first-of-type {
-  flex: 1;
+  /* A real basis (not 0) so a long status pill wraps to its own line instead of
+     squeezing the label to nothing and drawing over it. */
+  flex: 1 1 7.5rem;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* The status pill is a span too; it must keep its natural width so the label
@@ -15749,6 +15753,7 @@ details.bf-gui-box:not([open]) > summary::after {
 .vehicle-output-row > span:last-child:not(:first-of-type) {
   flex: none;
   white-space: nowrap;
+  margin-left: auto;
 }
 
 .vehicle-output-row--control-surface,
