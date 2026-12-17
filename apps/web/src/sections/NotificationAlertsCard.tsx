@@ -1,0 +1,257 @@
+// LED & buzzer alerts — the notification hardware card.
+//
+// Lifted verbatim out of OutputsSection when the surface moved: notification
+// LEDs and the buzzer are peripherals wired to the board, not servo setup, so
+// they live on the Peripherals tab now. The JSX, the parameter set and the
+// scoped apply/discard are unchanged — only where it renders moved.
+
+import type { ReactElement, ReactNode } from 'react'
+import type { ParameterDraftEntry, ParameterState } from '@arduconfig/ardupilot-core'
+import {
+  ARDUCOPTER_NOTIFICATION_BUZZER_TYPE_BIT_LABELS,
+  ARDUCOPTER_NOTIFICATION_LED_TYPE_BIT_LABELS
+} from '@arduconfig/param-metadata'
+
+import type { deriveOutputMappingSummary } from '@arduconfig/ardupilot-core'
+
+import type { ParameterDraftValues } from '../hooks/use-parameter-drafts'
+import { ScopedField, ScopedSelectField } from '../views/ScopedField'
+import { DraftReviewBadge } from '../views/DraftReviewBadge'
+import { ParamInfoBubble } from '../views/ParamInfoBubble'
+import { normalizeBitmaskValue } from '../parameter-format'
+import { describeBitmaskSelections, hasBitmaskFlag, toggleBitmaskFlag } from '../selectors/bitmask'
+
+type ConfiguredOutput = ReturnType<typeof deriveOutputMappingSummary>['motorOutputs'][number]
+
+/**
+ * One editable row plus the shared "i" bubble for its parameter. Only the
+ * hand-written bitmask rows need it: a Scoped* field renders its own inline
+ * dot after the label, so those rows pass `plain` to avoid a second dot.
+ */
+function NotificationFieldRow({
+  parameter,
+  plain = false,
+  children
+}: {
+  parameter: ParameterState
+  plain?: boolean
+  children: ReactNode
+}): ReactElement {
+  return (
+    <div className="config-section__field-row">
+      {children}
+      {plain ? null : (
+        <ParamInfoBubble
+          paramId={parameter.id}
+          label={parameter.definition?.label ?? parameter.id}
+          description={parameter.definition?.description}
+          testId={`peripheral-field-info-${parameter.id}`}
+        />
+      )}
+    </div>
+  )
+}
+
+export interface NotificationAlertsCardProps {
+  notificationLedTypesParameter: ParameterState | undefined
+  notificationLedBrightnessParameter: ParameterState | undefined
+  notificationLedLengthParameter: ParameterState | undefined
+  notificationLedOverrideParameter: ParameterState | undefined
+  notificationBuzzTypesParameter: ParameterState | undefined
+  notificationBuzzVolumeParameter: ParameterState | undefined
+  notificationLedTypes: number | undefined
+  notificationLedBrightness: number | undefined
+  notificationLedLength: number | undefined
+  notificationLedOverride: number | undefined
+  notificationBuzzTypes: number | undefined
+  notificationBuzzVolume: number | undefined
+  editedNotificationLedTypes: number
+  editedNotificationBuzzTypes: number
+  notificationLedOutputs: readonly ConfiguredOutput[]
+  outputNotificationDraftEntries: ParameterDraftEntry[]
+  outputNotificationStagedDrafts: ParameterDraftEntry[]
+  outputNotificationInvalidDrafts: ParameterDraftEntry[]
+  parameterDraftById: ReadonlyMap<string, ParameterDraftEntry>
+  editedValues: ParameterDraftValues
+  busyAction: string | undefined
+  canApplyDraftParameters: boolean
+  setDraft: (paramId: string, value: string) => void
+  updateDrafts: (updater: (existing: ParameterDraftValues) => ParameterDraftValues) => void
+  handleApplyScopedParameterDrafts: (
+    entries: readonly ParameterDraftEntry[],
+    actionId: string,
+    label: string
+  ) => void | Promise<void>
+  handleDiscardScopedParameterDrafts: (paramIds: readonly string[], scope: string) => void
+}
+
+export function NotificationAlertsCard(props: NotificationAlertsCardProps): ReactElement | null {
+  const {
+    notificationLedTypesParameter,
+    notificationLedBrightnessParameter,
+    notificationLedLengthParameter,
+    notificationLedOverrideParameter,
+    notificationBuzzTypesParameter,
+    notificationBuzzVolumeParameter,
+    notificationLedTypes,
+    notificationLedBrightness,
+    notificationLedLength,
+    notificationLedOverride,
+    notificationBuzzTypes,
+    notificationBuzzVolume,
+    editedNotificationLedTypes,
+    editedNotificationBuzzTypes,
+    outputNotificationStagedDrafts,
+    outputNotificationInvalidDrafts,
+    parameterDraftById,
+    editedValues,
+    setDraft,
+    updateDrafts
+  } = props
+
+  return (
+    <>
+      {notificationLedTypesParameter || notificationLedLengthParameter || notificationLedBrightnessParameter || notificationLedOverrideParameter || notificationBuzzTypesParameter || notificationBuzzVolumeParameter ? (
+        <div className="scoped-review-card scoped-review-card--compact">
+          <div className="switch-exercise-card__header">
+            <div>
+              <strong>LED & buzzer notifications</strong>
+            </div>
+            <DraftReviewBadge staged={outputNotificationStagedDrafts.length} invalid={outputNotificationInvalidDrafts.length} />
+          </div>
+
+          <div className="scoped-editor-grid">
+            {notificationLedTypesParameter ? (
+              <NotificationFieldRow parameter={notificationLedTypesParameter}>
+                <label className={`scoped-editor-field scoped-editor-field--${parameterDraftById.get(notificationLedTypesParameter.id)?.status ?? 'unchanged'}`}>
+                  <span>{notificationLedTypesParameter.definition?.label ?? notificationLedTypesParameter.id}</span>
+                  <div className="scoped-bitmask-bits">
+                    {Object.entries(ARDUCOPTER_NOTIFICATION_LED_TYPE_BIT_LABELS).map(([bit, label]) => {
+                      const numericBit = Number(bit)
+                      const checked = hasBitmaskFlag(editedNotificationLedTypes, numericBit)
+                      return (
+                        <button
+                          type="button"
+                          key={`${notificationLedTypesParameter.id}:${bit}`}
+                          className={`scoped-bitmask-bit${checked ? ' is-set' : ''}`}
+                          aria-pressed={checked}
+                          onClick={() =>
+                            updateDrafts((existing) => {
+                              const currentValue = normalizeBitmaskValue(existing[notificationLedTypesParameter.id], notificationLedTypes)
+                              const nextValue = toggleBitmaskFlag(currentValue, numericBit, !checked)
+
+                              return {
+                                ...existing,
+                                [notificationLedTypesParameter.id]: String(nextValue)
+                              }
+                            })
+                          }
+                        >
+                          {label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {parameterDraftById.get(notificationLedTypesParameter.id)?.status === 'staged' ? (
+                    <small>{`Staged ${describeBitmaskSelections(parameterDraftById.get(notificationLedTypesParameter.id)?.nextValue, ARDUCOPTER_NOTIFICATION_LED_TYPE_BIT_LABELS, 'Disabled')}`}</small>
+                  ) : parameterDraftById.get(notificationLedTypesParameter.id)?.reason ? (
+                    <small>{parameterDraftById.get(notificationLedTypesParameter.id)?.reason}</small>
+                  ) : null}
+                </label>
+              </NotificationFieldRow>
+            ) : null}
+
+            {notificationLedBrightnessParameter ? (
+              <NotificationFieldRow parameter={notificationLedBrightnessParameter} plain>
+                <ScopedSelectField
+                  parameter={notificationLedBrightnessParameter}
+                  liveValue={notificationLedBrightness}
+                  editedValues={editedValues}
+                  onChange={(paramId, value) => setDraft(paramId, value)}
+                  draftStatusById={parameterDraftById}
+                />
+              </NotificationFieldRow>
+            ) : null}
+
+            {notificationLedLengthParameter ? (
+              <NotificationFieldRow parameter={notificationLedLengthParameter} plain>
+                <ScopedField
+                  parameter={notificationLedLengthParameter}
+                  liveValue={notificationLedLength}
+                  editedValues={editedValues}
+                  onChange={(paramId, value) => setDraft(paramId, value)}
+                  draftStatusById={parameterDraftById}
+                />
+              </NotificationFieldRow>
+            ) : null}
+
+            {notificationLedOverrideParameter ? (
+              <NotificationFieldRow parameter={notificationLedOverrideParameter} plain>
+                <ScopedSelectField
+                  parameter={notificationLedOverrideParameter}
+                  liveValue={notificationLedOverride}
+                  editedValues={editedValues}
+                  onChange={(paramId, value) => setDraft(paramId, value)}
+                  draftStatusById={parameterDraftById}
+                />
+              </NotificationFieldRow>
+            ) : null}
+
+            {notificationBuzzTypesParameter ? (
+              <NotificationFieldRow parameter={notificationBuzzTypesParameter}>
+                <label className={`scoped-editor-field scoped-editor-field--${parameterDraftById.get(notificationBuzzTypesParameter.id)?.status ?? 'unchanged'}`}>
+                  <span>{notificationBuzzTypesParameter.definition?.label ?? notificationBuzzTypesParameter.id}</span>
+                  <div className="scoped-bitmask-bits">
+                    {Object.entries(ARDUCOPTER_NOTIFICATION_BUZZER_TYPE_BIT_LABELS).map(([bit, label]) => {
+                      const numericBit = Number(bit)
+                      const checked = hasBitmaskFlag(editedNotificationBuzzTypes, numericBit)
+                      return (
+                        <button
+                          type="button"
+                          key={`${notificationBuzzTypesParameter.id}:${bit}`}
+                          className={`scoped-bitmask-bit${checked ? ' is-set' : ''}`}
+                          aria-pressed={checked}
+                          onClick={() =>
+                            updateDrafts((existing) => {
+                              const currentValue = normalizeBitmaskValue(existing[notificationBuzzTypesParameter.id], notificationBuzzTypes)
+                              const nextValue = toggleBitmaskFlag(currentValue, numericBit, !checked)
+
+                              return {
+                                ...existing,
+                                [notificationBuzzTypesParameter.id]: String(nextValue)
+                              }
+                            })
+                          }
+                        >
+                          {label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {parameterDraftById.get(notificationBuzzTypesParameter.id)?.status === 'staged' ? (
+                    <small>{`Staged ${describeBitmaskSelections(parameterDraftById.get(notificationBuzzTypesParameter.id)?.nextValue, ARDUCOPTER_NOTIFICATION_BUZZER_TYPE_BIT_LABELS, 'Disabled')}`}</small>
+                  ) : parameterDraftById.get(notificationBuzzTypesParameter.id)?.reason ? (
+                    <small>{parameterDraftById.get(notificationBuzzTypesParameter.id)?.reason}</small>
+                  ) : null}
+                </label>
+              </NotificationFieldRow>
+            ) : null}
+
+            {notificationBuzzVolumeParameter ? (
+              <NotificationFieldRow parameter={notificationBuzzVolumeParameter} plain>
+                <ScopedField
+                  parameter={notificationBuzzVolumeParameter}
+                  liveValue={notificationBuzzVolume}
+                  editedValues={editedValues}
+                  onChange={(paramId, value) => setDraft(paramId, value)}
+                  draftStatusById={parameterDraftById}
+                />
+              </NotificationFieldRow>
+            ) : null}
+          </div>
+
+        </div>
+      ) : null}
+    </>
+  )
+}

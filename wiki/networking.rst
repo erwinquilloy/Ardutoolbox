@@ -1,0 +1,67 @@
+Networking
+==========
+
+The **Networking** tab configures IP networking on flight controllers that
+support it: static/DHCP addressing over Ethernet or PPP, and MAVLink/telemetry
+served over UDP/TCP network endpoints. It also covers configuring **DroneNet**
+peripherals over DroneCAN.
+
+Where it is
+-----------
+
+Networking is Expert-only and appears only when the flight controller reports
+``NET_*`` parameters. Most boards have no Ethernet or PPP hardware, so the tab
+is hidden on them.
+
+The tab has two sub-tabs:
+
+- **IP setup**: the flight controller's own networking (below).
+- **DroneNet**: a DroneCAN peripheral's networking (further below).
+
+IP configuration
+----------------
+
+- **Networking** (``NET_ENABLE``): master switch for the onboard IP stack.
+- **DHCP client** (``NET_DHCP``): request an address automatically, or disable
+  it to use the static address below.
+- **Static IP / Gateway / Subnet mask**: the board's address on the LAN. The
+  subnet mask is entered as a **prefix length** (24 = ``255.255.255.0``), not a
+  dotted quad.
+- **MAC address**: leave the default unless your network requires a specific
+  MAC.
+
+Most of these take effect only after a **reboot**. The tab flags the pending
+reboot when you apply them.
+
+PPP (no native Ethernet)
+------------------------
+
+Boards without an Ethernet MAC run networking over **PPP** on a serial link. To
+bring it up, set the carrying serial port's protocol to **PPP** on the Ports tab,
+then enable **Networking**. On native-Ethernet boards, the *PPP Ethernet gateway*
+option (in **Networking options**) bridges a PPP peer onto the Ethernet LAN.
+
+Network endpoints
+-----------------
+
+Each endpoint turns a network socket into a serial stream carrying a protocol
+(usually MAVLink): choose a **type** (UDP/TCP, client or server), a **protocol**,
+and the **IP/port**. A UDP-client endpoint pointed at ``…​.255`` broadcasts on
+the subnet. This is a common way to make telemetry discoverable on the LAN.
+
+DroneNet peripherals
+--------------------
+
+A **DroneNet** node (for example an AP_Periph Ethernet-switch peripheral) provides
+a network on the CAN bus side of the vehicle. Open the **DroneNet** sub-tab and the
+configurator **auto-connects over the CAN bus** to look for peripherals. You do not
+need to press "Start". Discovered nodes are listed. Expand one, edit its network
+(``NET_*``) parameters, then press **Apply All** to write them to the node over
+DroneCAN. Once the writes are acknowledged, the app saves them to the node's flash
+with a DroneCAN SAVE. You do not need to open the CAN tab.
+
+The full peripheral network parameter set is supported and labelled: IP addressing,
+network endpoints (``NET_Pn_*``), the PPP link (``NET_PPP_*``), and serial↔network
+**passthrough** (``NET_PASSn_*``, which bridges a node UART to a TCP/UDP endpoint on
+the LAN). These are ordinary DroneCAN parameter writes, the same as on the CAN
+tab.

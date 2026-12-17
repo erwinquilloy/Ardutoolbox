@@ -1,0 +1,44 @@
+{
+  "name": "@arduconfig/web",
+  "version": "1.6.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "build": "vite build",
+    "build:iwa": "vite build && node scripts/build-iwa.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:unit": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@arduconfig/ai-assistant": "1.1.1",
+    "@arduconfig/ardupilot-core": "1.1.1",
+    "@arduconfig/can-core": "1.0.0",
+    "@arduconfig/dronecan-dsdl": "1.0.0",
+    "@arduconfig/firmware-flash": "1.1.1",
+    "@arduconfig/log-analysis": "0.1.0",
+    "@arduconfig/param-metadata": "1.1.1",
+    "@arduconfig/plot-core": "0.1.0",
+    "@arduconfig/protocol-mavlink": "1.1.1",
+    "@arduconfig/protocol-msp": "1.0.0",
+    "@arduconfig/transport": "1.1.1",
+    "@arduconfig/ui-kit": "1.1.1",
+    "esptool-js": "^0.6.0",
+    "js-md5": "^0.8.3",
+    "leaflet": "^1.9.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "three": "^0.183.2",
+    "uplot": "^1.6.32"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.21",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.184.1",
+    "wbn": "^0.0.9",
+    "wbn-sign": "^0.3.1"
+  }
+}

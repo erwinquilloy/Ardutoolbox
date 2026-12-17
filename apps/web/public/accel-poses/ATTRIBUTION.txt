@@ -1,0 +1,9 @@
+Accelerometer calibration pose images in this directory are procedurally
+rendered using the same Three.js plane model as the flight-deck preview
+(apps/web/src/flight-deck-preview.tsx createPlaneModel).
+
+Camera is behind and above the aircraft so the nose points away from the
+viewer, matching the operator's perspective during bench calibration.
+
+Rendered at 792x640 with an orthographic camera. The generation page is
+apps/web/public/render-poses.html (temporary, not committed).
