@@ -108,6 +108,13 @@ export interface MockScenarioOptions {
    * stale report / sentinel.
    */
   calibrationAftermath?: boolean
+  /**
+   * Serve `@PARAM/param.pck` over the mock MAVFTP, as ArduPilot 4.2+ does, so a
+   * client can read the whole parameter table in one packed transfer instead of
+   * streaming PARAM_VALUE frames. Off by default: the existing tests (and the
+   * demo bridge) stream the table, and an extra file would change their traffic.
+   */
+  paramPack?: boolean
 }
 
 type ParameterState = Record<string, number>
@@ -2220,6 +2227,9 @@ function buildMockScenario(profile: MockVehicleProfile, options: MockScenarioOpt
     }
   }
   const ftpFiles = createMockFtpFiles()
+  if (options.paramPack === true) {
+    ftpFiles.set('@PARAM/param.pck', buildMockParamPck(parameters))
+  }
   const ftpSessions = new Map<number, { path: string; mode: 'read' | 'write' }>()
   let nextFtpSession = 1
   // Tracks the pose the FC is currently asking the operator to confirm.
@@ -3797,6 +3807,62 @@ function createMockOsdShorthandBytes(): Uint8Array {
   buf[o++] = (crc >> 16) & 0xff
   buf[o++] = (crc >> 24) & 0xff
   return buf
+}
+
+/**
+ * ArduPilot's packed parameter file (AP_Filesystem_Param, no defaults): a 6-byte
+ * header (magic 0x671b, count, total) then one entry per parameter with the name
+ * stored as a shared-prefix length plus the differing suffix. The parser in
+ * ardupilot-core reads the same layout.
+ */
+export function buildMockParamPck(parameters: Record<string, number>): Uint8Array {
+  const out: number[] = []
+  const names = Object.keys(parameters)
+  const u16 = (v: number): void => {
+    out.push(v & 0xff, (v >> 8) & 0xff)
+  }
+  u16(0x671b)
+  u16(names.length)
+  u16(names.length)
+  let previous = ''
+  for (const name of names) {
+    const value = parameters[name]
+    let type: number
+    if (!Number.isInteger(value)) {
+      type = 4
+    } else if (value >= -128 && value <= 127) {
+      type = 1
+    } else if (value >= -32768 && value <= 32767) {
+      type = 2
+    } else {
+      type = 3
+    }
+    let common = 0
+    while (common < 15 && common < name.length - 1 && common < previous.length && name[common] === previous[common]) {
+      common += 1
+    }
+    const suffix = name.slice(common)
+    out.push(type, common | ((suffix.length - 1) << 4))
+    for (let i = 0; i < suffix.length; i += 1) {
+      out.push(suffix.charCodeAt(i))
+    }
+    const raw = new DataView(new ArrayBuffer(4))
+    if (type === 1) {
+      raw.setInt8(0, value)
+      out.push(raw.getUint8(0))
+    } else if (type === 2) {
+      raw.setInt16(0, value, true)
+      out.push(raw.getUint8(0), raw.getUint8(1))
+    } else if (type === 3) {
+      raw.setInt32(0, value, true)
+      out.push(raw.getUint8(0), raw.getUint8(1), raw.getUint8(2), raw.getUint8(3))
+    } else {
+      raw.setFloat32(0, value, true)
+      out.push(raw.getUint8(0), raw.getUint8(1), raw.getUint8(2), raw.getUint8(3))
+    }
+    previous = name
+  }
+  return Uint8Array.from(out)
 }
 
 function createMockFtpFiles(): MockFtpFileMap {

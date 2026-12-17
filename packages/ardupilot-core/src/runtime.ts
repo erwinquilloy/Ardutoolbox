@@ -90,6 +90,7 @@ import {
 } from './vtx-table.js'
 import { defaultVtxTable } from './vtx-table-defaults.js'
 import { MavftpUploadRejectedError } from './mavftp.js'
+import { isParamPck, parseParamPck } from './param-pck.js'
 import {
   OSD_SHORTHAND_FTP_PATH,
   parseOsdShorthand,
@@ -285,6 +286,12 @@ const GRAVITY_MSS = 9.80665
 
 const DEFAULT_COMMAND_ACK_TIMEOUT_MS = 3000
 const DEFAULT_AUTOPILOT_VERSION_TIMEOUT_MS = 3000
+// Fast parameter download (MAVFTP @PARAM/param.pck): how long to wait for the
+// board to say whether it does MAVFTP, and how long one packed read may take
+// before the classic PARAM_REQUEST_LIST stream takes over.
+const FAST_PARAMETER_CAPABILITY_WAIT_MS = 1500
+const FAST_PARAMETER_FTP_TIMEOUT_MS = 4000
+const FAST_PARAMETER_MAX_BYTES = 2 * 1024 * 1024
 // The @SYS/uarts.txt enrichment read is a benign, non-control-path MAVFTP
 // read; give it a generous budget since the default is tight on a contended
 // USB link.
@@ -1221,12 +1228,102 @@ export class ArduPilotConfiguratorRuntime {
         await this.requestMissingParameters(resumeMissingIndices)
         this.scheduleParameterSyncRetry()
       } else {
-        await this.requestParameterTable(vehicle.systemId, vehicle.componentId)
+        // Like Mission Planner: take the whole table in one packed MAVFTP read
+        // when the board offers it, and stream it only when it does not (or the
+        // read fails). A resumed download keeps the gap-fill path above.
+        const fast = resumedFrom ? 'fallback' : await this.tryFastParameterDownload(vehicle)
+        if (fast === 'fallback') {
+          await this.requestParameterTable(vehicle.systemId, vehicle.componentId)
+        }
       }
     } catch (error) {
       this.failGuidedAction('request-parameters', error)
       this.emit()
       throw error
+    }
+  }
+
+  /**
+   * Download the whole parameter table in one packed MAVFTP read
+   * (`@PARAM/param.pck`, ArduPilot 4.2+), the way Mission Planner does. One
+   * request and a burst of file data replaces ~1300 PARAM_VALUE frames that each
+   * have to survive the link, which is the slow part of connecting over a radio
+   * link or a busy board.
+   *
+   * Returns 'done' when the table was read and applied, 'superseded' when the
+   * link or a newer request replaced this one mid-read (nothing applied), and
+   * 'fallback' for anything else (no MAVFTP, no file, a failed or incomplete
+   * read): the caller then streams the table the classic way. Nothing is applied
+   * unless the whole table checked out, so a fallback never starts from a
+   * half-filled table.
+   */
+  // Read through a method so a status check after an await is not narrowed by
+  // the compiler to what was assigned before it.
+  private isParameterSyncComplete(): boolean {
+    return this.parameterSync.status === 'complete'
+  }
+
+  private async tryFastParameterDownload(vehicle: {
+    systemId: number
+    componentId: number
+  }): Promise<'done' | 'fallback' | 'superseded'> {
+    const requestedAtMs = this.parameterSync.requestedAtMs
+    try {
+      if (!this.hardwareBoard) {
+        if (!this.autopilotVersionRequested) {
+          this.autopilotVersionRequested = true
+          void this.requestAutopilotVersion(vehicle.systemId, vehicle.componentId)
+        }
+        const wait = this.waitForAutopilotVersion(FAST_PARAMETER_CAPABILITY_WAIT_MS)
+        await wait.promise
+      }
+      if (!this.hardwareBoard?.ftpSupported) {
+        return 'fallback'
+      }
+
+      const bytes = await this.withCoalescedEmits(() =>
+        this.mavftp.downloadRemoteFileBurst('@PARAM/param.pck', {
+          timeoutMs: FAST_PARAMETER_FTP_TIMEOUT_MS,
+          maxBytes: FAST_PARAMETER_MAX_BYTES
+        })
+      )
+      if (this.parameterSync.requestedAtMs !== requestedAtMs || this.isParameterSyncComplete()) {
+        return 'superseded'
+      }
+      if (!isParamPck(bytes)) {
+        return 'fallback'
+      }
+      const pack = parseParamPck(bytes)
+      // The pack must hold the board's whole table, no more and no less.
+      if (
+        pack.entries.length === 0 ||
+        pack.entries.length !== pack.declaredCount ||
+        pack.declaredCount !== pack.declaredTotal ||
+        pack.entries.some((entry) => !Number.isFinite(entry.value) || entry.mavParamType === undefined)
+      ) {
+        return 'fallback'
+      }
+
+      const total = pack.entries.length
+      pack.entries.forEach((entry, index) => {
+        this.processParamValue({
+          type: 'PARAM_VALUE',
+          paramId: entry.name,
+          paramValue: entry.value,
+          paramType: entry.mavParamType,
+          paramCount: total,
+          paramIndex: index
+        })
+      })
+      if (!this.isParameterSyncComplete()) {
+        // Names repeated in the pack would leave the count short: stream instead.
+        return 'fallback'
+      }
+      this.appendStatusEntry('info', `Read ${total} parameters in one packed MAVFTP transfer (${bytes.length} bytes).`)
+      this.emit()
+      return 'done'
+    } catch {
+      return this.parameterSync.requestedAtMs !== requestedAtMs ? 'superseded' : 'fallback'
     }
   }
 
