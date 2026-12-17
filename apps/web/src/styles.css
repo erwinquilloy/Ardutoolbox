@@ -25710,3 +25710,118 @@ a.workspace-nav__item {
 .osd-bf-preview .osd-preview-screen {
   min-height: 420px;
 }
+
+/* ---- Phone and tablet layout ----
+   The rail's groups are wrapper divs, so on a narrow screen the strip of tabs came out as columns. Flatten the groups
+   so every tab is one pill in a single scrolling row, and drop the desktop divider lines. */
+@media (max-width: 1024px) {
+  .workspace-nav--flat .workspace-nav__group {
+    display: contents;
+  }
+  .workspace-nav--flat .workspace-nav__item {
+    border-top: 0;
+    border-radius: var(--radius-md);
+    min-height: 44px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .workspace-nav--flat .workspace-nav__item strong {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .workspace-nav--flat .workspace-nav__item-copy {
+    white-space: nowrap;
+  }
+  .workspace-sidebar__shell > :first-child {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Back to a phone-sized type scale: the desktop scale is 2px larger than the one the phone layout was built for. */
+  :root {
+    --text-2xs: 10px;
+    --text-xs: 11px;
+    --text-sm: 12px;
+    --text-md: 13px;
+    --text-lg: 14px;
+    --text-xl: 15px;
+    --font-title: 18px;
+  }
+
+  /* Header: brand on its own line, then the connection controls wrapping under it, all inside the screen. */
+  .app-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .app-header__brand {
+    flex: 1 1 100%;
+    max-width: none;
+    padding: 4px 6px;
+  }
+  .app-header__brand strong {
+    font-size: 22px;
+  }
+  .app-header__brand img {
+    width: 40px;
+    height: 40px;
+  }
+  .app-header__actions {
+    flex: 1 1 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+  .app-header__brand-copy {
+    display: block;
+  }
+  .app-header__actions {
+    order: 2;
+  }
+  /* Transport and baud on one row, the Connect buttons on the next, each filling the width. */
+  .app-header__connect-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .app-header__nav-stack {
+    flex-direction: row;
+    flex-basis: auto;
+    gap: 8px;
+  }
+  .app-header__nav-stack > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .app-header__primary-actions {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .app-header__primary-actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+  }
+  .app-header__mode-switch {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+  .header-quad-status,
+  .header-sensor-status,
+  .header-sync-panel {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .header-sensor-status {
+    overflow-x: auto;
+  }
+  .header-sensor-status__item {
+    flex: 0 0 52px;
+  }
+  .header-sensor-status__label {
+    font-size: 10px;
+  }
+  .about-dialog {
+    padding: 16px;
+  }
+}
