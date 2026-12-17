@@ -346,6 +346,7 @@ import { useLogUpload } from './hooks/use-log-upload'
 import { CalibrationSection } from './sections/CalibrationSection'
 import { OsdSection } from './sections/OsdSection'
 import { OutputsSection } from './sections/OutputsSection'
+import { MixerPresetsView } from './views/MixerPresets'
 import { ParametersSection } from './sections/ParametersSection'
 import { PortsSection } from './sections/PortsSection'
 import { PresetsSection } from './sections/PresetsSection'
@@ -4123,6 +4124,7 @@ export function App() {
       setRequestedCategoryNonce((nonce) => nonce + 1)
     }
     if (targetViewId === 'motors' || targetViewId === 'servos') {
+      setMixerPageOpen(false)
       const outputTaskId = outputTaskForTarget(targetElementId)
       if (outputTaskId) {
         setOutputTaskOverride(outputTaskId)
@@ -6762,6 +6764,11 @@ export function App() {
   // via the task deck we honor it; otherwise default to servo-mapping
   // since that's the headline workflow for Servos. Stale overrides
   // from a Motors-tab task ('direction-test', etc.) are ignored.
+  // Outputs has three pages: Mixer Presets, Output Mapping (both view 'servos') and Output Test ('motors').
+  const [mixerPageOpen, setMixerPageOpen] = useState(false)
+  useEffect(() => {
+    if (activeViewId !== 'servos') setMixerPageOpen(false)
+  }, [activeViewId])
   const activeOutputTaskId: OutputTaskId = activeViewId === 'servos'
     ? (outputTaskOverride === 'servo-mapping' ||
        outputTaskOverride === 'peripherals' ||
@@ -10480,22 +10487,37 @@ export function App() {
       {/* Motors and Servos are one "Outputs" tab in Ardutoolbox: a switch picks the page. */}
       <div className="tab-strip config-category-nav" data-testid="outputs-nav" role="tablist">
         {([
-          { id: 'motors' as const, label: 'Output Test' },
-          { id: 'servos' as const, label: 'Output Mapping' }
-        ]).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={activeViewId === tab.id}
-            className={`tab-strip__tab${activeViewId === tab.id ? ' is-active' : ''}`}
-            data-testid={`outputs-tab-${tab.id}`}
-            onClick={() => setActiveViewId(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
+          { id: 'mixer' as const, view: 'servos' as const, label: 'Mixer Presets' },
+          { id: 'servos' as const, view: 'servos' as const, label: 'Output Mapping' },
+          { id: 'motors' as const, view: 'motors' as const, label: 'Output Test' }
+        ]).map((tab) => {
+          const selected = tab.id === 'mixer' ? mixerPageOpen && activeViewId === 'servos' : tab.id === 'servos' ? !mixerPageOpen && activeViewId === 'servos' : activeViewId === 'motors'
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              className={`tab-strip__tab${selected ? ' is-active' : ''}`}
+              data-testid={`outputs-tab-${tab.id}`}
+              onClick={() => {
+                setMixerPageOpen(tab.id === 'mixer')
+                setActiveViewId(tab.view)
+              }}
+            >
+              {tab.label}
+            </button>
+          )
+        })}
       </div>
+      {mixerPageOpen && activeViewId === 'servos' ? (
+        <MixerPresetsView
+          boardVersion={snapshot.hardware.board?.boardVersion}
+          parameters={snapshot.parameters}
+          onStage={(writes) => writes.forEach((w) => setDraft(w.paramId, w.value))}
+          onOpenMapping={() => setMixerPageOpen(false)}
+        />
+      ) : (
       <OutputsSection
         // Motors and Servos are the same component with a different prop, so
         // React reconciles them as one element: the DOM nodes, internal state
@@ -10590,6 +10612,7 @@ export function App() {
           setOutputTaskOverride
         }}
       />
+      )}
       </>
       ) : null}
 

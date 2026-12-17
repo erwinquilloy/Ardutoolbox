@@ -1,0 +1,263 @@
+// Mixer presets: pick an airframe type and get its outputs assigned, the way INAV
+// Configurator's mixer presets do, but aware of the flight controller's timers.
+//
+// Why timers matter: PWM outputs are driven by hardware timers and every output on a
+// timer shares one protocol and rate. A DShot (or OneShot/fast PWM) motor on the same
+// timer as a 50 Hz servo either drives the servo at the wrong rate or forces the motor
+// down to servo timing. So a preset puts the motor(s) on a timer of their own and the
+// servos on the others, and says so plainly when the board cannot do that.
+import { BOARD_OUTPUT_TIMERS } from './generated/board-output-timers'
+
+export type MixerRole = 'motor' | 'servo'
+
+export interface MixerRoleSpec {
+  role: MixerRole
+  /** SERVOn_FUNCTION value. */
+  functionValue: number
+  label: string
+}
+
+export interface MixerPreset {
+  id: string
+  label: string
+  description: string
+  roles: readonly MixerRoleSpec[]
+}
+
+const THROTTLE: MixerRoleSpec = { role: 'motor', functionValue: 70, label: 'Throttle' }
+const THROTTLE_LEFT: MixerRoleSpec = { role: 'motor', functionValue: 73, label: 'Throttle Left' }
+const THROTTLE_RIGHT: MixerRoleSpec = { role: 'motor', functionValue: 74, label: 'Throttle Right' }
+const ELEVON_LEFT: MixerRoleSpec = { role: 'servo', functionValue: 77, label: 'Elevon Left' }
+const ELEVON_RIGHT: MixerRoleSpec = { role: 'servo', functionValue: 78, label: 'Elevon Right' }
+const AILERON: MixerRoleSpec = { role: 'servo', functionValue: 4, label: 'Aileron' }
+const ELEVATOR: MixerRoleSpec = { role: 'servo', functionValue: 19, label: 'Elevator' }
+const RUDDER: MixerRoleSpec = { role: 'servo', functionValue: 21, label: 'Rudder' }
+const VTAIL_LEFT: MixerRoleSpec = { role: 'servo', functionValue: 79, label: 'VTail Left' }
+const VTAIL_RIGHT: MixerRoleSpec = { role: 'servo', functionValue: 80, label: 'VTail Right' }
+
+export const MIXER_PRESETS: readonly MixerPreset[] = [
+  {
+    id: 'delta',
+    label: 'Delta wing / flying wing',
+    description: 'One motor, two elevons.',
+    roles: [THROTTLE, ELEVON_LEFT, ELEVON_RIGHT]
+  },
+  {
+    id: 'delta-twin',
+    label: 'Delta wing / flying wing, twin motor',
+    description: 'Left and right motors, two elevons.',
+    roles: [THROTTLE_LEFT, THROTTLE_RIGHT, ELEVON_LEFT, ELEVON_RIGHT]
+  },
+  {
+    id: 'conventional',
+    label: 'Conventional airplane',
+    description: 'One motor, aileron, elevator and rudder.',
+    roles: [THROTTLE, AILERON, ELEVATOR, RUDDER]
+  },
+  {
+    id: 'conventional-twin',
+    label: 'Conventional airplane, twin motor',
+    description: 'Left and right motors, aileron, elevator and rudder.',
+    roles: [THROTTLE_LEFT, THROTTLE_RIGHT, AILERON, ELEVATOR, RUDDER]
+  },
+  {
+    id: 'vtail',
+    label: 'V-tail airplane',
+    description: 'One motor, aileron and two V-tail surfaces.',
+    roles: [THROTTLE, AILERON, VTAIL_LEFT, VTAIL_RIGHT]
+  }
+]
+
+/** Every function a preset can write. An output holding one of these that the new
+ *  preset does not use is cleared, so an old throttle or elevon never lingers. */
+export const MIXER_OWNED_FUNCTIONS: ReadonlySet<number> = new Set([
+  70, 73, 74, 77, 78, 79, 80, 4, 19, 21, 24, 25, 2, 16, 17,
+  // motors 1-8, in case the airframe changes from a quadplane
+  33, 34, 35, 36, 37, 38, 39, 40
+])
+
+export interface OutputTimerInfo {
+  channel: number
+  /** e.g. 'TIM4'. Undefined when the board's table does not say. */
+  timer?: string
+  /** Supports bidirectional DShot (RPM telemetry). */
+  bidir: boolean
+  /** False for outputs the board does not have, or has as something else. */
+  available: boolean
+}
+
+export interface BoardOutputLayout {
+  boardName?: string
+  /** True when the timers come from the board's ArduPilot definition. */
+  known: boolean
+  outputs: OutputTimerInfo[]
+}
+
+/** The board id ArduPilot reports in AUTOPILOT_VERSION: board_version >> 16. */
+export function boardIdFromBoardVersion(boardVersion: number | undefined): number | undefined {
+  if (boardVersion === undefined || !Number.isFinite(boardVersion)) return undefined
+  const id = Math.floor(boardVersion / 65536)
+  return id > 0 ? id : undefined
+}
+
+export function boardOutputLayout(boardId: number | undefined, outputCount: number): BoardOutputLayout {
+  const row = boardId !== undefined ? BOARD_OUTPUT_TIMERS[boardId] : undefined
+  if (!row) {
+    return {
+      known: false,
+      outputs: Array.from({ length: outputCount }, (_, i) => ({ channel: i + 1, bidir: false, available: true }))
+    }
+  }
+  const cells = row[1].split(' ')
+  const count = Math.max(outputCount, cells.length)
+  const outputs: OutputTimerInfo[] = []
+  for (let i = 0; i < count; i += 1) {
+    const cell = cells[i]
+    if (cell === undefined || cell === '-') {
+      outputs.push({ channel: i + 1, bidir: false, available: false })
+    } else if (cell === '?') {
+      outputs.push({ channel: i + 1, bidir: false, available: true })
+    } else {
+      outputs.push({ channel: i + 1, timer: cell.replace('b', ''), bidir: cell.endsWith('b'), available: true })
+    }
+  }
+  return { boardName: row[0], known: true, outputs }
+}
+
+export interface MixerAssignment {
+  channel: number
+  role: MixerRole
+  functionValue: number
+  label: string
+  timer?: string
+}
+
+export interface MixerPlan {
+  preset: MixerPreset
+  assignments: MixerAssignment[]
+  /** Outputs that held a flight-control function the preset does not use. */
+  cleared: number[]
+  warnings: string[]
+  /** False when the preset cannot be placed at all. */
+  feasible: boolean
+  layout: BoardOutputLayout
+}
+
+/**
+ * Place a preset on the board's outputs.
+ *
+ * Motors go on the smallest timer group that holds them (preferring one that supports
+ * bidirectional DShot), so the fewest outputs are lost to the motor's protocol; servos
+ * then take the lowest-numbered outputs on the other timers. If the servos do not fit
+ * away from the motor's timer, they share it and the plan says so.
+ */
+export function planMixerPreset(
+  preset: MixerPreset,
+  layout: BoardOutputLayout,
+  currentFunctions: Readonly<Record<number, number>>
+): MixerPlan {
+  const warnings: string[] = []
+  const motors = preset.roles.filter((r) => r.role === 'motor')
+  const servos = preset.roles.filter((r) => r.role === 'servo')
+  const usable = layout.outputs.filter((o) => o.available)
+  const assignments: MixerAssignment[] = []
+
+  const fail = (message: string): MixerPlan => ({ preset, assignments: [], cleared: [], warnings: [message], feasible: false, layout })
+
+  if (usable.length < preset.roles.length) {
+    return fail(`This preset needs ${preset.roles.length} outputs and the board has ${usable.length}.`)
+  }
+
+  // timer -> outputs. Outputs with no timer info each stand alone.
+  const groups = new Map<string, OutputTimerInfo[]>()
+  usable.forEach((o) => {
+    const key = o.timer ?? `solo-${o.channel}`
+    groups.set(key, [...(groups.get(key) ?? []), o])
+  })
+  const groupList = [...groups.entries()].map(([timer, outs]) => ({ timer, outs: outs.sort((a, b) => a.channel - b.channel) }))
+
+  let motorGroups: typeof groupList = []
+  if (layout.known) {
+    // Smallest group that holds all motors; if none does, spread across the smallest groups.
+    const holders = groupList
+      .filter((g) => g.outs.length >= motors.length)
+      .sort(
+        (a, b) =>
+          Number(b.outs.some((o) => o.bidir)) - Number(a.outs.some((o) => o.bidir)) ||
+          a.outs.length - b.outs.length ||
+          a.outs[0].channel - b.outs[0].channel
+      )
+    if (holders.length > 0) {
+      motorGroups = [holders[0]]
+    } else {
+      const bySize = [...groupList].sort((a, b) => a.outs.length - b.outs.length || a.outs[0].channel - b.outs[0].channel)
+      let have = 0
+      for (const g of bySize) {
+        motorGroups.push(g)
+        have += g.outs.length
+        if (have >= motors.length) break
+      }
+    }
+  } else {
+    motorGroups = groupList.slice(0, motors.length)
+  }
+
+  const motorChannels = motorGroups
+    .flatMap((g) => g.outs)
+    .sort((a, b) => Number(b.bidir) - Number(a.bidir) || a.channel - b.channel)
+    .slice(0, motors.length)
+    .sort((a, b) => a.channel - b.channel)
+  const motorTimers = new Set(motorGroups.map((g) => g.timer))
+  const taken = new Set(motorChannels.map((o) => o.channel))
+
+  motors.forEach((spec, i) => {
+    const o = motorChannels[i]
+    assignments.push({ channel: o.channel, role: 'motor', functionValue: spec.functionValue, label: spec.label, timer: o.timer })
+  })
+
+  // Servos: lowest channels away from the motor timers, then (with a warning) on them.
+  const away = usable.filter((o) => !taken.has(o.channel) && !(o.timer !== undefined && motorTimers.has(o.timer)))
+  const rest = usable.filter((o) => !taken.has(o.channel) && !away.includes(o))
+  const order = [...away, ...rest]
+  let sharedWithMotor = false
+  servos.forEach((spec, i) => {
+    const o = order[i]
+    if (rest.includes(o)) sharedWithMotor = true
+    assignments.push({ channel: o.channel, role: 'servo', functionValue: spec.functionValue, label: spec.label, timer: o.timer })
+  })
+  assignments.sort((a, b) => a.channel - b.channel)
+
+  if (sharedWithMotor) {
+    warnings.push(
+      'There are not enough outputs on other timers, so at least one servo shares a timer with the motor. ' +
+        'Keep the motor on standard PWM (not DShot or OneShot), or the servo will run at the motor rate.'
+    )
+  }
+  if (!layout.known) {
+    warnings.push(
+      'This board is not in the timer table, so the outputs are placed in order without checking timer groups. ' +
+        'Check the board documentation: a DShot motor must not share a timer with a servo.'
+    )
+  }
+  if (layout.known && layout.outputs.some((o) => o.available && o.timer === undefined)) {
+    warnings.push('Some outputs have no timer information (variants of this board differ); those were treated as separate groups.')
+  }
+
+  const used = new Set(assignments.map((a) => a.channel))
+  const cleared = Object.entries(currentFunctions)
+    .map(([ch, fn]) => [Number(ch), fn] as const)
+    .filter(([ch, fn]) => !used.has(ch) && MIXER_OWNED_FUNCTIONS.has(fn))
+    .map(([ch]) => ch)
+    .sort((a, b) => a - b)
+
+  return { preset, assignments, cleared, warnings, feasible: true, layout }
+}
+
+/** The SERVOn_FUNCTION writes a plan stands for: assignments set, leftovers cleared. */
+export function mixerPlanWrites(plan: MixerPlan): Array<{ paramId: string; value: string }> {
+  if (!plan.feasible) return []
+  return [
+    ...plan.assignments.map((a) => ({ paramId: `SERVO${a.channel}_FUNCTION`, value: String(a.functionValue) })),
+    ...plan.cleared.map((ch) => ({ paramId: `SERVO${ch}_FUNCTION`, value: '0' }))
+  ]
+}
