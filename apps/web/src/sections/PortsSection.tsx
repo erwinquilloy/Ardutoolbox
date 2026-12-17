@@ -19,7 +19,6 @@ import { SERIAL_BAUD_PRESET_RATES, formatBaudRate, isPresetBaudRate, parseSerial
 import type { ParameterNotice } from '../hooks/use-parameter-feedback'
 import type { UsePortsViewResult } from '../hooks/use-ports-view'
 import { statusToneLabel } from '../status-tone'
-import { MavlinkSigningPanel } from '../mavlink-signing-panel'
 import { ParamIdHint } from '../views/ScopedField'
 import { normalizeBitmaskValue } from '../parameter-format'
 import { describeBitmaskSelections, hasBitmaskFlag, toggleBitmaskFlag } from '../selectors/bitmask'
@@ -101,9 +100,7 @@ export interface PortsSectionProps {
     renderField?: undefined,
     options?: { actions?: boolean }
   ) => ReactNode
-  // The configurator runtime, for the self-contained MAVLink signing panel
-  // (it owns its own state + reads the codec's rejection count directly).
-  runtime: ArduPilotConfiguratorRuntime
+  runtime?: ArduPilotConfiguratorRuntime
 }
 
 export function PortsSection(props: PortsSectionProps): ReactElement {
@@ -131,8 +128,7 @@ export function PortsSection(props: PortsSectionProps): ReactElement {
     portsView,
     onApplyScopedDrafts,
     onDiscardScopedDrafts,
-    renderAdditionalSettingsCard,
-    runtime
+    renderAdditionalSettingsCard
   } = props
 
   const {
@@ -719,7 +715,6 @@ export function PortsSection(props: PortsSectionProps): ReactElement {
 
 	          </div>
 	          </Panel>	          
-	          <MavlinkSigningPanel runtime={runtime} connected={snapshot.connection.kind === 'connected'} />
 	        </div>
 	      </section>
 

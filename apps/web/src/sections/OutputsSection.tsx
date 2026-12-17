@@ -560,7 +560,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                 .map((id) => outputTaskCards.find((card) => card.id === id))
                 .filter((card): card is (typeof outputTaskCards)[number] => card !== undefined)
         }
-        title={activeViewId === 'motors' ? 'Motors' : 'Servos'}
+        title={activeViewId === 'motors' ? 'ESC & Motor Test' : 'Output Mapping'}
         // No subtitle on either tab: the tab name says what the page is and
         // the first row of controls is in view. The line only pushed
         // everything down.

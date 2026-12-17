@@ -224,7 +224,8 @@ export function buildVisibleAppViews(inputs: VisibleAppViewsInputs): AppViewDesc
   const AI_ASSISTANT_ENABLED = false
   const combined = [
     ...relabelled,
-    guidedSetupDescriptor,
+    // The Wizard is an Expert-mode tab.
+    ...(isExpertMode ? [guidedSetupDescriptor] : []),
     peripheralsDescriptor,
     // Calibration is a Setup category now, not a tab.
     ...(isExpertMode ? [canBusDescriptor] : []),

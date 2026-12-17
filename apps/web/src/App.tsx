@@ -9440,7 +9440,7 @@ export function App() {
     ...advancedSensorCards.map((card) => ({ id: card.id, label: card.title, column: 'sensors' })),
     { id: 'system-info', label: 'System Info', column: 'sidebar' },
     { id: 'bench-actions', label: 'Vehicle actions', column: 'sidebar' },
-    { id: 'guided-setup', label: 'Wizard', column: 'sidebar' }
+    ...(isExpertMode ? [{ id: 'guided-setup', label: 'Wizard', column: 'sidebar' }] : [])
   ]
   const statusDashboard = useStatusDashboardLayout(statusDashboardSpecs)
 
@@ -10468,8 +10468,8 @@ export function App() {
       {/* Motors and Servos are one "Outputs" tab in Ardutoolbox: a switch picks the page. */}
       <div className="tab-strip config-category-nav" data-testid="outputs-nav" role="tablist">
         {([
-          { id: 'motors' as const, label: 'Motors' },
-          { id: 'servos' as const, label: 'Servos' }
+          { id: 'motors' as const, label: 'ESC & Motor Test' },
+          { id: 'servos' as const, label: 'Output Mapping' }
         ]).map((tab) => (
           <button
             key={tab.id}

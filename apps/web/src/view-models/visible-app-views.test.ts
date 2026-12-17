@@ -46,12 +46,9 @@ describe('buildVisibleAppViews', () => {
     }
   })
 
-  it('shows Guided Setup in every mode, after Setup', () => {
-    for (const isExpertMode of [true, false]) {
-      const result = ids(buildVisibleAppViews(baseInputs({ isExpertMode, appViews: [view('setup')] })))
-      expect(result[0]).toBe('setup')
-      expect(result).toContain('guided-setup')
-    }
+  it('shows the Wizard only in Expert mode', () => {
+    expect(ids(buildVisibleAppViews(baseInputs({ isExpertMode: true, appViews: [view('setup')] })))).toContain('guided-setup')
+    expect(ids(buildVisibleAppViews(baseInputs({ isExpertMode: false, appViews: [view('setup')] })))).not.toContain('guided-setup')
   })
 
   it('hides the RC Mixer view for everyone, Expert included', () => {

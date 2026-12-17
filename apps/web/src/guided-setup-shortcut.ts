@@ -22,6 +22,7 @@ export function isExpertOnlyView(viewId: AppViewId): boolean {
     viewId === 'rc-mixer' ||
     viewId === 'mavlink-inspector' ||
     viewId === 'networking' ||
+    viewId === 'guided-setup' ||
     viewId === 'lua' ||
     viewId === 'ai-assistant' ||
     // A tool for people who already know what it is (operator call,
