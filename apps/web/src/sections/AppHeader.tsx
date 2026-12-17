@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'react'
 
 import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
 
-import { APP_VERSION, GIT_BRANCH, GIT_HASH } from '../build-info'
 import { connectButtonLabel } from '../connection-helpers'
 import { batteryHealthTone } from '../device-display'
 import type { ParameterFollowUp } from '../hooks/use-parameter-feedback'
@@ -18,6 +17,7 @@ import {
   DEFAULT_WEBSOCKET_URL,
   DEFAULT_UDP_TARGET,
   DEFAULT_TCP_TARGET,
+  BAUD_RATES,
   type TransportMode
 } from '../hooks/use-transport-selection'
 import type { Theme } from '../theme'
@@ -36,6 +36,8 @@ export interface HeaderSensorItem {
 export interface AppHeaderProps {
   snapshot: ConfiguratorSnapshot
   transportMode: TransportMode
+  baudRate: number
+  onBaudRateChange: (rate: number) => void
   busyAction: string | undefined
   websocketUrl: string
   webSerialSupported: boolean
@@ -55,7 +57,6 @@ export interface AppHeaderProps {
   headerParameterPercent: number
   productMode: ProductMode
   parameterFollowUp: ParameterFollowUp | undefined
-  onGoToSetup: () => void
   onTransportModeChange: (mode: TransportMode) => void
   onWebsocketUrlChange: (url: string) => void
   onProductModeChange: (mode: ProductMode) => void
@@ -89,7 +90,6 @@ export function AppHeader({
   headerParameterPercent,
   productMode,
   parameterFollowUp,
-  onGoToSetup,
   onTransportModeChange,
   onWebsocketUrlChange,
   onProductModeChange,
@@ -98,6 +98,8 @@ export function AppHeader({
   onChooseSerialPort,
   onChooseUsbSerialDevice,
   theme,
+  baudRate,
+  onBaudRateChange,
   onToggleTheme
 }: AppHeaderProps) {
   // The header is sticky AND wraps to multiple rows on narrow/zoomed layouts, so
@@ -131,27 +133,15 @@ export function AppHeader({
       className={`app-header${moreOpen ? ' is-more-open' : ''}`}
       data-testid="app-header"
     >
-      <button
-        type="button"
-        className="app-header__brand"
-        data-testid="header-home-button"
-        aria-label="Go to Setup"
-        title="Go to Setup"
-        onClick={onGoToSetup}
-      >
+      {/* The brand is a plain label: it no longer navigates, and carries no version or build line. */}
+      <div className="app-header__brand" data-testid="header-brand">
         <span className="app-header__mark" aria-hidden="true">
           <img src="/ardutoolbox-logo.png" alt="" width={56} height={56} />
         </span>
         <span className="app-header__brand-copy">
           <strong>Ardutoolbox</strong>
-          <small className="app-header__build" data-testid="app-build-info">
-            v{APP_VERSION}
-            {snapshot.hardware.board?.firmwareVersion ? ` · FW ${snapshot.hardware.board.firmwareVersion}` : ''}
-            {' · '}
-            <span data-testid="app-git-info" className="app-header__build--muted">{GIT_BRANCH}@{GIT_HASH}</span>
-          </small>
         </span>
-      </button>
+      </div>
 
       {/* On a phone the header was six stacked rows -- roughly a third of the
           screen before any content. The rows that are not live state (Wiki, the
@@ -213,40 +203,6 @@ export function AppHeader({
         </div>
       ) : null}
 
-      <div className="app-header__mode-switch">
-
-        <label className="expert-mode-toggle">
-          <input
-            type="checkbox"
-            data-testid="product-mode-expert"
-            checked={productMode === 'expert'}
-            onChange={(event) => onProductModeChange(event.target.checked ? 'expert' : 'basic')}
-          />
-          <span className="expert-mode-toggle__track" aria-hidden="true">
-            <span className="expert-mode-toggle__thumb" />
-          </span>
-          <span className="expert-mode-toggle__label">Enable Expert Mode</span>
-        </label>
-        <button
-          type="button"
-          data-testid="product-mode-basic"
-          className="visually-hidden"
-          onClick={() => onProductModeChange('basic')}
-        >
-          Basic
-        </button>
-        <button
-          type="button"
-          className="app-header__theme-toggle"
-          data-testid="theme-toggle"
-          onClick={onToggleTheme}
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-pressed={theme === 'light'}
-        >
-          <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-        </button>
-      </div>
 
       <div className="app-header__actions">
         <div className="app-header__connect-row">
@@ -259,12 +215,6 @@ export function AppHeader({
               onChange={(event) => onTransportModeChange(event.target.value as TransportMode)}
               disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
             >
-              <option value="demo">Demo (Copter)</option>
-              <option value="demo-plane">Demo (Plane)</option>
-              {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-rover'
-                ? <option value="demo-rover">Demo (Rover)</option> : null}
-              {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-sub'
-                ? <option value="demo-sub">Demo (Sub)</option> : null}
               {webUsbSerialAvailable ? <option value="web-usb-serial">USB (WebUSB)</option> : null}
               <option
                 value="web-serial"
@@ -281,6 +231,19 @@ export function AppHeader({
               {udpSupported ? <option value="udp">UDP (direct)</option> : null}
               {tcpSupported ? <option value="tcp">TCP (direct)</option> : null}
             </select>
+            {transportMode === 'web-serial' ? (
+              <select
+                data-testid="baud-rate-select"
+                aria-label="Baud rate"
+                value={baudRate}
+                onChange={(event) => onBaudRateChange(Number(event.target.value))}
+                disabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
+              >
+                {BAUD_RATES.map((rate) => (
+                  <option key={rate} value={rate}>{rate}</option>
+                ))}
+              </select>
+            ) : null}
             {transportMode === 'websocket' ? (
               <input
                 data-testid="websocket-url-input"
@@ -397,6 +360,40 @@ export function AppHeader({
             </button>
           ) : null}
         </div>
+        </div>
+        <div className="app-header__mode-switch">
+
+          <label className="expert-mode-toggle">
+            <input
+              type="checkbox"
+              data-testid="product-mode-expert"
+              checked={productMode === 'expert'}
+              onChange={(event) => onProductModeChange(event.target.checked ? 'expert' : 'basic')}
+            />
+            <span className="expert-mode-toggle__track" aria-hidden="true">
+              <span className="expert-mode-toggle__thumb" />
+            </span>
+            <span className="expert-mode-toggle__label">Enable Expert Mode</span>
+          </label>
+          <button
+            type="button"
+            data-testid="product-mode-basic"
+            className="visually-hidden"
+            onClick={() => onProductModeChange('basic')}
+          >
+            Basic
+          </button>
+          <button
+            type="button"
+            className="app-header__theme-toggle"
+            data-testid="theme-toggle"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-pressed={theme === 'light'}
+          >
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
         </div>
       </div>
     </header>

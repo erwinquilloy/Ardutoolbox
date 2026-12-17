@@ -669,6 +669,8 @@ export function App() {
     setTransportMode,
     websocketUrl,
     setWebsocketUrl,
+    baudRate,
+    setBaudRate,
     udpTarget,
     setUdpTarget,
     tcpTarget,
@@ -724,9 +726,11 @@ export function App() {
         (port) => {
           rememberSelectedSerialPort(port)
         },
-        () => selectedUsbSerialDeviceRef.current
+        () => selectedUsbSerialDeviceRef.current,
+        undefined,
+        baudRate
       ),
-    [transportMode, websocketUrl, udpTarget, tcpTarget, rememberSelectedSerialPort]
+    [transportMode, websocketUrl, udpTarget, tcpTarget, baudRate, rememberSelectedSerialPort]
   )
   const snapshot = useRuntimeSnapshot(runtime)
   // The catalog follows the connected vehicle. Pre-connect (or for an
@@ -7678,7 +7682,7 @@ export function App() {
   // in the canonical order (allAppViews is already sorted).
   // Ardutoolbox leaves these tabs out for now: Presets and Snapshots (to come back later) and VTX (dropped).
   const visibleAppViews = useMemo(() => {
-    const hidden = new Set<string>(['presets', 'vtx', 'snapshots', 'servos', 'setup', 'guided-setup'])
+    const hidden = new Set<string>(['presets', 'vtx', 'snapshots', 'servos', 'guided-setup'])
     const shown =
       revealedViewIds.length === 0
         ? baseVisibleAppViews
@@ -9597,6 +9601,8 @@ export function App() {
       <AppHeader
         snapshot={snapshot}
         transportMode={transportMode}
+        baudRate={baudRate}
+        onBaudRateChange={setBaudRate}
         busyAction={busyAction}
         websocketUrl={websocketUrl}
         webSerialSupported={webSerialSupported}
@@ -9614,14 +9620,6 @@ export function App() {
         headerParameterPercent={headerParameterPercent}
         productMode={productMode}
         parameterFollowUp={parameterFollowUp}
-        onGoToSetup={() => {
-          // Keep the operator's wizard step. The wizard routes RC work to
-          // the Receiver view and the brand button is the natural way
-          // back; forcing overview here was the "kicked back to the
-          // overview menu" dead-end after the mapping exercise. The
-          // wizard's own Close button still exits to overview.
-          setActiveViewId('setup')
-        }}
         onTransportModeChange={setTransportMode}
         onWebsocketUrlChange={setWebsocketUrl}
         onProductModeChange={setProductMode}
@@ -9714,6 +9712,8 @@ export function App() {
 	      {showLanding ? (
             <DisconnectedLanding
               transportMode={transportMode}
+              baudRate={baudRate}
+              onBaudRateChange={setBaudRate}
               onTransportModeChange={setTransportMode}
               webSerialSupported={webSerialSupported}
               webUsbSerialAvailable={webUsbSerialAvailable}
@@ -9731,6 +9731,27 @@ export function App() {
               connectLabel={connectButtonLabel(snapshot, parameterFollowUp, busyAction)}
               onConnect={() => void handleConnect()}
               connectDisabled={busyAction !== undefined || snapshot.connection.kind === 'connected'}
+              modelSlot={
+                <AttitudePreview
+                  snapshot={snapshot}
+                  showReadouts={false}
+                  captionLabel=""
+                  showHeadingReference={false}
+                  frameClassLabel={airframe.frameClassLabel}
+                  frameTypeLabel={airframe.frameTypeLabel}
+                />
+              }
+              linkLabel={snapshot.connection.kind}
+              statusRows={[
+                { label: 'Transport', value: setupTransportLabel },
+                { label: 'Vehicle', value: snapshot.vehicle?.vehicle ?? '—' },
+                { label: 'Firmware', value: isStratos ? 'Stratos (ArduPilot custom)' : snapshot.vehicle?.firmware ?? '—' },
+                { label: 'FW version', value: snapshot.hardware.board?.firmwareVersion ?? '—' },
+                { label: 'Board', value: snapshot.hardware.board?.reportedBoardName ?? '—' },
+                { label: 'Battery', value: formatBatteryTelemetry(snapshot) },
+                { label: 'RC link', value: formatRcLink(snapshot) },
+                { label: 'Pre-arm', value: preArmStatusViewModel.badgeLabel }
+              ]}
             />
           ) : activeViewId === 'setup' || activeViewId === 'guided-setup' ? (
             <SetupView

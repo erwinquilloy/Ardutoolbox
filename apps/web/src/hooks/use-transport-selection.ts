@@ -76,6 +76,20 @@ export const udpSupported = DirectSocketsUdpTransport.isSupported() || nativeSoc
 export const tcpSupported = DirectSocketsTcpTransport.isSupported() || nativeSocketsAvailable
 
 const TRANSPORT_MODE_STORAGE_KEY = 'arduconfig:transport-mode'
+/** Serial baud rates offered next to the port picker, like Mission Planner's baud dropdown. */
+export const BAUD_RATES = [57600, 115200, 230400, 460800, 921600] as const
+export const DEFAULT_BAUD_RATE = 115200
+const BAUD_RATE_STORAGE_KEY = 'arduconfig:baud-rate'
+
+function readStoredBaudRate(): number {
+  try {
+    const stored = Number(window.localStorage.getItem(BAUD_RATE_STORAGE_KEY))
+    return (BAUD_RATES as readonly number[]).includes(stored) ? stored : DEFAULT_BAUD_RATE
+  } catch {
+    return DEFAULT_BAUD_RATE
+  }
+}
+
 const WEBSOCKET_URL_STORAGE_KEY = 'arduconfig:websocket-url'
 const UDP_TARGET_STORAGE_KEY = 'arduconfig:udp-target'
 const TCP_TARGET_STORAGE_KEY = 'arduconfig:tcp-target'
@@ -88,7 +102,8 @@ function defaultTransportMode(webSerialSupported: boolean): TransportMode {
   if (webUsbSerialSupported(webSerialSupported)) {
     return 'web-usb-serial'
   }
-  return webSerialSupported ? 'web-serial' : 'demo'
+  // No serial here: the WebSocket bridge is the next most useful default (demo vehicles are no longer offered).
+  return webSerialSupported ? 'web-serial' : 'websocket'
 }
 
 function readStoredTransportMode(webSerialSupported: boolean): TransportMode {
@@ -99,10 +114,6 @@ function readStoredTransportMode(webSerialSupported: boolean): TransportMode {
   try {
     const stored = window.localStorage.getItem(TRANSPORT_MODE_STORAGE_KEY)
     if (
-      stored === 'demo' ||
-      stored === 'demo-plane' ||
-      stored === 'demo-rover' ||
-      stored === 'demo-sub' ||
       stored === 'websocket'
     ) {
       return stored
@@ -251,6 +262,8 @@ export interface TransportSelection {
   setTransportMode: Dispatch<SetStateAction<TransportMode>>
   websocketUrl: string
   setWebsocketUrl: Dispatch<SetStateAction<string>>
+  baudRate: number
+  setBaudRate: Dispatch<SetStateAction<number>>
   udpTarget: string
   setUdpTarget: Dispatch<SetStateAction<string>>
   tcpTarget: string
@@ -286,6 +299,7 @@ export interface TransportSelection {
 export function useTransportSelection(webSerialSupported: boolean): TransportSelection {
   const [transportMode, setTransportMode] = useState<TransportMode>(() => readStoredTransportMode(webSerialSupported))
   const [websocketUrl, setWebsocketUrl] = useState<string>(readStoredWebsocketUrl)
+  const [baudRate, setBaudRate] = useState<number>(readStoredBaudRate)
   const [udpTarget, setUdpTarget] = useState<string>(() => readStoredTarget(UDP_TARGET_STORAGE_KEY, DEFAULT_UDP_TARGET))
   const [tcpTarget, setTcpTarget] = useState<string>(() => readStoredTarget(TCP_TARGET_STORAGE_KEY, DEFAULT_TCP_TARGET))
   const [selectedSerialPort, setSelectedSerialPort] = useState<WebSerialPortLike | undefined>(undefined)
@@ -305,6 +319,14 @@ export function useTransportSelection(webSerialSupported: boolean): TransportSel
   useEffect(() => {
     persistWebsocketUrl(websocketUrl)
   }, [websocketUrl])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(BAUD_RATE_STORAGE_KEY, String(baudRate))
+    } catch {
+      // Storage unavailable: the choice just won't persist.
+    }
+  }, [baudRate])
 
   useEffect(() => {
     persistTarget(UDP_TARGET_STORAGE_KEY, udpTarget)
@@ -374,6 +396,8 @@ export function useTransportSelection(webSerialSupported: boolean): TransportSel
     setTransportMode,
     websocketUrl,
     setWebsocketUrl,
+    baudRate,
+    setBaudRate,
     udpTarget,
     setUdpTarget,
     tcpTarget,

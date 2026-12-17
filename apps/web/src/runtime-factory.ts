@@ -91,12 +91,14 @@ export function createRuntime(
   // capture (only while recording is active). Keeping the hooks here — rather
   // than the recorder itself — preserves this factory's pure shape and lets the
   // App control recording lifecycle independently of runtime construction.
-  sessionHooks?: MavlinkSessionOptions
+  sessionHooks?: MavlinkSessionOptions,
+  /** Serial baud rate (Web Serial only). */
+  baudRate = 115200
 ): ArduPilotConfiguratorRuntime {
   const transport = (() => {
     if (mode === 'web-serial') {
       return new WebSerialTransport('browser-serial', {
-        baudRate: 115200,
+        baudRate,
         bufferSize: WEB_SERIAL_READ_BUFFER_BYTES,
         port: serialPort,
         onPortSelected: onSerialPortSelected

@@ -333,9 +333,10 @@
   /* Square, but the same height and the same edge treatment as the Wiki button
      it sits beside -- it was a different radius, a different border colour and
      a different size from everything else in the header. */
-  width: 32px;
+  min-width: 32px;
   height: 32px;
-  padding: 0;
+  padding: 0 12px;
+  font-weight: 600;
   border-radius: var(--radius-lg);
   border: 1px solid rgba(var(--edge-rgb), 0.08);
   background: rgba(var(--edge-rgb), 0.03);
@@ -645,7 +646,7 @@ textarea:focus {
   border: 1px solid rgba(var(--edge-rgb), 0.04);
   border-radius: var(--radius-lg);
   background: rgba(var(--edge-rgb), 0.02);
-  cursor: pointer;
+  cursor: default;
   flex-shrink: 0;
   height: auto;
   text-align: left;
@@ -704,12 +705,6 @@ textarea:focus {
   font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: var(--tracking-label);
-}
-
-.app-header__brand:hover {
-  transform: translateY(-1px);
-  border-color: rgba(var(--edge-rgb), 0.08);
-  background: rgba(var(--edge-rgb), 0.03);
 }
 
 .app-header__brand:focus-visible {
@@ -1161,8 +1156,8 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  /* Help link, Expert toggle and theme sit together at the top right. */
-  margin-left: auto;
+  /* Expert toggle and theme sit under the connection status. */
+  justify-content: flex-end;
   flex-shrink: 0;
   /* The header top-aligns its children (align-items: flex-start) so the
      multi-line brand reads correctly, but the short expert-mode toggle then
@@ -25534,4 +25529,65 @@ button.plot-side-list__name {
   font-weight: 700;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
+}
+
+/* Landing: the aircraft on the left, connect form and live status on the right. */
+.landing__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.landing__model {
+  min-width: 0;
+  min-height: 360px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.landing__side {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.landing__status {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+}
+.landing__status-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--space-2);
+}
+.landing__status-link {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  text-transform: capitalize;
+}
+.landing__status-list {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.landing__status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 4px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.landing__status-row dt {
+  color: var(--text-dim);
+}
+.landing__status-row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+@media (max-width: 900px) {
+  .landing__stage {
+    grid-template-columns: 1fr;
+  }
 }
