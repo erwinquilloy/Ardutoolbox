@@ -43,13 +43,15 @@ Done:
   hex, octo; the split-elevon wing and the tilt-rotor tricopter use the simple built-in shapes (no glTF yet). Model space is
   nose -Z, up +Y, right +X; rotation signs are unit-tested (src/model3d/attitude.test.ts).
 - Frames: conventional plane, flying wing, flying wing with split elevons (inner/outer, servos 1+4 left, 2+5 right), V-tail,
-  tilt-rotor tricopter (two-stage: Q_ENABLE then restart, then Q_FRAME_CLASS=7 and Q_TILT_ENABLE), quad X/+, hex X, octo X.
+  tilt-rotor tricopter (front motors 1+2 tilt via Q_TILT_MASK=3, rear motor 4 fixed; three passes with a restart between, since Q_ params appear only after Q_ENABLE then Q_TILT_ENABLE), quad X/+, hex X, octo X.
 - Recipes are data (src/wizard/recipes.ts). Every button previews the exact diff, writes one by one, reads each back, and
   stops at the first failure. Writes, calibration and reboot are refused while armed.
 Tests: 34 (codec, detection, session, parfile, metadata, params, recipes, frame detection, apply, armed guard, calibration).
-UNVERIFIED (written from memory, never run on a real FC): recipe parameter values (SERVO functions, the tilt-tri Q_ params, Q_FRAME_CLASS 7 = tricopter, FRAME_CLASS/TYPE, failsafe
-values, mode numbers), CRC_EXTRA seeds, MAV_CMD_PREFLIGHT_CALIBRATION param layout, manifest and metadata URLs
-(autotest.ardupilot.org may lack CORS; the app offers "Load metadata file").
+Verified against the ArduPilot source (commit 209b64a; sparse clone of ArduPlane, ArduCopter, libraries/AP_Motors and SRV_Channel):
+recipe parameter names and numbers (SERVO functions, plane and copter mode numbers, frame class/type, failsafe params, the
+tilt-tricopter layout and Q_TILT_MASK). Not yet run on a real FC.
+STILL UNVERIFIED (written from memory): MAVLink CRC_EXTRA seeds, MAV_CMD_PREFLIGHT_CALIBRATION param layout, the firmware
+manifest URL and the autotest metadata URL (autotest.ardupilot.org may lack CORS; the app offers "Load metadata file").
 Not built yet: 6-position accel and compass calibration, live radio (RC_CHANNELS) check, motor test, battery failsafe,
 UDP/TCP, missions, flashing, Stratos-specific wizard steps.
 

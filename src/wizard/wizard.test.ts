@@ -62,15 +62,20 @@ describe("applying over MockLink", () => {
     expect(detectFrame(s.state.params, "Plane")?.id).toBe("wing");
     await s.stop();
   });
-  it("tilt-rotor tricopter: first stage writes Q_ENABLE only, the rest wait for the restart", async () => {
+  it("tilt-rotor tricopter: first pass writes Q_ENABLE only, the rest wait for restarts", async () => {
     const s = await boot(new MockLink());
     const tri = FRAMES.find((f) => f.id === "tilt-tri")!.recipe;
     const plan = planRecipe(tri, s.state.params);
     expect(plan.changes.map((c) => c.name)).toEqual(["Q_ENABLE"]);
-    expect(plan.missing).toEqual(["Q_FRAME_CLASS", "Q_TILT_ENABLE"]);
+    expect(plan.missing).toEqual(["Q_FRAME_CLASS", "Q_TILT_ENABLE", "Q_TILT_MASK"]);
     expect(plan.reboot).toBe(true);
     expect((await applyPlan(s, plan)).every((r) => r.ok)).toBe(true);
     await s.stop();
+  });
+  it("tilt-rotor tricopter tilts motors 1 and 2 only (mask bits 0 and 1)", () => {
+    const mask = FRAMES.find((f) => f.id === "tilt-tri")!.recipe.writes.find((x) => x.name === "Q_TILT_MASK")!.value;
+    expect(mask).toBe(0b0011);
+    expect(mask & (1 << 3)).toBe(0); // motor 4, the fixed rear motor
   });
   it("split elevons: servos 1 and 4 left, 2 and 5 right, throttle on 3", async () => {
     const s = await boot(new MockLink());

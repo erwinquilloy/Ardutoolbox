@@ -2,8 +2,8 @@ import type { Vehicle } from "../firmware/detect";
 
 /**
  * Every setup button is data: a list of parameter writes. The UI previews the exact diff before
- * anything is sent. All values here come from ArduPilot's documentation as remembered, so they are
- * UNVERIFIED against a real FC; the preview + read-back is the safety net.
+ * anything is sent. Parameter names and numbers were checked against the ArduPilot source (209b64a); behaviour on a real
+ * FC is still untested, so the preview + read-back remains the safety net.
  */
 export interface Write { name: string; value: number }
 export interface Recipe {
@@ -28,6 +28,7 @@ export interface FrameOption { id: string; label: string; vehicle: Vehicle; mode
 
 const w = (name: string, value: number): Write => ({ name, value });
 
+// Values checked against the ArduPilot source (commit 209b64a) for names and numbers, not yet on hardware.
 // ArduPilot SERVOn_FUNCTION: 4 aileron, 19 elevator, 21 rudder, 70 throttle,
 // 77/78 elevon left/right, 79/80 v-tail left/right.
 const planeFrame = (id: string, label: string, type: "plane" | "wing" | "wingsplit" | "vtail", servos: number[], blurb: string): FrameOption => ({
@@ -56,13 +57,17 @@ const FRAMES_RAW: FrameOption[] = [
     "Inner and outer elevons on each side: servos 1 and 4 left, 2 and 5 right, throttle on 3."),
   planeFrame("vtail", "V-tail plane", "vtail", [4, 79, 70, 80], "Ailerons, two V-tail surfaces and throttle."),
   {
+    // ArduPilot 209b64a: AP_MotorsTri drives motor 1 (front right), 2 (front left) and 4 (rear). Q_TILT_MASK bit n = motor n+1,
+    // so 3 makes the front pair tilt and leaves the rear motor fixed. Q_FRAME_CLASS 7 = tricopter. Q_ params only appear after
+    // Q_ENABLE (and the Q_TILT_ ones after Q_TILT_ENABLE) is set and the FC has restarted, hence three passes.
     id: "tilt-tri", label: "Tilt-rotor tricopter", vehicle: "Plane", model: { type: "tilttri" },
     recipe: {
       id: "frame-tilt-tri", title: "Tilt-rotor tricopter", vehicles: ["Plane"], reboot: true,
-      description: "Turns on the VTOL (QuadPlane) system as a tricopter with tilting motors. The flight controller must restart, " +
-        "then the rest of the VTOL settings become available.",
-      followUp: "Restart the flight controller, reconnect, then press Review again to finish. Motor outputs and the tilt servos still need assigning under Advanced.",
-      writes: [w("Q_ENABLE", 1), w("Q_FRAME_CLASS", 7), w("Q_TILT_ENABLE", 1)],
+      description: "VTOL tricopter: the two front motors tilt between lift and forward flight, the rear motor stays fixed.",
+      followUp: "This takes three rounds, because ArduPilot only reveals the next settings after a restart. " +
+        "Apply, restart the flight controller, reconnect, press Review again, and repeat until it says Already set. " +
+        "The motor and tilt servo outputs (motors 1, 2, 4 and the tilt function) still need assigning under Advanced.",
+      writes: [w("Q_ENABLE", 1), w("Q_FRAME_CLASS", 7), w("Q_TILT_ENABLE", 1), w("Q_TILT_MASK", 3)],
     },
   },
   copterFrame("quad-x", "Quad X", 1, 1, 4),
