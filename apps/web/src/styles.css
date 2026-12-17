@@ -15739,8 +15739,16 @@ details.bf-gui-box:not([open]) > summary::after {
   min-width: 48px;
 }
 
-.vehicle-output-row span {
+.vehicle-output-row > span:first-of-type {
   flex: 1;
+  min-width: 0;
+}
+
+/* The status pill is a span too; it must keep its natural width so the label
+   never squeezes it and its uppercase text never spills past the rounded edge. */
+.vehicle-output-row > span:last-child:not(:first-of-type) {
+  flex: none;
+  white-space: nowrap;
 }
 
 .vehicle-output-row--control-surface,
