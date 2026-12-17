@@ -4,6 +4,8 @@
 
 **Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.1**
 
+**Desktop app (Windows):** download from the [latest release](https://github.com/erwinquilloy/Ardutoolbox/releases/latest). Either run `Ardutoolbox Setup 0.1.1.exe` (installs for the current user and appears in Add or remove programs), or unzip `Ardutoolbox-0.1.1-win-x64-portable.zip` and run `Ardutoolbox.exe` with no installer. The builds are unsigned, so Windows SmartScreen may warn on first run. The desktop app is the same interface as the live app, plus native serial access, file dialogs and firmware flashing.
+
 ## Forked from ArduConfigurator
 
 Ardutoolbox is a fork of **[ArduConfigurator](https://github.com/j-w9/arduconfigurator)** by **j-w9**, which builds on the original [ArduConfigurator by jb-01](https://github.com/jb-01/ArduConfigurator). Nearly all of the engine is their work: the MAVLink codec and session layer, transports, firmware flashing, parameter metadata, the runtime state machine, the test harnesses, and most of the UI. It stays under their copyright and the GPL-3.0 licence. Ardutoolbox tracks it through the `upstream` remote and takes its fixes as they land.
@@ -13,6 +15,8 @@ If you fly stock ArduPilot multirotors, the upstream project at <https://arducon
 ## What is different in Ardutoolbox
 
 Ardutoolbox is ArduConfigurator made simpler for everyday pilots. The screens are clearer, with larger type, and work on a phone or tablet as well as a desktop. Advanced tools such as the Wizard and CAN Bus sit in Expert mode so the common jobs come first, and the OSD editor lets you place elements by dragging them. It also adds full support for ArduPlane Stratos: the firmware is detected automatically, its parameters are described, its flight modes (Course Hold, Auto Trim) appear in the mode list, and its extra OSD elements (radar, ADS-B and more) and settings are ready to use.
+
+Parameters load fast on connect: when the board supports MAVFTP, the whole table is read as one packed file, as Mission Planner does, and the app falls back to the normal message stream otherwise.
 
 ## Preview
 
@@ -68,7 +72,7 @@ npm run test       # build workspaces + unit suite
 npm run test:e2e   # Playwright end-to-end suite
 ```
 
-Desktop shell against the built app: `npm run desktop:app`. True-SITL validation against a local ArduPilot checkout: `ARDUPILOT_REPO_PATH=/path/to/ardupilot npm run test:sitl`.
+Desktop shell against the built app: `npm run desktop:app`. Windows installer and portable folder: `npm run desktop:dist:win` (output in `apps/desktop/release`). True-SITL validation against a local ArduPilot checkout: `ARDUPILOT_REPO_PATH=/path/to/ardupilot npm run test:sitl`.
 
 ## Validation
 
