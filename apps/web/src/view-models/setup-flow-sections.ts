@@ -2435,7 +2435,11 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             (compassOfsX !== 0 || compassOfsY !== 0 || compassOfsZ !== 0)
           )
 
-          const calsDone = [accelCalibrated, levelCalibrated, compassCalibrated].filter(Boolean).length
+          // A disabled compass reads as "calibrated" above (nothing to do), but it is not
+          // one of the calsTotal calibrations, so it must not be counted here: with the
+          // compass off, "level done + compass skipped" used to read 2 of 2 and show
+          // "Calibrations look good" with the accelerometer still unmet.
+          const calsDone = [accelCalibrated, levelCalibrated, ...(compassEnabled ? [compassCalibrated] : [])].filter(Boolean).length
           const calsTotal = compassEnabled ? 3 : 2
 
           criteria = [

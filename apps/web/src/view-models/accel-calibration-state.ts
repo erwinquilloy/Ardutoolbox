@@ -69,9 +69,16 @@ export function accelerometerCalibrationVerdict(snapshot: ConfiguratorSnapshot):
     const ids = instanceIds(instance)
     const sensorId = rawValue(snapshot, ids.id)
 
-    // Not reported at all: the parameter set is incomplete, so no verdict.
     if (sensorId === undefined) {
-      return 'unknown'
+      // INS_ACC2_* / INS_ACC3_* only exist in firmware built for that many IMUs
+      // (INS_MAX_INSTANCES), so on a one- or two-IMU board they are simply not
+      // there once the sync is done: no such accelerometer, as if its id were 0.
+      // Instance 1 always exists, and while the sync is still running anything
+      // missing is just not here yet, so those still mean "cannot tell".
+      if (instance === 1 || snapshot.parameterStats?.status !== 'complete') {
+        return 'unknown'
+      }
+      continue
     }
     // Reported as 0 means no such accelerometer is bound on this board —
     // ArduPilot skips those, and so do we.

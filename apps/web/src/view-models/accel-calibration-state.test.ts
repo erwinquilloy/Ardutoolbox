@@ -3,8 +3,9 @@ import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
 
 import { accelerometerCalibrationVerdict } from './accel-calibration-state'
 
-function snapshotWith(values: Record<string, number>): ConfiguratorSnapshot {
+function snapshotWith(values: Record<string, number>, syncStatus?: string): ConfiguratorSnapshot {
   return {
+    parameterStats: syncStatus ? { status: syncStatus } : undefined,
     parameters: Object.entries(values).map(([id, value], index) => ({
       id,
       value,
@@ -100,5 +101,20 @@ describe('accelerometerCalibrationVerdict', () => {
     expect(
       accelerometerCalibrationVerdict(snapshotWith({ INS_ACC_ID: 0, INS_ACC2_ID: 0, INS_ACC3_ID: 0 }))
     ).toBe('unknown')
+  })
+
+  it('treats absent INS_ACC2/3 params as no such accelerometer once the sync is complete', () => {
+    // INS_ACC2_* / INS_ACC3_* only exist in firmware built for that many IMUs, so a
+    // one-IMU board never reports them. This used to read 'unknown' forever, leaving
+    // "Accelerometer calibrated" red on a calibrated vehicle even after a reboot.
+    const { INS_ACC2_ID: _a, INS_ACC3_ID: _b, ...oneImu } = calibratedInstance1
+    expect(accelerometerCalibrationVerdict(snapshotWith(oneImu, 'complete'))).toBe('calibrated')
+    // ...but still unknown while the sync is running, and instance 1 must always exist.
+    expect(accelerometerCalibrationVerdict(snapshotWith(oneImu, 'syncing'))).toBe('unknown')
+    expect(accelerometerCalibrationVerdict(snapshotWith({}, 'complete'))).toBe('unknown')
+    // and an uncalibrated instance 1 on such a board is still caught
+    expect(
+      accelerometerCalibrationVerdict(snapshotWith({ ...oneImu, INS_ACCOFFS_X: 0, INS_ACCOFFS_Y: 0, INS_ACCOFFS_Z: 0 }, 'complete'))
+    ).toBe('not-calibrated')
   })
 })
