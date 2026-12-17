@@ -34,8 +34,20 @@ if (!pdefPath) {
 const upstreamFile = join(here, '..', 'apps', 'web', 'src', 'generated', 'param-upstream', `${vehicle}.json`)
 const outDir = join(here, '..', 'apps', 'web', 'src', 'generated', 'param-stratos')
 
+// Bits an older Stratos build used and later removed. A vehicle that still has one set would otherwise show an
+// unnamed "Bit N"; naming it tells the operator it is retired and safe to clear.
+const RETIRED_BITS = { RC_OPTIONS: { 20: 'Retired Stratos option (was: cancel auto-launch). Safe to clear.' } }
+
 const stratos = transformBundle(JSON.parse(await readFile(pdefPath, 'utf8')))
 const upstream = JSON.parse(await readFile(upstreamFile, 'utf8'))
+for (const [name, bits] of Object.entries(RETIRED_BITS)) {
+  const entry = stratos[name]
+  if (!entry?.options) continue
+  for (const [bit, label] of Object.entries(bits)) {
+    if (!entry.options.some((option) => option.value === Number(bit))) entry.options.push({ value: Number(bit), label })
+  }
+  entry.options.sort((a, b) => a.value - b.value)
+}
 
 const delta = {}
 let added = 0

@@ -432,10 +432,10 @@ function UnlistedBitButtons({
           className="scoped-bitmask-bit is-set scoped-bitmask-bit--unlisted"
           aria-pressed
           data-testid={`scoped-bitmask-unlisted-${paramId}-${bit}`}
-          title="Set on the vehicle but not in this parameter's list. Click to clear it."
+          title="Set on the vehicle, but this firmware gives it no name. Click to clear it."
           onClick={() => onChange(paramId, String((value & ~(1 << bit)) >>> 0))}
         >
-          Bit {bit}
+          Unnamed bit {bit}
         </button>
       ))}
     </>
