@@ -7680,9 +7680,9 @@ export function App() {
   )
   // The rail: the mode's tabs, plus any Expert-only tab revealed this session,
   // in the canonical order (allAppViews is already sorted).
-  // Ardutoolbox leaves these tabs out for now: Presets and Snapshots (to come back later) and VTX (dropped).
+  // Ardutoolbox leaves these tabs out for now: Presets and Snapshots (to come back later), VTX (dropped), and Servos (inside Outputs).
   const visibleAppViews = useMemo(() => {
-    const hidden = new Set<string>(['presets', 'vtx', 'snapshots', 'servos', 'guided-setup'])
+    const hidden = new Set<string>(['presets', 'vtx', 'snapshots', 'servos'])
     const shown =
       revealedViewIds.length === 0
         ? baseVisibleAppViews
@@ -9440,8 +9440,7 @@ export function App() {
     { id: 'gps', label: 'GPS', column: 'sensors' },
     ...advancedSensorCards.map((card) => ({ id: card.id, label: card.title, column: 'sensors' })),
     { id: 'system-info', label: 'System Info', column: 'sidebar' },
-    { id: 'bench-actions', label: 'Vehicle actions', column: 'sidebar' },
-    ...(isExpertMode ? [{ id: 'guided-setup', label: 'Guided setup', column: 'sidebar' }] : [])
+    { id: 'bench-actions', label: 'Vehicle actions', column: 'sidebar' }
   ]
   const statusDashboard = useStatusDashboardLayout(statusDashboardSpecs)
 

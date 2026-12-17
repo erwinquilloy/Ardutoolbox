@@ -25,7 +25,7 @@ export interface WorkspaceSidebarProps {
 // configure the hardware, tune it, then keep a record and update firmware. A view not listed here falls into "More",
 // so a tab added later is never lost.
 const NAV_GROUPS: { label: string; ids: readonly string[] }[] = [
-  { label: 'Start', ids: ['setup', 'flash', 'elrs-flash', 'config'] },
+  { label: 'Start', ids: ['setup', 'flash', 'elrs-flash', 'config', 'guided-setup'] },
   { label: 'Ports', ids: ['ports'] },
   { label: 'Get ready to fly', ids: ['receiver', 'modes', 'motors', 'failsafe', 'power'] },
   { label: 'Hardware', ids: ['servos', 'peripherals', 'osd', 'rc-mixer'] },
@@ -37,7 +37,7 @@ const NAV_GROUPS: { label: string; ids: readonly string[] }[] = [
 const LOG_ANALYZER_URL = 'https://erwinquilloy.github.io/ardupilot-tools/log-analyzer.html'
 
 // Ardutoolbox's own tab names.
-const NAV_LABELS: Record<string, string> = { files: 'MavFTP', can: 'CAN Bus', flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs', setup: 'Status' }
+const NAV_LABELS: Record<string, string> = { files: 'MavFTP', can: 'CAN Bus', flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs' }
 
 function groupViews(views: readonly AppViewDescriptor[]) {
   const placed = new Set<string>()
