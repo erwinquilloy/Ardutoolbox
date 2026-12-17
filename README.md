@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/ardutoolbox-icon.png" alt="Ardutoolbox" width="128" height="128">
+  <img src="docs/images/ardutoolbox-icon.png" alt="Ardutoolbox" width="256" height="256">
 </p>
 
 <h1 align="center">Ardutoolbox</h1>
