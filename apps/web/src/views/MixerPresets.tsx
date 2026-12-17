@@ -77,24 +77,39 @@ export function MixerPresetsView(props: MixerPresetsViewProps): ReactElement {
           ))}
         </div>
 
-        {preset.twin ? (
-          <div role="radiogroup" aria-label="Twin motor thrust" style={{ display: 'grid', gap: 6 }} data-testid="mixer-twin-thrust">
-            <label style={{ display: 'flex', gap: 8, alignItems: 'baseline', cursor: 'pointer' }}>
-              <input type="radio" name="mixer-thrust" checked={thrust === 'differential'} onChange={() => setThrust('differential')} data-testid="mixer-thrust-differential" />
-              <span>
-                <strong>Differential thrust</strong>{' '}
-                <span className="bf-note">Throttle Left and Right: the rudder also steers with the motors (strength RUDD_DT_GAIN).</span>
-              </span>
-            </label>
-            <label style={{ display: 'flex', gap: 8, alignItems: 'baseline', cursor: 'pointer' }}>
-              <input type="radio" name="mixer-thrust" checked={thrust === 'plain'} onChange={() => setThrust('plain')} data-testid="mixer-thrust-plain" />
-              <span>
-                <strong>Non-differential</strong>{' '}
-                <span className="bf-note">Both motors are plain Throttle and always get the same value.</span>
-              </span>
-            </label>
-          </div>
-        ) : null}
+        <fieldset
+          disabled={!preset.twin}
+          aria-label="Twin motor thrust"
+          data-testid="mixer-twin-thrust"
+          style={{
+            border: 0,
+            borderTop: '1px solid var(--border, rgba(255,255,255,0.14))',
+            margin: 0,
+            padding: '12px 0 0',
+            display: 'grid',
+            gap: 6,
+            opacity: preset.twin ? 1 : 0.5
+          }}
+        >
+          <legend style={{ padding: '0 8px 0 0', fontWeight: 600 }}>
+            Twin motor thrust{' '}
+            {!preset.twin ? <span className="bf-note">(choose a twin motor preset to use this)</span> : null}
+          </legend>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'baseline', cursor: preset.twin ? 'pointer' : 'not-allowed' }}>
+            <input type="radio" name="mixer-thrust" checked={thrust === 'differential'} onChange={() => setThrust('differential')} data-testid="mixer-thrust-differential" />
+            <span>
+              <strong>Differential thrust</strong>{' '}
+              <span className="bf-note">Throttle Left and Right: the rudder also steers with the motors (strength RUDD_DT_GAIN).</span>
+            </span>
+          </label>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'baseline', cursor: preset.twin ? 'pointer' : 'not-allowed' }}>
+            <input type="radio" name="mixer-thrust" checked={thrust === 'plain'} onChange={() => setThrust('plain')} data-testid="mixer-thrust-plain" />
+            <span>
+              <strong>Non-differential</strong>{' '}
+              <span className="bf-note">Both motors are plain Throttle and always get the same value.</span>
+            </span>
+          </label>
+        </fieldset>
 
         {!connected ? (
           <p className="bf-note">Connect a flight controller and let its parameters load to see where the outputs would go.</p>
