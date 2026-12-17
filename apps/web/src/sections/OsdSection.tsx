@@ -17,6 +17,7 @@ import { readRoundedParameter } from '../selectors/parameter-read'
 import { selectViewDrafts } from '../selectors/view-drafts'
 import { describeBitmaskSelections, hasBitmaskFlag, toggleBitmaskFlag } from '../selectors/bitmask'
 import { isOsdSerialProtocol, type SerialPortViewModel } from '../serial-port-helpers'
+import { STRATOS_OSD_SETTING_GROUPS } from '../osd-params'
 import { OsdView } from '../views/Osd'
 
 export interface OsdSectionProps {
@@ -115,6 +116,15 @@ export function OsdSection(props: OsdSectionProps) {
       msgAbbrField={msgAbbrParameter ? { parameter: msgAbbrParameter, liveValue: osdMsgAbbr } : undefined}
       msgStyleField={msgStyleParameter ? { parameter: msgStyleParameter, liveValue: osdMsgStyle } : undefined}
       msgCatField={msgCatParameter ? { parameter: msgCatParameter, liveValue: osdMsgCat } : undefined}
+      stratosGroups={STRATOS_OSD_SETTING_GROUPS.map((group) => ({
+        title: group.title,
+        fields: group.ids.flatMap((id) => {
+          const parameter = osdParameterById.get(id)
+          if (!parameter) return []
+          const liveValue = typeof parameter.value === 'number' && Number.isFinite(parameter.value) ? parameter.value : undefined
+          return [{ parameter, liveValue }]
+        })
+      })).filter((group) => group.fields.length > 0)}
       osdShorthand={osdShorthand}
       osdMessageSuggestions={osdMessageSuggestions}
       previewToolbar={{

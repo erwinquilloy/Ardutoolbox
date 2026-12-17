@@ -185,6 +185,8 @@ export interface OsdViewProps {
   switchMethodField: OsdSelectField | undefined
   /** Fork-only "abbreviate MESSAGE panel" toggle; undefined hides it. */
   msgAbbrField: OsdSelectField | undefined
+  /** Stratos-only OSD and radar settings, grouped; empty on stock firmware. */
+  stratosGroups?: readonly { title: string; fields: readonly OsdSelectField[] }[]
   /** Fork-only "message style" (blink/invert by severity) toggle; undefined hides it. */
   msgStyleField: OsdSelectField | undefined
   /** Fork-only category allow-list bitmask (OSD_MSG_CAT); undefined hides it. */
@@ -256,6 +258,7 @@ export function OsdView(props: OsdViewProps) {
     channelField,
     switchMethodField,
     msgAbbrField,
+    stratosGroups,
     msgStyleField,
     msgCatField,
     osdShorthand,
@@ -941,6 +944,34 @@ export function OsdView(props: OsdViewProps) {
           {/* Fork-only MESSAGE-panel controls, gated on OSD_MSG_ABBR being
               reported by the firmware. The per-screen severity filter
               (OSDn_MSG_LVL) rides the Screen Options panel below. */}
+          {stratosGroups && stratosGroups.length > 0 ? (
+            <details className="bf-gui-box osd-stratos-settings" data-testid="osd-stratos-settings" open>
+              <summary className="bf-gui-box__titlebar">
+                <strong>Stratos settings</strong>
+                <small>Radar, ADS-B and the Stratos OSD elements</small>
+              </summary>
+              <div className="bf-gui-box__body">
+                {stratosGroups.map((group) => (
+                  <div key={group.title} className="osd-stratos-settings__group">
+                    <h4 className="osd-stratos-settings__title">{group.title}</h4>
+                    <div className="scoped-editor-grid">
+                      {group.fields.map((field) => (
+                        <ScopedField
+                          key={field.parameter.id}
+                          parameter={field.parameter}
+                          liveValue={field.liveValue}
+                          editedValues={editedValues}
+                          draftStatusById={draftStatusById}
+                          onChange={onEditChange}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ) : null}
+
           {msgAbbrField || msgStyleField || msgCatField ? (
             <details className="bf-gui-box osd-messages-strip" data-testid="osd-messages-strip" open>
               <summary className="bf-gui-box__titlebar">

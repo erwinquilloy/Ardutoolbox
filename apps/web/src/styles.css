@@ -25522,3 +25522,16 @@ button.plot-side-list__name {
   box-shadow: none;
   margin-top: 0;
 }
+
+/* OSD tab: Stratos settings panel. */
+.osd-stratos-settings__group + .osd-stratos-settings__group {
+  margin-top: var(--space-3);
+}
+.osd-stratos-settings__title {
+  margin: 0 0 var(--space-2);
+  color: var(--text-dim);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}

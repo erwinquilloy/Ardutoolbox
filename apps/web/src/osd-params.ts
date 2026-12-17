@@ -130,6 +130,15 @@ export const OSD_SCREEN_OPTION_PARAM_IDS = OSD_SCREEN_NUMBERS.flatMap((screen) =
   OSD_SCREEN_OPTION_SUFFIXES.map((suffix) => `OSD${screen}_${suffix}` as const)
 )
 
+/** Stratos-only OSD and radar settings, shown in the OSD tab's "Stratos settings" panel when the vehicle reports them. */
+export const STRATOS_OSD_SETTING_GROUPS: readonly { title: string; ids: readonly string[] }[] = [
+  { title: 'Radar', ids: ['RADAR_TYPE', 'RADAR_OSD_MODE'] },
+  { title: 'ADS-B alert', ids: ['OSD_W_ADSB_DIST', 'OSD_W_ADSB_ALT'] },
+  { title: 'Warnings', ids: ['OSD_W_ASPD_LOW', 'OSD_W_ASPD_HIGH', 'OSD_W_VERT_ACC'] },
+  { title: 'Display', ids: ['OSD_PEAKR_TMOUT', 'OSD_TUNE_DTMOUT', 'OSD_EFF_UNIT', 'OSD_BATBAR_TYPE', 'OSD_AH_PITCH_MAX'] }
+]
+export const STRATOS_OSD_SETTING_IDS: readonly string[] = STRATOS_OSD_SETTING_GROUPS.flatMap((group) => group.ids)
+
 export const OSD_PARAM_IDS = [
   'OSD_TYPE',
   'OSD_CHAN',
@@ -142,5 +151,6 @@ export const OSD_PARAM_IDS = [
   ...OSD_SCREEN_OPTION_PARAM_IDS,
   ...OSD_ELEMENT_EN_PARAM_IDS,
   ...OSD_ELEMENT_X_PARAM_IDS,
-  ...OSD_ELEMENT_Y_PARAM_IDS
+  ...OSD_ELEMENT_Y_PARAM_IDS,
+  ...STRATOS_OSD_SETTING_IDS
 ] as const
