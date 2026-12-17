@@ -1,22 +1,53 @@
-# ArduConfigurator
+# Ardutoolbox
 
-> **Ardutoolbox** is a fork of [ArduConfigurator](https://github.com/j-w9/arduconfigurator) (GPL-3.0), kept in step with it through the `upstream` remote.
-> It adds **Stratos** support (the ArduPlane custom fork: detected from its parameters, with its own parameter descriptions and OSD elements such as radar and ADS-B),
-> a mission editor, and an end-user setup flow. Everything else is ArduConfigurator's work and stays under its licence and copyright.
+**Ardutoolbox** is a browser-based setup and configuration tool for ArduPilot, with first-class support for **ArduPlane Stratos**, the custom ArduPlane fork. Connect a flight controller over USB (Web Serial) or WebSocket. You can then flash firmware, set up ports, inputs and outputs, calibrate, lay out the OSD, and edit parameters, all without installing a ground station.
 
-A browser-first configurator for ArduPilot, focused on setup and configuration for FPV multirotors. It targets the same workflow space as `app.betaflight.com`, but for ArduPilot — a guided, configuration-first experience rather than a raw-parameter editor or a general-purpose ground station.
+**Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.0**
 
-**Live app:** <https://arduconfigurator.com> — runs a bundled in-browser mock runtime, so you can explore the full interface with no hardware connected.
+## Forked from ArduConfigurator
+
+Ardutoolbox is a fork of **[ArduConfigurator](https://github.com/j-w9/arduconfigurator)** by **j-w9**, which builds on the original [ArduConfigurator by jb-01](https://github.com/jb-01/ArduConfigurator). Nearly all of the engine is their work: the MAVLink codec and session layer, transports, firmware flashing, parameter metadata, the runtime state machine, the test harnesses, and most of the UI. It stays under their copyright and the GPL-3.0 licence. Ardutoolbox tracks it through the `upstream` remote and takes its fixes as they land.
+
+If you fly stock ArduPilot multirotors, the upstream project at <https://arduconfigurator.com> is the place to start.
+
+## What is different in Ardutoolbox
+
+**Stratos support**
+- Detects Stratos firmware from its parameters and loads the Stratos parameter descriptions ahead of the stock ArduPlane ones.
+- 19 extra OSD elements from Stratos (radar, ADS-B and more) in the OSD editor.
+- A Stratos settings panel on the OSD tab: radar, ADS-B alert, warnings and display options.
+- Names retired Stratos option bits (for example RC_OPTIONS bit 20). Unnamed bits read "Unnamed bit N".
+
+**Interface**
+- New header: Ardutoolbox wordmark with the version under it, Stratos mark, connection pickers beside Connect, and mode controls on the right. The sensor strip shows labels, as INAV Configurator does.
+- Reordered left rail with a self-drawn icon set: Firmware Flasher first, then Setup, Ports, Inputs/Outputs. MavFTP is grouped with the logs and records.
+- Status landing page with the 3D aircraft model, Connect and baud selection. The demo vehicles are removed.
+- Larger type, buttons and badges. Phone layout with a single scrolling tab row; tablet layout with brand left and controls right.
+- An About dialog with source, Stratos links and credits.
+
+**Simplified for end users**
+- The Wizard (upstream's Guided Setup) and the CAN Bus tab only appear in Expert mode.
+- MAVLink signing is removed from Ports. The thermal calibration card is removed.
+- Outputs sub-tabs are named Output Test and Output Mapping.
+
+**OSD editor**
+- Wider preview column and taller canvas. Elements are placed by dragging (the typed X/Y column is removed).
+- Clear screen button, Screen ON / Screen OFF toggle, and no centre crosshair overlay.
+
+**Missions (groundwork)**
+- Mission download, upload and clear over MAVLink in the core runtime, with tests. There is no mission editor screen yet.
 
 ## Preview
 
+Upstream ArduConfigurator screens (Ardutoolbox uses its own header, rail and landing):
+
 Pre-connect landing:
 
-![ArduConfigurator landing](docs/images/configurator-landing-ui.png)
+![Landing](docs/images/configurator-landing-ui.png)
 
 Connected setup view:
 
-![ArduConfigurator setup](docs/images/configurator-setup-ui.png)
+![Setup](docs/images/configurator-setup-ui.png)
 
 ## Project layout
 
@@ -64,7 +95,10 @@ Changes are validated on the lowest rung that proves them: mock runtime → reco
 
 ## Credits
 
-ArduConfigurator builds on the original [ArduConfigurator by jb-01](https://github.com/jb-01/ArduConfigurator). UI assets are adapted from [Betaflight Configurator](https://github.com/betaflight/betaflight-configurator) and [QGroundControl](https://github.com/mavlink/qgroundcontrol) — see the bundled `ATTRIBUTION.txt` files for full provenance.
+- **[ArduConfigurator](https://github.com/j-w9/arduconfigurator)** by j-w9: the project this fork is based on.
+- **[ArduConfigurator](https://github.com/jb-01/ArduConfigurator)** by jb-01: the original it builds on.
+- UI assets adapted from [Betaflight Configurator](https://github.com/betaflight/betaflight-configurator) and [QGroundControl](https://github.com/mavlink/qgroundcontrol). See the bundled `ATTRIBUTION.txt` files for full provenance.
+- **[ArduPilot](https://ardupilot.org)**: the firmware, parameter documentation and MAVLink definitions.
 
 ## License
 
