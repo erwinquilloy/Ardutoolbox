@@ -24,7 +24,6 @@ import type { Theme } from '../theme'
 
 // The wiki is served at arduconfigurator.com/wiki (same-origin subpath). Kept
 // behind a single constant so it's trivial to repoint; opens in a new tab.
-const WIKI_URL = '/wiki/'
 
 export interface HeaderSensorItem {
   id: string
@@ -282,24 +281,6 @@ export function AppHeader({
             ) : null}
           </div>
           </div>
-          <div className="app-header__disconnected-pill" data-testid="header-disconnected-pill" title="No flight controller connected.">
-            <span className="app-header__disconnected-dot" aria-hidden="true" />
-            <span>Disconnected</span>
-          </div>
-          <a
-            className="app-header__wiki"
-            data-testid="header-wiki-link"
-            href={WIKI_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Open the help wiki (opens in a new tab)"
-          >
-            {/* A letter mark, like every entry in the side nav. The emoji that was
-                here rendered in the system emoji font at a size nothing else in the
-                chrome used. */}
-            <span className="app-header__wiki-icon" aria-hidden="true">?</span>
-            <span className="app-header__wiki-label">Help</span>
-          </a>
         <div className="app-header__primary-actions">
           <button
             data-testid="connect-button"

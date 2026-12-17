@@ -1157,15 +1157,16 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  /* Expert toggle and theme sit under the connection status. */
+  /* Expert toggle and theme line up with the right edge of the Connect button above. */
   justify-content: flex-end;
+  align-self: flex-end;
+  margin-right: 0;
   flex-shrink: 0;
   /* The header top-aligns its children (align-items: flex-start) so the
      multi-line brand reads correctly, but the short expert-mode toggle then
      floated at the top edge — out of line with the taller battery card, the
      params readout, and the connect/disconnect/record buttons. Center it on
      the header cross-axis so it sits on the same baseline as the rest. */
-  align-self: center;
 }
 
 .expert-mode-toggle {
@@ -1242,11 +1243,11 @@ textarea:focus {
 }
 
 .app-header__connect-row {
-  /* Status pill and Help link sit beside the Connect button. */
+  /* The transport and baud pickers sit right beside the Connect button. */
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .app-header__primary-actions {
   /* Stack Connect/Reconnect over Disconnect so the pair (shown once connected)
@@ -25627,4 +25628,37 @@ button.plot-side-list__name {
 a.workspace-nav__item {
   text-decoration: none;
   color: inherit;
+}
+
+/* Sensor strip like INAV Configurator: each sensor is an icon with its name written under it, and the
+   icon is lit when the sensor is healthy. */
+@media (min-width: 900px) {
+  .header-sensor-status__item {
+    flex: 0 0 62px;
+    padding: 8px 4px 6px;
+    gap: 3px;
+  }
+  .header-sensor-status__icon {
+    width: 26px;
+    height: 26px;
+    background-size: 24px;
+  }
+  .header-sensor-status__icon--rc {
+    background-size: 44px;
+  }
+  .header-sensor-status__label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-muted, #9aa3ad);
+  }
+  .header-sensor-status__item.is-active .header-sensor-status__label {
+    color: var(--text, #f2f2f2);
+  }
 }
