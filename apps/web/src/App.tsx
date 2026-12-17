@@ -9440,7 +9440,8 @@ export function App() {
     { id: 'gps', label: 'GPS', column: 'sensors' },
     ...advancedSensorCards.map((card) => ({ id: card.id, label: card.title, column: 'sensors' })),
     { id: 'system-info', label: 'System Info', column: 'sidebar' },
-    { id: 'bench-actions', label: 'Vehicle actions', column: 'sidebar' }
+    { id: 'bench-actions', label: 'Vehicle actions', column: 'sidebar' },
+    { id: 'guided-setup', label: 'Guided setup', column: 'sidebar' }
   ]
   const statusDashboard = useStatusDashboardLayout(statusDashboardSpecs)
 
