@@ -1,6 +1,6 @@
 # Ardutoolbox
 
-**Ardutoolbox** is a browser-based setup and configuration tool for ArduPilot, with first-class support for **ArduPlane Stratos**, the custom ArduPlane fork. Connect a flight controller over USB (Web Serial) or WebSocket. You can then flash firmware, set up ports, inputs and outputs, calibrate, lay out the OSD, and edit parameters, all without installing a ground station.
+**Ardutoolbox** is a browser-based setup and configuration tool for ArduPilot, with first-class support for **ArduPlane Stratos**, the custom ArduPlane fork. Connect a flight controller over USB (Web Serial) or WebSocket. You can then flash firmware, set up ports, inputs and outputs, peripherals such as the airspeed sensor, calibrate, lay out the OSD, and edit parameters, all without installing a ground station.
 
 **Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.0**
 
@@ -12,19 +12,35 @@ If you fly stock ArduPilot multirotors, the upstream project at <https://arducon
 
 ## What is different in Ardutoolbox
 
-Ardutoolbox is ArduConfigurator made simpler for everyday pilots. The screens are clearer, with larger type, and work on a phone or tablet as well as a desktop. Advanced tools such as the Wizard and CAN Bus sit in Expert mode so the common jobs come first, and the OSD editor lets you place elements by dragging them. It also adds full support for ArduPlane Stratos: the firmware is detected automatically, its parameters are described, and its extra OSD elements (radar, ADS-B and more) and settings are ready to use.
+Ardutoolbox is ArduConfigurator made simpler for everyday pilots. The screens are clearer, with larger type, and work on a phone or tablet as well as a desktop. Advanced tools such as the Wizard and CAN Bus sit in Expert mode so the common jobs come first, and the OSD editor lets you place elements by dragging them. It also adds full support for ArduPlane Stratos: the firmware is detected automatically, its parameters are described, its flight modes (Course Hold, Auto Trim) appear in the mode list, and its extra OSD elements (radar, ADS-B and more) and settings are ready to use.
 
 ## Preview
 
-Upstream ArduConfigurator screens (Ardutoolbox uses its own header, rail and landing):
+Screens from a simulated ArduPlane Stratos.
 
-Pre-connect landing:
+Before connecting: pick a transport and connect.
 
-![Landing](docs/images/configurator-landing-ui.png)
+![Landing](docs/images/ardutoolbox-landing.png)
 
-Connected setup view:
+Status & Info, with the params bar under the sensor strip.
 
-![Setup](docs/images/configurator-setup-ui.png)
+![Status & Info](docs/images/ardutoolbox-setup.png)
+
+Inputs: Stratos flight modes such as Course Hold, and the RC channels.
+
+![Inputs](docs/images/ardutoolbox-receiver.png)
+
+Peripherals: airspeed sensor setup.
+
+![Airspeed](docs/images/ardutoolbox-peripherals.png)
+
+OSD: tick elements per screen, drag them on the preview.
+
+![OSD](docs/images/ardutoolbox-osd.png)
+
+Setup: frame, board orientation and ESC protocol.
+
+![Setup](docs/images/ardutoolbox-config.png)
 
 ## Project layout
 
