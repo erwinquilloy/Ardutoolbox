@@ -15719,7 +15719,8 @@ details.bf-gui-box:not([open]) > summary::after {
 
 .vehicle-output-group__rows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* Wide enough for OUT id + label + the longest pill (CONTROL SURFACE) on one line. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
   gap: 6px;
 }
 
