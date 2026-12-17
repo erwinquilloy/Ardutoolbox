@@ -39,7 +39,7 @@ const NAV_GROUPS: { label: string; ids: readonly string[] }[] = [
 const LOG_ANALYZER_URL = 'https://erwinquilloy.github.io/ardupilot-tools/log-analyzer.html'
 
 // Ardutoolbox's own tab names.
-const NAV_LABELS: Record<string, string> = { files: 'MavFTP', can: 'CAN Bus', flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs' }
+const NAV_LABELS: Record<string, string> = { 'guided-setup': 'Wizard', files: 'MavFTP', can: 'CAN Bus', flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs' }
 
 function groupViews(views: readonly AppViewDescriptor[]) {
   const placed = new Set<string>()

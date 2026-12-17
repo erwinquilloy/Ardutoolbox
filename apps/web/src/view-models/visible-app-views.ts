@@ -126,7 +126,7 @@ export function buildVisibleAppViews(inputs: VisibleAppViewsInputs): AppViewDesc
   // the guided flow is a first-class entry point, not a button buried in a card.
   const guidedSetupDescriptor: AppViewDescriptor = {
     id: 'guided-setup',
-    label: 'Guided Setup',
+    label: 'Wizard',
     description: 'Guided Setup — the bench steps, then the first flights: hover throttle, filters, and what each step still needs.',
     // No badge: Ardutoolbox shows Guided Setup without the upstream "beta" flag.
     badge: '',

@@ -9370,7 +9370,7 @@ export function App() {
     },
     {
       id: 'guided-setup',
-      label: 'Guided setup',
+      label: 'Wizard',
       node: (
         <article className={`setup-gui-box setup-gui-box--guided${guidedSetupComplete ? ' is-complete' : ''}`}>
           <div className="setup-gui-box__titlebar">
@@ -9440,7 +9440,7 @@ export function App() {
     ...advancedSensorCards.map((card) => ({ id: card.id, label: card.title, column: 'sensors' })),
     { id: 'system-info', label: 'System Info', column: 'sidebar' },
     { id: 'bench-actions', label: 'Vehicle actions', column: 'sidebar' },
-    { id: 'guided-setup', label: 'Guided setup', column: 'sidebar' }
+    { id: 'guided-setup', label: 'Wizard', column: 'sidebar' }
   ]
   const statusDashboard = useStatusDashboardLayout(statusDashboardSpecs)
 
