@@ -22,6 +22,20 @@ export interface MixerPreset {
   label: string
   description: string
   roles: readonly MixerRoleSpec[]
+  /** Two-motor preset: the thrust style can be chosen. */
+  twin?: boolean
+}
+
+/**
+ * How a twin-motor plane's motors are driven.
+ *  - differential: Throttle Left / Throttle Right (functions 73 / 74). ArduPlane mixes the
+ *    rudder into the two motors (strength RUDD_DT_GAIN), so thrust helps yaw.
+ *  - plain: both outputs are plain Throttle (function 70) and follow one throttle value.
+ */
+export type TwinThrust = 'differential' | 'plain'
+
+export interface MixerPlanOptions {
+  thrust?: TwinThrust
 }
 
 const THROTTLE: MixerRoleSpec = { role: 'motor', functionValue: 70, label: 'Throttle' }
@@ -45,7 +59,8 @@ export const MIXER_PRESETS: readonly MixerPreset[] = [
   {
     id: 'delta-twin',
     label: 'Delta wing / flying wing, twin motor',
-    description: 'Left and right motors, two elevons.',
+    description: 'Two motors, two elevons.',
+    twin: true,
     roles: [THROTTLE_LEFT, THROTTLE_RIGHT, ELEVON_LEFT, ELEVON_RIGHT]
   },
   {
@@ -57,7 +72,8 @@ export const MIXER_PRESETS: readonly MixerPreset[] = [
   {
     id: 'conventional-twin',
     label: 'Conventional airplane, twin motor',
-    description: 'Left and right motors, aileron, elevator and rudder.',
+    description: 'Two motors, aileron, elevator and rudder.',
+    twin: true,
     roles: [THROTTLE_LEFT, THROTTLE_RIGHT, AILERON, ELEVATOR, RUDDER]
   },
   {
@@ -154,10 +170,14 @@ export interface MixerPlan {
 export function planMixerPreset(
   preset: MixerPreset,
   layout: BoardOutputLayout,
-  currentFunctions: Readonly<Record<number, number>>
+  currentFunctions: Readonly<Record<number, number>>,
+  options: MixerPlanOptions = {}
 ): MixerPlan {
   const warnings: string[] = []
-  const motors = preset.roles.filter((r) => r.role === 'motor')
+  const plainTwin = preset.twin === true && options.thrust === 'plain'
+  const motors = preset.roles
+    .filter((r) => r.role === 'motor')
+    .map((r) => (plainTwin ? { ...r, functionValue: THROTTLE.functionValue, label: 'Throttle' } : r))
   const servos = preset.roles.filter((r) => r.role === 'servo')
   const usable = layout.outputs.filter((o) => o.available)
   const assignments: MixerAssignment[] = []

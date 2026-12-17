@@ -10040,6 +10040,24 @@ export function App() {
                           motor numbers through FRAME_CLASS/FRAME_TYPE, which a
                           QuadPlane does not have (its matrix is Q_FRAME_*), so on
                           Plane the card offered a test that spins the wrong motor. */}
+                      {selectedSetupSection.id === 'outputs' && isPlaneVehicle ? (
+                        <div className="setup-wizard__outputs setup-wizard__work" data-testid="wizard-mixer-task">
+                          <MixerPresetsView
+                            boardVersion={snapshot.hardware.board?.boardVersion}
+                            parameters={snapshot.parameters}
+                            onStage={(writes) => writes.forEach((w) => setDraft(w.paramId, w.value))}
+                            wizard={{
+                              stagedCount: outputAssignmentStagedDrafts.length,
+                              canApply: canApplyDraftParameters,
+                              isApplying: busyAction === 'outputs:assignments',
+                              onApply: () =>
+                                void handleApplyScopedParameterDrafts(outputAssignmentDraftEntries, 'outputs:assignments', 'Output assignments'),
+                              onDiscard: () =>
+                                handleDiscardScopedParameterDrafts(outputAssignmentDraftEntries.map((entry) => entry.id), 'output assignments')
+                            }}
+                          />
+                        </div>
+                      ) : null}
                       {selectedSetupSection.id === 'outputs' && isCopterVehicle ? (
                         <div className="setup-wizard__outputs setup-wizard__work" data-testid="wizard-outputs-task">
                         <OutputsSection

@@ -93,4 +93,17 @@ describe('mixer presets', () => {
       }
     }
   })
+
+  it('twin presets: differential uses Throttle Left/Right, non-differential two plain Throttles', () => {
+    const layout = boardOutputLayout(1106, 12)
+    const diff = planMixerPreset(preset('conventional-twin'), layout, {}, { thrust: 'differential' })
+    expect(diff.assignments.filter((a) => a.role === 'motor').map((a) => a.functionValue)).toEqual([73, 74])
+    const plain = planMixerPreset(preset('conventional-twin'), layout, {}, { thrust: 'plain' })
+    expect(plain.assignments.filter((a) => a.role === 'motor').map((a) => [a.functionValue, a.label])).toEqual([[70, 'Throttle'], [70, 'Throttle']])
+    // same outputs either way, and a plain twin clears no extra functions
+    expect(plain.assignments.map((a) => a.channel)).toEqual(diff.assignments.map((a) => a.channel))
+    // single-motor presets ignore the option
+    const single = planMixerPreset(preset('delta'), layout, {}, { thrust: 'plain' })
+    expect(single.assignments.find((a) => a.role === 'motor')!.functionValue).toBe(70)
+  })
 })

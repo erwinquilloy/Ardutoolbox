@@ -7,7 +7,8 @@ import {
   boardIdFromBoardVersion,
   boardOutputLayout,
   mixerPlanWrites,
-  planMixerPreset
+  planMixerPreset,
+  type TwinThrust
 } from '../view-models/mixer-presets'
 
 export interface MixerPresetsViewProps {
@@ -16,14 +17,24 @@ export interface MixerPresetsViewProps {
   parameters: readonly ParameterState[]
   /** Stage the writes as drafts; the Output Mapping page applies them. */
   onStage: (writes: ReadonlyArray<{ paramId: string; value: string }>) => void
-  onOpenMapping: () => void
+  /** Page mode: after staging, jump to Output Mapping to review and write. */
+  onOpenMapping?: () => void
+  /** Wizard mode: no jump; staged changes are written from this card. */
+  wizard?: {
+    stagedCount: number
+    canApply: boolean
+    isApplying: boolean
+    onApply: () => void
+    onDiscard: () => void
+  }
 }
 
 const FUNCTION_RE = /^SERVO(\d+)_FUNCTION$/
 
 export function MixerPresetsView(props: MixerPresetsViewProps): ReactElement {
-  const { boardVersion, parameters, onStage, onOpenMapping } = props
+  const { boardVersion, parameters, onStage, onOpenMapping, wizard } = props
   const [presetId, setPresetId] = useState<string>(MIXER_PRESETS[0].id)
+  const [thrust, setThrust] = useState<TwinThrust>('differential')
 
   const { outputCount, currentFunctions } = useMemo(() => {
     const functions: Record<number, number> = {}
@@ -40,7 +51,7 @@ export function MixerPresetsView(props: MixerPresetsViewProps): ReactElement {
 
   const layout = useMemo(() => boardOutputLayout(boardIdFromBoardVersion(boardVersion), outputCount), [boardVersion, outputCount])
   const preset = MIXER_PRESETS.find((p) => p.id === presetId) ?? MIXER_PRESETS[0]
-  const plan = useMemo(() => planMixerPreset(preset, layout, currentFunctions), [preset, layout, currentFunctions])
+  const plan = useMemo(() => planMixerPreset(preset, layout, currentFunctions, { thrust }), [preset, layout, currentFunctions, thrust])
   const connected = outputCount > 0
 
   return (
@@ -65,6 +76,25 @@ export function MixerPresetsView(props: MixerPresetsViewProps): ReactElement {
             </label>
           ))}
         </div>
+
+        {preset.twin ? (
+          <div role="radiogroup" aria-label="Twin motor thrust" style={{ display: 'grid', gap: 6 }} data-testid="mixer-twin-thrust">
+            <label style={{ display: 'flex', gap: 8, alignItems: 'baseline', cursor: 'pointer' }}>
+              <input type="radio" name="mixer-thrust" checked={thrust === 'differential'} onChange={() => setThrust('differential')} data-testid="mixer-thrust-differential" />
+              <span>
+                <strong>Differential thrust</strong>{' '}
+                <span className="bf-note">Throttle Left and Right: the rudder also steers with the motors (strength RUDD_DT_GAIN).</span>
+              </span>
+            </label>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'baseline', cursor: 'pointer' }}>
+              <input type="radio" name="mixer-thrust" checked={thrust === 'plain'} onChange={() => setThrust('plain')} data-testid="mixer-thrust-plain" />
+              <span>
+                <strong>Non-differential</strong>{' '}
+                <span className="bf-note">Both motors are plain Throttle and always get the same value.</span>
+              </span>
+            </label>
+          </div>
+        ) : null}
 
         {!connected ? (
           <p className="bf-note">Connect a flight controller and let its parameters load to see where the outputs would go.</p>
@@ -122,15 +152,28 @@ export function MixerPresetsView(props: MixerPresetsViewProps): ReactElement {
             data-testid="mixer-stage"
             onClick={() => {
               onStage(mixerPlanWrites(plan))
-              onOpenMapping()
+              onOpenMapping?.()
             }}
           >
             Stage preset
           </button>
           <span className="bf-note" style={{ alignSelf: 'center' }}>
-            Staging fills in the output functions on Output Mapping, where you review and apply. Nothing is written to the board yet.
+            {wizard
+              ? 'Staging fills in the output functions; nothing is written to the board until you write them below.'
+              : 'Staging fills in the output functions on Output Mapping, where you review and apply. Nothing is written to the board yet.'}
           </span>
         </div>
+        {wizard && wizard.stagedCount > 0 ? (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }} data-testid="mixer-wizard-apply">
+            <StatusBadge tone="warning">{wizard.stagedCount} staged</StatusBadge>
+            <button type="button" style={buttonStyle('primary')} disabled={!wizard.canApply || wizard.isApplying} onClick={wizard.onApply}>
+              {wizard.isApplying ? 'Writing…' : 'Write to board'}
+            </button>
+            <button type="button" style={buttonStyle('secondary')} disabled={wizard.isApplying} onClick={wizard.onDiscard}>
+              Discard
+            </button>
+          </div>
+        ) : null}
       </div>
     </section>
   )
