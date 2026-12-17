@@ -1,6 +1,7 @@
 // The About dialog: what Ardutoolbox is, where its code lives, and who it builds on.
 
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 const LINKS = {
   toolbox: 'https://github.com/erwinquilloy/Ardutoolbox',
@@ -20,7 +21,8 @@ export function AboutDialog({ version, onClose }: { version: string; onClose: ()
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  return (
+  // Rendered on <body>, not inside the rail: the rail is its own stacking context and would trap the dialog under the page.
+  return createPortal(
     <div className="about-dialog__backdrop" onClick={onClose} data-testid="about-dialog">
       <div className="about-dialog" role="dialog" aria-modal="true" aria-label="About Ardutoolbox" onClick={(event) => event.stopPropagation()}>
         <header className="about-dialog__head">
@@ -68,6 +70,7 @@ export function AboutDialog({ version, onClose }: { version: string; onClose: ()
 
         <button type="button" className="about-dialog__close" onClick={onClose}>Close</button>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

@@ -25667,18 +25667,19 @@ a.workspace-nav__item {
 .about-dialog__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 100000;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.7);
   padding: 20px;
 }
 .about-dialog {
   width: min(560px, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--surface-200, #1b2127);
-  border: 1px solid var(--surface-400);
+  background: #1b2127;
+  color: #f2f2f2;
+  border: 1px solid #3a444d;
   border-radius: var(--radius-md);
   padding: 22px 24px;
   font-size: var(--text-lg);
@@ -25698,3 +25699,4 @@ a.workspace-nav__item {
 .about-dialog a { color: var(--primary-500, #ffbb00); }
 .about-dialog__note { color: var(--text-muted, #9aa3ad); font-size: var(--text-md); }
 .about-dialog__close { margin-top: 16px; float: right; }
+[data-theme='light'] .about-dialog { background: #ffffff; color: #1b2127; border-color: #c9d0d6; }
