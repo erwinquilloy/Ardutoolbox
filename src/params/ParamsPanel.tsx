@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MavSession, Param, SessionState } from "../mavlink/session";
-import { loadMetadata, metadataUrl, parsePdef, type MetaMap } from "./metadata";
+import { loadFirstMetadata, metadataCandidates, parsePdef, type MetaMap } from "./metadata";
 import { diffParams, fmt, formatParFile, parseParFile, type Change } from "./parfile";
 
 const SHOW = 300;
@@ -15,19 +15,28 @@ export function ParamsPanel({ session, state }: { session: MavSession; state: Se
   const { firmware: fw, params, paramCount, paramsLoading, paramsRev } = state;
   const [meta, setMeta] = useState<MetaMap>(new Map());
   const [metaNote, setMetaNote] = useState<string>();
+  const [metaSource, setMetaSource] = useState<"stratos" | "upstream">();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<{ changes: Change[]; unknown: string[] }>();
   const [err, setErr] = useState<string>();
 
-  const url = metadataUrl(fw.flavor, fw.vehicle);
+  const candidates = metadataCandidates(fw.flavor, fw.vehicle);
+  const key = candidates.map((c) => c.url).join("|");
   useEffect(() => {
-    if (!url) return;
+    if (!key) return;
     setMetaNote("Loading parameter descriptions…");
-    loadMetadata(url)
-      .then((m) => { setMeta(m); setMetaNote(undefined); })
+    loadFirstMetadata(candidates)
+      .then(({ map, source, fellBack }) => {
+        setMeta(map);
+        // Say plainly which list is in use; a Stratos build on the upstream list lacks descriptions for the Stratos-only parameters.
+        setMetaNote(fellBack ? "Stratos descriptions not available yet: showing the upstream ArduPilot list (Stratos-only parameters have no description)."
+          : source === "stratos" ? undefined : undefined);
+        setMetaSource(source);
+      })
       .catch((e) => setMetaNote(`No descriptions (${e instanceof Error ? e.message : e}). You can load a metadata file below.`));
-  }, [url]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -55,7 +64,7 @@ export function ParamsPanel({ session, state }: { session: MavSession; state: Se
 
   return (
     <section>
-      <h3>Parameters {paramCount > 0 && `(${params.size}/${paramCount})`}</h3>
+      <h3>Parameters {paramCount > 0 && `(${params.size}/${paramCount})`}{metaSource && <small> · {metaSource === "stratos" ? "Stratos" : "Upstream"} descriptions</small>}</h3>
       <p>
         <button disabled={paramsLoading} onClick={() => { setErr(undefined); session.readAllParams().catch((e) => setErr(String(e.message ?? e))); }}>
           {paramsLoading ? "Reading…" : params.size ? "Re-read" : "Read parameters"}

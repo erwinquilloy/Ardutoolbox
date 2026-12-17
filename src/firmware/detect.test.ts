@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectFirmware } from "./detect";
+import { detectFirmware, refineFlavor } from "./detect";
 
 describe("detectFirmware", () => {
   it("recognises upstream ArduPlane", () => {
@@ -13,6 +13,12 @@ describe("detectFirmware", () => {
     const i = detectFirmware(["ArduPlane V4.5.7 (a1b2c3d4)", "Stratos build 12"]);
     expect(i.flavor).toBe("stratos");
     expect(i.vehicle).toBe("Plane");
+  });
+  it("a Stratos build with the stock banner is told apart by a Stratos-only parameter", () => {
+    const banner = detectFirmware(["ArduPlane V4.7.3 (a1b2c3d4)"]);
+    expect(banner.flavor).toBe("upstream");
+    expect(refineFlavor(banner, ["SERVO1_FUNCTION", "PTCH_TRIM_SPD1"]).flavor).toBe("stratos");
+    expect(refineFlavor(banner, ["SERVO1_FUNCTION", "ARSPD_TYPE"]).flavor).toBe("upstream");
   });
   it("returns unknown for no banner", () => {
     expect(detectFirmware([]).flavor).toBe("unknown");

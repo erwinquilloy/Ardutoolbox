@@ -24,10 +24,13 @@ authorship is NOT verified. Keep the attribution file updated when adding or cha
 ## Firmware
 - Detect the running firmware from the boot banner (STATUSTEXT). When already booted, replay it with
   `MAV_CMD_DO_SEND_BANNER` (42428, ardupilotmega dialect), as Mission Planner's Messages tab does. See `src/firmware/detect.ts`.
-- Flavor is Stratos (our custom ArduPilot fork) or upstream. Stratos is currently detected by any banner
-  line containing "Stratos". The exact banner format is NOT confirmed yet.
-- Parameters and metadata: Stratos build -> Stratos metadata, otherwise upstream `apm.pdef.json`
-  (`src/params/metadata.ts`). The Stratos metadata location is not set yet, it falls back to upstream.
+- Flavor is Stratos (our custom ArduPilot fork) or upstream. A real Stratos build keeps the STOCK banner
+  ("ArduPlane V4.7.3", checked in the fork source), so the banner cannot tell it apart. Stratos is detected from the
+  parameter list: any fork-only parameter (`STRATOS_FINGERPRINT` in `src/firmware/detect.ts`: PTCH_TRIM_SPD1/2,
+  PTCH_TRIM_OFS1, RC_32CH_ENABLE) marks it, and a later banner never downgrades it. A banner line containing "Stratos" still counts.
+- Parameters and metadata: Stratos build -> bundled Stratos metadata `public/metadata/stratos/<Vehicle>.json`, otherwise upstream
+  `apm.pdef.json` (`src/params/metadata.ts`, `metadataCandidates`). If the Stratos file is missing the editor falls back to
+  upstream and says so. The Stratos files are NOT generated yet: make them with ArduPilot's param_parse from the Stratos source.
 - Flashing: fetch builds from ArduPilot's firmware server (`src/firmware/manifest.ts`). Only offer builds
   matching the detected board ID. Refuse to flash while armed. Flashing is built last (riskiest).
 
@@ -60,9 +63,14 @@ Not built yet: 6-position accel and compass calibration, live radio (RC_CHANNELS
 UDP/TCP, missions, flashing, Stratos-specific wizard steps.
 
 ## Open questions
-1. Exact Stratos banner text (paste the Mission Planner Messages-tab lines).
-2. Where the Stratos parameter metadata lives (repo path or URL).
+1. Generate and bundle the Stratos apm.pdef.json per vehicle (needs a param_parse run on master_custom_4.7.x).
+2. UX direction: see "Ease of use" below.
 3. Which vehicles first: planes, copters, or both.
+
+## Ease of use (direction, after reviewing ArduConfigurator v1.6.0)
+ArduConfigurator is a left-nav tool (Setup, Ports, Receiver, Motors, Failsafe, Tuning, OSD, ...) with Basic/Expert switch, demo
+vehicles and staged "Apply" buttons. Ardutoolbox should be simpler: one guided path first (connect, frame, calibrate, radio,
+modes, failsafe, check), a plain-language "what's wrong" list instead of raw parameters, Basic by default with Expert one switch away.
 
 ## Planned order
 1. (done) MAVLink layer + Web Serial + connection screen.

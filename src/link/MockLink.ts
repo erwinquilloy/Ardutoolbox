@@ -23,14 +23,20 @@ export class MockLink implements Link {
     ["THR_FAILSAFE", 0, PARAM_TYPE.INT8], ["THR_FS_VALUE", 950, PARAM_TYPE.INT16],
     ["FS_SHORT_ACTN", 0, PARAM_TYPE.INT8], ["FS_LONG_ACTN", 0, PARAM_TYPE.INT8],
     ["LIM_ROLL_CD", 4500, PARAM_TYPE.INT16], ["LIM_PITCH_MAX", 2000, PARAM_TYPE.INT16],
-    ["RLL2SRV_P", 0.9, PARAM_TYPE.REAL32], ["ARSPD_FBW_MIN", 9, PARAM_TYPE.INT8], ["STRATOS_MODE", 1, PARAM_TYPE.INT8],
+    ["RLL2SRV_P", 0.9, PARAM_TYPE.REAL32], ["ARSPD_FBW_MIN", 9, PARAM_TYPE.INT8],
   ];
   /** Indexes the first full-list pass "loses", to exercise re-requests. */
   dropOnList = new Set<number>();
   armed = false;
   /** Commands received, newest last. */
   commands: number[] = [];
-  constructor(private banner = ["ArduPlane V4.5.7 (a1b2c3d4)", "ChibiOS: 1234abcd", "Stratos build 12"]) {}
+  /**
+   * `stratos` mimics a real Stratos build: the stock banner (it says plain "ArduPlane V4.7.3") and the fork-only
+   * adaptive pitch trim parameters. Without it the mock is stock upstream ArduPilot.
+   */
+  constructor(private banner = ["ArduPlane V4.7.3 (a1b2c3d4)", "ChibiOS: 1234abcd"], opts: { stratos?: boolean } = {}) {
+    if (opts.stratos) this.params.push(["PTCH_TRIM_SPD1", 15, PARAM_TYPE.REAL32], ["PTCH_TRIM_SPD2", 25, PARAM_TYPE.REAL32], ["PTCH_TRIM_OFS1", 2, PARAM_TYPE.REAL32]);
+  }
 
   async open() {
     this.timer = setInterval(() => {

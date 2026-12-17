@@ -1,5 +1,5 @@
 import type { Link } from "../link/Link";
-import { MAV_CMD_DO_SEND_BANNER, detectFirmware, type FirmwareInfo } from "../firmware/detect";
+import { MAV_CMD_DO_SEND_BANNER, detectFirmware, isStratosParam, type FirmwareInfo } from "../firmware/detect";
 import {
   MSG, MavParser, decodeAttitude, decodeCommandAck, decodeHeartbeat, decodeParamValue, decodeStatusText,
   encodeCommandLong, encodeParamRequestList, encodeParamRequestRead, encodeParamSet, encodeV2,
@@ -45,6 +45,7 @@ export class MavSession {
   private off?: () => void;
   private listeners = new Set<(s: SessionState) => void>();
   private seenIndex = new Set<number>();
+  private stratosSeen = false;
   private lastParamAt = 0;
   private waiters = new Map<string, (p: Param) => void>();
   private ackWaiters = new Map<number, (result: number) => void>();
@@ -140,7 +141,9 @@ export class MavSession {
         this.state.heartbeat = h; this.state.sysid = f.sysid; this.state.compid = f.compid;
       } else if (f.msgid === MSG.STATUSTEXT) {
         this.state.banner.push(decodeStatusText(f.payload).text);
-        this.state.firmware = detectFirmware(this.state.banner);
+        const fw = detectFirmware(this.state.banner);
+        // A fingerprint parameter already seen keeps the build marked Stratos: its banner is the stock one.
+        this.state.firmware = this.stratosSeen && fw.flavor !== "stratos" ? { ...fw, flavor: "stratos" } : fw;
       } else if (f.msgid === MSG.ATTITUDE) {
         this.state.attitude = decodeAttitude(f.payload);
       } else if (f.msgid === MSG.COMMAND_ACK) {
@@ -150,6 +153,10 @@ export class MavSession {
         const v = decodeParamValue(f.payload);
         const p: Param = { name: v.name, value: v.value, type: v.type, index: v.index };
         this.state.params.set(v.name, p);
+        if (!this.stratosSeen && isStratosParam(v.name)) {
+          this.stratosSeen = true;
+          this.state.firmware = { ...this.state.firmware, flavor: "stratos" };
+        }
         this.state.paramCount = v.count;
         this.state.paramsRev++;
         if (v.index !== 0xffff) this.seenIndex.add(v.index); // 0xFFFF = unsolicited echo of a PARAM_SET

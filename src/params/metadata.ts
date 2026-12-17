@@ -17,13 +17,23 @@ const UPSTREAM_DIR: Record<Vehicle, string | undefined> = {
 export const UPSTREAM_PDEF = (v: Vehicle) =>
   UPSTREAM_DIR[v] && `https://autotest.ardupilot.org/Parameters/${UPSTREAM_DIR[v]}/apm.pdef.json`;
 
-// TODO: set once the Stratos metadata location is known (repo path or URL).
-export const STRATOS_PDEF: string | undefined = undefined;
+/**
+ * Stratos parameter metadata is bundled with the app (generated from the Stratos source with param_parse),
+ * one file per vehicle: public/metadata/stratos/<Vehicle>.json. If the file for a vehicle is missing the editor
+ * says so and falls back to the upstream metadata, which describes every stock parameter.
+ */
+export const STRATOS_PDEF = (v: Vehicle) =>
+  UPSTREAM_DIR[v] ? `${import.meta.env.BASE_URL}metadata/stratos/${v}.json` : undefined;
 
-export function metadataUrl(flavor: Flavor, vehicle: Vehicle): string | undefined {
-  if (flavor === "stratos" && STRATOS_PDEF) return STRATOS_PDEF;
-  if (flavor !== "unknown" || vehicle !== "Unknown") return UPSTREAM_PDEF(vehicle); // Stratos falls back to upstream
-  return undefined;
+export type MetaSource = "stratos" | "upstream";
+export interface MetaCandidate { source: MetaSource; url: string }
+
+/** Where to look for descriptions, best first: Stratos builds try their own file, then upstream. */
+export function metadataCandidates(flavor: Flavor, vehicle: Vehicle): MetaCandidate[] {
+  const out: MetaCandidate[] = [];
+  if (flavor === "stratos") { const u = STRATOS_PDEF(vehicle); if (u) out.push({ source: "stratos", url: u }); }
+  if (flavor !== "unknown" || vehicle !== "Unknown") { const u = UPSTREAM_PDEF(vehicle); if (u) out.push({ source: "upstream", url: u }); }
+  return out;
 }
 
 const num = (x: unknown) => (typeof x === "string" || typeof x === "number" ? Number(x) : NaN);
@@ -58,6 +68,15 @@ export function parsePdef(json: unknown): MetaMap {
   };
   walk(json);
   return out;
+}
+
+/** Load the first candidate that works. `source` says which one it was, so the UI can tell the user. */
+export async function loadFirstMetadata(c: MetaCandidate[]): Promise<{ map: MetaMap; source: MetaSource; fellBack: boolean }> {
+  let last: unknown;
+  for (let i = 0; i < c.length; i++) {
+    try { return { map: await loadMetadata(c[i].url), source: c[i].source, fellBack: i > 0 }; } catch (e) { last = e; }
+  }
+  throw last ?? new Error("no metadata source for this firmware");
 }
 
 export async function loadMetadata(url: string): Promise<MetaMap> {

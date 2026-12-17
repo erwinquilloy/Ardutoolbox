@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { diffParams, formatParFile, parseParFile } from "./parfile";
-import { metadataUrl, parsePdef } from "./metadata";
+import { metadataCandidates, parsePdef } from "./metadata";
 import { MockLink } from "../link/MockLink";
 import { MavSession } from "../mavlink/session";
 
@@ -28,8 +28,13 @@ describe("metadata", () => {
     expect(m.get("LIM_ROLL_CD")?.units).toBe("cdeg");
   });
   it("maps vehicles to upstream directories", () => {
-    expect(metadataUrl("upstream", "Rover")).toContain("/Rover/");
-    expect(metadataUrl("unknown", "Unknown")).toBeUndefined();
+    expect(metadataCandidates("upstream", "Rover").map((c) => c.source)).toEqual(["upstream"]);
+    expect(metadataCandidates("upstream", "Rover")[0].url).toContain("/Rover/");
+    expect(metadataCandidates("unknown", "Unknown")).toEqual([]);
+    // Stratos tries its own file first and falls back to upstream
+    const s = metadataCandidates("stratos", "Plane");
+    expect(s.map((c) => c.source)).toEqual(["stratos", "upstream"]);
+    expect(s[0].url).toContain("metadata/stratos/Plane.json");
   });
 });
 
