@@ -112,6 +112,11 @@ describe('buildVisibleAppViews', () => {
     expect(result[result.length - 1]).toBe('mystery-view')
   })
 
+  it('hides CAN Bus outside Expert mode', () => {
+    expect(ids(buildVisibleAppViews(baseInputs({ isExpertMode: false })))).not.toContain('can')
+    expect(ids(buildVisibleAppViews(baseInputs({ isExpertMode: true })))).toContain('can')
+  })
+
   it('derives the CAN badge and tone from the bus status', () => {
     const active = byId(buildVisibleAppViews(baseInputs({ canBusStatus: 'active', canBusBus: 1 })), 'can')
     expect(active.badge).toBe('CAN1 live')

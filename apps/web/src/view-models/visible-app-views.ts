@@ -228,7 +228,7 @@ export function buildVisibleAppViews(inputs: VisibleAppViewsInputs): AppViewDesc
     ...(isExpertMode ? [guidedSetupDescriptor] : []),
     peripheralsDescriptor,
     // Calibration is a Setup category now, not a tab.
-    canBusDescriptor,
+    ...(isExpertMode ? [canBusDescriptor] : []),
     // Files is Expert-only (isExpertOnlyView).
     flashDescriptor,
     ...(isExpertMode ? [filesDescriptor] : []),
