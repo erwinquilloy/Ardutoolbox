@@ -188,18 +188,22 @@ export function AppHeader({
             </div>
           </div>
 
-          <div className="header-sensor-status" aria-label="Live status sensors">
-            {headerSensorItems.map((item) => (
-              <div key={item.id} className={`header-sensor-status__item ${item.stateClass}`.trim()} title={item.title}>
-                <span className={`header-sensor-status__icon header-sensor-status__icon--${item.id}`} />
-                <span className="header-sensor-status__label">{item.label}</span>
-              </div>
-            ))}
-          </div>
+          {/* The parameter sync bar sits under the sensor strip, the strip's width: as its own box beside
+              the strip it ran into the connection controls on narrower screens. */}
+          <div className="header-sensor-column">
+            <div className="header-sensor-status" aria-label="Live status sensors">
+              {headerSensorItems.map((item) => (
+                <div key={item.id} className={`header-sensor-status__item ${item.stateClass}`.trim()} title={item.title}>
+                  <span className={`header-sensor-status__icon header-sensor-status__icon--${item.id}`} />
+                  <span className="header-sensor-status__label">{item.label}</span>
+                </div>
+              ))}
+            </div>
 
-          <div className="header-sync-panel">
-            <strong data-testid="session-parameter-summary">{headerParameterLabel}</strong>
-            <progress className="header-sync-panel__progress" value={headerParameterPercent} max={100} aria-label="Parameter sync progress" />
+            <div className="header-sync-panel">
+              <strong data-testid="session-parameter-summary">{headerParameterLabel}</strong>
+              <progress className="header-sync-panel__progress" value={headerParameterPercent} max={100} aria-label="Parameter sync progress" />
+            </div>
           </div>
         </div>
       ) : null}

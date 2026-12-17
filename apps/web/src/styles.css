@@ -25873,3 +25873,44 @@ a.workspace-nav__item {
   letter-spacing: 0.02em;
 }
 .about-dialog__head p.about-dialog__version { color: var(--primary-500, #ffbb00); font-weight: 600; }
+
+/* Sensor strip with the parameter sync bar under it, the strip's width (Ardutoolbox). */
+.header-sensor-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* May shrink: the chips narrow (down to 44 px) before the strip runs under the connection controls. */
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.header-sensor-column .header-sensor-status {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .header-sensor-column .header-sensor-status__item {
+    flex: 1 1 62px;
+    min-width: 44px;
+  }
+}
+.header-sensor-column .header-sync-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 10px;
+}
+.header-sensor-column .header-sync-panel strong {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.header-sensor-column .header-sync-panel__progress {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 40px;
+}
+@media (max-width: 1024px) {
+  .header-sensor-column {
+    flex: 1 1 auto;
+  }
+}
