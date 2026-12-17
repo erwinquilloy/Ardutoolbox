@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "license": "GPL-3.0-only",
-  "description": "ArduConfigurator desktop app — offline ArduPilot configuration + firmware flashing.",
-  "author": "ArduConfigurator",
+  "description": "Ardutoolbox desktop app — offline ArduPilot configuration + firmware flashing.",
+  "author": "Ardutoolbox",
   "type": "module",
   "main": "dist/electron-main.js",
   "scripts": {
@@ -35,9 +35,12 @@
     "electron-builder": "26.8.1"
   },
   "build": {
-    "appId": "com.arduconfigurator.app",
-    "productName": "ArduConfigurator",
+    "appId": "com.ardutoolbox.app",
+    "productName": "Ardutoolbox",
     "electronVersion": "42.0.1",
+    "toolsets": {
+      "winCodeSign": "1.1.0"
+    },
     "asar": true,
     "asarUnpack": [
       "**/node_modules/serialport/**",

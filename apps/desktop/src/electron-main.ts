@@ -10,7 +10,6 @@ import type { VehicleType } from '@arduconfig/firmware-flash'
 import { createDesktopWebPreferences } from './electron-window-options.js'
 import { listBoardFirmware, listDronecanNodeFirmware, downloadFirmwareApj, firmwareIndex } from './firmware-fetch.js'
 import { NativeSocketManager, type SocketOpenOptions } from './native-socket-manager.js'
-import { desktopPlatformManifest } from './platform.js'
 import { confinedExistingPath } from './save-path.js'
 import { startHostedWebUi, type HostedWebUi } from './web-ui-server.js'
 
@@ -24,7 +23,7 @@ const PRELOAD_PATH = fileURLToPath(new URL('./preload.cjs', import.meta.url))
 let hostedWebUi: HostedWebUi | undefined
 const socketManager = new NativeSocketManager()
 
-app.name = 'ArduConfigurator'
+app.name = 'Ardutoolbox'
 
 void app.whenReady().then(async () => {
   registerDesktopSnapshotFileHandlers()
@@ -57,7 +56,7 @@ async function createMainWindow(startUrl: string): Promise<BrowserWindow> {
     height: 960,
     minWidth: 1180,
     minHeight: 760,
-    title: 'ArduConfigurator',
+    title: 'Ardutoolbox',
     autoHideMenuBar: true,
     backgroundColor: '#0b1014',
     webPreferences: createDesktopWebPreferences(PRELOAD_PATH)
@@ -112,7 +111,7 @@ async function createMainWindow(startUrl: string): Promise<BrowserWindow> {
   window.webContents.on('will-redirect', (event, url) => blockOffOriginNavigation(event, url))
 
   await window.loadURL(startUrl)
-  window.setTitle(`ArduConfigurator Desktop (${desktopPlatformManifest.intent})`)
+  window.setTitle('Ardutoolbox')
 
   if (DESKTOP_DEVTOOLS) {
     window.webContents.openDevTools({ mode: 'detach' })
