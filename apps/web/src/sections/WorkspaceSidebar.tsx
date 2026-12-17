@@ -6,9 +6,11 @@
 // It is ONLY the rail now. The identity caption and the Active Baseline panel
 // that used to sit above it were removed: see the comment in the body.
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppViewId } from '@arduconfig/param-metadata'
 import { NavIcon } from './nav-icons'
+import { AboutDialog } from './AboutDialog'
+import { APP_VERSION } from '../build-info'
 import { StatusBadge } from '@arduconfig/ui-kit'
 
 import type { AppViewDescriptor } from '../app-types'
@@ -64,6 +66,8 @@ export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, 
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
+
+  const [aboutOpen, setAboutOpen] = useState(false)
 
   return (
     <aside ref={asideRef} className="workspace-sidebar">
@@ -128,8 +132,17 @@ export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, 
               ))}
             </div>
           ))}
+          <div className="workspace-nav__group">
+            <button type="button" data-testid="about-button" className="workspace-nav__item workspace-nav__item--tab" onClick={() => setAboutOpen(true)}>
+              <NavIcon viewId="about" />
+              <span className="workspace-nav__item-copy">
+                <strong>About</strong>
+              </span>
+            </button>
+          </div>
         </nav>
       </div>
+      {aboutOpen ? <AboutDialog version={APP_VERSION} onClose={() => setAboutOpen(false)} /> : null}
     </aside>
   )
 }

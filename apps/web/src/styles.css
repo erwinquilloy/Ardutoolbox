@@ -25662,3 +25662,39 @@ a.workspace-nav__item {
     color: var(--text, #f2f2f2);
   }
 }
+
+/* About dialog */
+.about-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 20px;
+}
+.about-dialog {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface-200, #1b2127);
+  border: 1px solid var(--surface-400);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.about-dialog__head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.about-dialog__head h2 { margin: 0; font-size: var(--font-title); }
+.about-dialog__head p { margin: 2px 0 0; color: var(--text-muted, #9aa3ad); }
+.about-dialog h3 { margin: 16px 0 4px; font-size: var(--text-xl); }
+.about-dialog p, .about-dialog ul { margin: 4px 0; }
+.about-dialog ul { padding-left: 20px; }
+.about-dialog a { color: var(--primary-500, #ffbb00); }
+.about-dialog__note { color: var(--text-muted, #9aa3ad); font-size: var(--text-md); }
+.about-dialog__close { margin-top: 16px; float: right; }

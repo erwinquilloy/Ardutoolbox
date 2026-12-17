@@ -25,6 +25,7 @@ const ICON_MARKUP: Record<string, string> = {
   'wand': '<path d="m4 20 11-11" /> <path d="m13 5 2-2 6 6-2 2z" /> <path d="M6 4v3M4.5 5.5h3M18 16v3M16.5 17.5h3" />',
   'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',
   'scan': '<path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4" /> <circle cx="12" cy="12" r="3" />',
+  'info': '<circle cx="12" cy="12" r="9" /> <path d="M12 11v6M12 7.5v.01" />',
   'globe': '<circle cx="12" cy="12" r="9" /> <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />',
   'code': '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />',
 }
@@ -58,6 +59,7 @@ const VIEW_ICON: Record<string, string> = {
   'rc-mixer': 'mixer',
   'mavlink-inspector': 'scan',
   'ai-assistant': 'wand',
+  'about': 'info',
 }
 
 /** The tab's icon (a neutral dot for a tab without one). Decorative: the label names the tab. */
