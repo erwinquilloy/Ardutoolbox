@@ -67,7 +67,7 @@ export function Panel({
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 'var(--space-3, 12px)' }}>
           <div style={{ minWidth: 0 }}>
             <h2 style={showTitle ? titleStyle : visuallyHidden}>{title}</h2>
-            {subtitle ? <p style={{ margin: showTitle ? '8px 0 0' : 0, color: palette.muted, lineHeight: 1.55, fontSize: 13, maxWidth: 720 }}>{subtitle}</p> : null}
+            {subtitle ? <p style={{ margin: showTitle ? '8px 0 0' : 0, color: palette.muted, lineHeight: 1.55, fontSize: 15, maxWidth: 720 }}>{subtitle}</p> : null}
           </div>
           {actions}
         </div>
@@ -105,7 +105,7 @@ export function StatusBadge({ tone, children }: PropsWithChildren<{ tone: 'neutr
           tone === 'neutral'
             ? 'rgba(var(--primary-rgb, 255, 187, 0), 0.12)'
             : `color-mix(in srgb, ${color} 8%, transparent)`,
-        fontSize: 10,
+        fontSize: 13,
         fontWeight: 600,
         textTransform: 'uppercase',
         // A bare number is px in React, so this was 0.06px -- no tracking at
@@ -129,7 +129,7 @@ export function buttonStyle(kind: 'primary' | 'secondary' | 'hero' = 'secondary'
       padding: '8px 14px',
       borderRadius: 8,
       fontWeight: 600,
-      fontSize: 13,
+      fontSize: 15,
       letterSpacing: 'normal',
       cursor: 'pointer'
     }
@@ -147,7 +147,7 @@ export function buttonStyle(kind: 'primary' | 'secondary' | 'hero' = 'secondary'
     padding: '5px 12px',
     borderRadius: 8,
     fontWeight: 600,
-    fontSize: 12,
+    fontSize: 15,
     letterSpacing: 'normal',
     cursor: 'pointer'
   }

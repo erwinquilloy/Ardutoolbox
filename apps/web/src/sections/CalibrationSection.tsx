@@ -26,8 +26,6 @@ const ACCEL_CAPTURE_INTERVAL_US = 100_000
 const BASELINE_IMU_INTERVAL_US = 1_000_000
 import { CalibrationLocationButton } from './CalibrationLocationCard'
 import { BoardOrientationResult } from '../views/BoardOrientationResult'
-import { TcalCalibrationCard } from './TcalCalibrationCard'
-import type { TcalWrite } from '../view-models/tcal-plan'
 import { accelerometerCalibrationVerdict } from '../view-models/accel-calibration-state'
 import {
   accelerometerPoseFromAction,
@@ -49,7 +47,7 @@ import { readParameterValue, readRoundedParameter } from '../selectors/parameter
 type CalibrationSectionId = 'sensors' | 'power'
 
 const CALIBRATION_SECTIONS: ReadonlyArray<{ id: CalibrationSectionId; label: string; summary: string }> = [
-  { id: 'sensors', label: 'Sensors', summary: 'Accelerometer, level, compass, thermal' },
+  { id: 'sensors', label: 'Sensors', summary: 'Accelerometer, level, compass' },
   { id: 'power', label: 'Power', summary: 'Battery voltage, current, ESCs' }
 ]
 
@@ -66,8 +64,6 @@ export interface CalibrationSectionProps {
   calibrationNotices: UseCalibrationNoticesResult
   safetyAcks: UseSafetyAcksResult
   setDraft: (paramId: string, value: string) => void
-  /** Thermal calibration's ordered, verified writes (target before enable). */
-  onTcalWrite: (writes: TcalWrite[], description: string) => void
   clearDraft: (paramId: string) => void
   setParameterNotice: (notice: ParameterNotice | undefined) => void
   handleGuidedAction: (actionId: GuidedActionId) => void | Promise<void>
@@ -308,7 +304,6 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
     calibrationNotices,
     safetyAcks,
     setDraft,
-    onTcalWrite,
 
     clearDraft,
     setParameterNotice,
@@ -1590,14 +1585,6 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
                 * most airframes never reach, so the learn runs forever and
                 * saves nothing. Expert mode is for surfaces that can hurt
                 * someone who does not already know what they are. */}
-              {calibrationTab === 'sensors' ? (
-                <TcalCalibrationCard
-                  snapshot={snapshot}
-                  canApplyDraftParameters={canApplyDraftParameters}
-                  busyAction={busyAction}
-                  onWrite={onTcalWrite}
-                />
-              ) : null}
 
               {/* Baro thrust calibration (VALT) — Expert-only, log-based, and
                 * only offered with a log server signed in: the whole input is a

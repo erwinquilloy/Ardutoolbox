@@ -217,7 +217,7 @@ function SliderColumn({
 
   const readoutStyle: CSSProperties = {
     fontFamily: color.fontData,
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: 700,
     color: percent > 0 ? color.text : color.textDim,
     letterSpacing: '0.02em',
@@ -272,7 +272,7 @@ function SliderColumn({
 
   const labelStyle: CSSProperties = {
     fontFamily: color.fontData,
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: '0.06em',
@@ -297,7 +297,7 @@ function SliderColumn({
         <span
           style={{
             fontFamily: color.fontData,
-            fontSize: 10,
+            fontSize: 13,
             color: rpm.fresh ? color.textMuted : color.textDim,
             opacity: rpm.fresh ? 1 : 0.6,
             marginTop: -2,
@@ -394,7 +394,7 @@ function SliderRow({
       <span
         style={{
           fontFamily: color.fontData,
-          fontSize: 10,
+          fontSize: 13,
           fontWeight: 700,
           textTransform: 'uppercase',
           letterSpacing: '0.06em',
@@ -458,7 +458,7 @@ function SliderRow({
         <span
           style={{
             fontFamily: color.fontData,
-            fontSize: 11,
+            fontSize: 14,
             fontWeight: 700,
             color: percent > 0 ? color.text : color.textDim,
             textAlign: 'right',
@@ -473,7 +473,7 @@ function SliderRow({
           <span
             style={{
               fontFamily: color.fontData,
-              fontSize: 11,
+              fontSize: 14,
               color: rpm.fresh ? color.textMuted : color.textDim,
               opacity: rpm.fresh ? 1 : 0.6,
               textAlign: 'right',
@@ -488,7 +488,7 @@ function SliderRow({
           <span
             style={{
               fontFamily: color.fontData,
-              fontSize: 11,
+              fontSize: 14,
               color: rpm.fresh ? color.textMuted : color.textDim,
               opacity: rpm.fresh ? 1 : 0.6,
               textAlign: 'right',
@@ -588,7 +588,7 @@ export function MotorTestSliders({
   const percentLabelStyle: CSSProperties = {
     color: color.textDim,
     fontFamily: color.fontData,
-    fontSize: 11,
+    fontSize: 14,
   }
 
   const percentInputStyle: CSSProperties = {
@@ -597,7 +597,7 @@ export function MotorTestSliders({
     background: 'transparent',
     color: color.text,
     fontFamily: color.fontData,
-    fontSize: 12,
+    fontSize: 15,
     padding: '2px 0',
     textAlign: 'right',
   }
@@ -609,7 +609,7 @@ export function MotorTestSliders({
     padding: '6px 14px',
     borderRadius: 5,
     fontWeight: 700,
-    fontSize: 12,
+    fontSize: 15,
     letterSpacing: '0.02em',
     cursor: testDisabled ? 'not-allowed' : 'pointer',
     textTransform: 'uppercase',
@@ -625,7 +625,7 @@ export function MotorTestSliders({
     padding: '6px 14px',
     borderRadius: 5,
     fontWeight: 700,
-    fontSize: 12,
+    fontSize: 15,
     letterSpacing: '0.02em',
     cursor: stopEnabled ? 'pointer' : 'not-allowed',
     textTransform: 'uppercase',
@@ -718,7 +718,7 @@ export function MotorTestSliders({
           padding: '1px 6px',
           borderRadius: 4,
           fontFamily: color.fontData,
-          fontSize: 10,
+          fontSize: 13,
           fontWeight: 700,
           letterSpacing: '0.04em',
           textTransform: 'uppercase',
@@ -907,7 +907,7 @@ export function MotorTestSliders({
               alignItems: 'center',
               gap: 4,
               fontFamily: color.fontData,
-              fontSize: 10,
+              fontSize: 13,
               color: color.textMuted,
               cursor: 'pointer',
               textTransform: 'uppercase',

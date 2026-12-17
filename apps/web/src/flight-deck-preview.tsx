@@ -1002,6 +1002,15 @@ export function FlightDeckPreview({
   const targetTelemetryRef = useRef<TargetTelemetryState>(createTelemetryState())
   const currentTelemetryRef = useRef<CurrentTelemetryState>(createTelemetryState())
   const telemetryInitializedRef = useRef(false)
+  // The last two attitude readings with their arrival times. The model is drawn between them, one interval behind
+  // the newest, so it keeps moving at a steady speed instead of racing to each reading and waiting for the next.
+  const attitudeSamplesRef = useRef<{
+    prev: THREE.Quaternion
+    prevAt: number
+    last: THREE.Quaternion
+    lastAt: number
+    intervalMs: number
+  } | null>(null)
   const uiUpdateTimeRef = useRef(0)
   const [benchHeadingOffsetDeg, setBenchHeadingOffsetDeg] = useState<number | null>(null)
   // WebGL can be off (Brave shields, hardware acceleration disabled, a
@@ -1135,7 +1144,18 @@ export function FlightDeckPreview({
       const target = targetTelemetryRef.current
       const current = currentTelemetryRef.current
 
-      current.attitudeQuaternion.slerp(target.attitudeQuaternion, interpolationFactor)
+      const samples = attitudeSamplesRef.current
+      if (samples) {
+        // Draw the model where the aircraft was one reading ago, moving between the last two readings.
+        const renderAt = now - samples.intervalMs
+        const span = Math.max(samples.lastAt - samples.prevAt, 1)
+        const along = Math.min(Math.max((renderAt - samples.prevAt) / span, 0), 1)
+        const blended = samples.prev.clone().slerp(samples.last, along)
+        // A short smoothing layer hides the small jumps when readings arrive unevenly.
+        current.attitudeQuaternion.slerp(blended, 1 - Math.exp(-deltaSeconds * 60))
+      } else {
+        current.attitudeQuaternion.slerp(target.attitudeQuaternion, interpolationFactor)
+      }
       current.pitchVisual = approachLinear(current.pitchVisual, target.pitchVisual, interpolationFactor)
       current.rollVisual = approachLinear(current.rollVisual, target.rollVisual, interpolationFactor)
       current.headingDeg = approachWrappedDegrees(current.headingDeg, target.headingDeg, interpolationFactor)
@@ -1247,6 +1267,25 @@ export function FlightDeckPreview({
       pitchVisual: clampDegrees(pitchDeg, 28),
       rollVisual: clampDegrees(rollDeg, 50),
       headingDeg: normalizeHeading(adjustedYawDeg)
+    }
+
+    const arrivedAt = performance.now()
+    const samples = attitudeSamplesRef.current
+    if (!samples) {
+      attitudeSamplesRef.current = {
+        prev: nextTelemetry.attitudeQuaternion.clone(),
+        prevAt: arrivedAt,
+        last: nextTelemetry.attitudeQuaternion.clone(),
+        lastAt: arrivedAt,
+        intervalMs: 50
+      }
+    } else if (arrivedAt - samples.lastAt > 2) {
+      const gap = Math.min(Math.max(arrivedAt - samples.lastAt, 10), 400)
+      samples.intervalMs = samples.intervalMs * 0.8 + gap * 0.2
+      samples.prev.copy(samples.last)
+      samples.prevAt = samples.lastAt
+      samples.last.copy(nextTelemetry.attitudeQuaternion)
+      samples.lastAt = arrivedAt
     }
 
     targetTelemetryRef.current = {

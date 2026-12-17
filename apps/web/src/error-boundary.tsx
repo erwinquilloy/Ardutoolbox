@@ -67,7 +67,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               padding: 12,
               borderRadius: 6,
               overflow: 'auto',
-              fontSize: 12,
+              fontSize: 15,
               margin: '0 0 16px'
             }}
           >

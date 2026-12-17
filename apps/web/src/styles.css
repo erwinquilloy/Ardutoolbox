@@ -13805,7 +13805,7 @@ details.metadata-settings-section:not([open]) > summary::after {
   background: rgba(0, 0, 0, 0.25);
   color: var(--text-muted, #b3b3b3);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.4;
   white-space: pre-wrap;
   word-break: break-word;
@@ -18646,11 +18646,11 @@ button.mavlink-inspector__sent-row {
 }
 .filter-review__tick {
   fill: var(--text);
-  font-size: 8px;
+  font-size: 11px;
 }
 .filter-review__axis-label {
   fill: var(--text);
-  font-size: 9px;
+  font-size: 12px;
 }
 .filter-review__line {
   fill: none;
@@ -19304,7 +19304,7 @@ button.mavlink-inspector__sent-row {
   flex: 0 0 14px;
   width: 14px;
   height: 14px;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0;
   text-transform: none;
   line-height: 1;
@@ -19410,7 +19410,7 @@ button.mavlink-inspector__sent-row {
   padding-bottom: 4px;
   border-bottom: 1px solid var(--border-soft, #1f2a36);
   color: var(--text-dim, #5a7088);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -25220,7 +25220,7 @@ button.plot-side-list__name {
 }
 .pilot-feel-chart__end {
   fill: var(--text-muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .pilot-feel-chart svg {
   width: 100%;
@@ -25235,7 +25235,7 @@ button.plot-side-list__name {
 }
 .pilot-feel-chart__tick {
   fill: var(--chart-dim-text);
-  font-size: 9px;
+  font-size: 12px;
 }
 .pilot-feel-chart__line {
   fill: none;
@@ -25318,7 +25318,7 @@ button.plot-side-list__name {
   stroke-linejoin: round;
 }
 .pid-response-curve__axis-label {
-  font-size: 9px;
+  font-size: 12px;
   fill: var(--text-muted);
 }
 .rover-tuning-pid-layout {

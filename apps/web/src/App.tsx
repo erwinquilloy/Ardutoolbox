@@ -8033,7 +8033,6 @@ export function App() {
     return (
         <CalibrationSection
           embedded
-          onTcalWrite={(writes, description) => void handleTcalWrite(writes, description)}
           snapshot={snapshot}
           runtime={runtime}
           busyAction={busyAction}
