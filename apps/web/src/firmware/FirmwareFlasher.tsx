@@ -138,9 +138,6 @@ export interface FirmwareFlasherProps {
    * absent, still loading, or reporting that nothing could be read.
    */
   bootloaderIdentity?: BootloaderHashPreview
-  /** The Betaflight-board surface, rendered above the wizard. A slot so this
-   *  component keeps knowing nothing about MSP. */
-  betaflightSlot?: ReactNode
   /** Ask the host to read both bootloader images. Called when the update is
    *  armed, so nothing is read off the vehicle until an operator has actually
    *  reached for the button. */
@@ -159,9 +156,6 @@ export interface FirmwareFlasherProps {
   firmwareIndex?: FirmwareIndexSource
   /** The same for the DFU tab: ArduPilot's *_with_bl.hex builds. */
   dfuFirmwareIndex?: FirmwareIndexSource
-  /** A connected Betaflight board's target name ("MATEKH743"): the DFU tab's
-   *  finder starts its search with it. */
-  betaflightTargetName?: string
   /** Called once a flash has written and rebooted the board into the new
    *  firmware, so the host can reconnect to it. */
   onFlashComplete?: () => void
@@ -324,7 +318,6 @@ export function FirmwareFlasher(props: FirmwareFlasherProps) {
     onFlashBootloader,
     flashBootloaderDisabledReason,
     bootloaderIdentity,
-    betaflightSlot,
     onLoadBootloaderIdentity
   } = props
   const requestPort = props.requestPort ?? defaultRequestPort
@@ -374,7 +367,7 @@ export function FirmwareFlasher(props: FirmwareFlasherProps) {
   }, [indexSource])
   // Flash view sub-tabs: the firmware-server/.apj flow (default, common path) vs
   // the WebUSB DFU .hex flasher. Matches the app-wide .tab-strip pattern.
-  const [flashTab, setFlashTab] = useState<'firmware' | 'dfu-hex' | 'betaflight'>('firmware')
+  const [flashTab, setFlashTab] = useState<'firmware' | 'dfu-hex'>('firmware')
   const [browseEntries, setBrowseEntries] = useState<FirmwareBrowseEntry[] | null>(null)
   const [browseBusy, setBrowseBusy] = useState(false)
   const [browseError, setBrowseError] = useState<string | null>(null)
@@ -1627,25 +1620,7 @@ export function FirmwareFlasher(props: FirmwareFlasherProps) {
           >
             <span className="tab-strip__tab-title">DFU (.hex)</span>
           </button>
-          {/* Coming FROM Betaflight is its own route onto this tab: identify
-              the board, keep its settings, put it in DFU — and then the two
-              tabs to the left are what you use. Rendered only when the host
-              supplies the surface. */}
-          {betaflightSlot ? (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={flashTab === 'betaflight'}
-              data-testid="flash-tab-betaflight"
-              className={`tab-strip__tab${flashTab === 'betaflight' ? ' is-active' : ''}`}
-              onClick={() => setFlashTab('betaflight')}
-            >
-              <span className="tab-strip__tab-title">Betaflight</span>
-            </button>
-          ) : null}
         </div>
-
-        {flashTab === 'betaflight' ? betaflightSlot : null}
 
         {flashTab === 'firmware' ? (
           <>
@@ -2026,7 +2001,6 @@ export function FirmwareFlasher(props: FirmwareFlasherProps) {
             firmwareIndex={props.dfuFirmwareIndex}
             board={props.connectedBoard}
             connectedVehicle={props.connectedVehicle}
-            betaflightTargetName={props.betaflightTargetName}
             onDebug={appendDebug}
           />
         ) : null}

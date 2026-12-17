@@ -38,8 +38,6 @@ export interface DfuHexFlasherProps {
   board?: ConnectedBoard
   /** "ArduCopter", "ArduPlane", ... for the finder's Vehicle default. */
   connectedVehicle?: string
-  /** A Betaflight board's target name ("MATEKH743"): the finder's search starts with it. */
-  betaflightTargetName?: string
   /** The Flash card's debug log: each DFU step and error lands there too. */
   onDebug?: (msg: string, ...args: unknown[]) => void
 }
@@ -50,7 +48,6 @@ export function DfuHexFlasher({
   firmwareIndex,
   board,
   connectedVehicle,
-  betaflightTargetName,
   onDebug
 }: DfuHexFlasherProps) {
   const supported = isWebUsbSupported()
@@ -337,7 +334,6 @@ export function DfuHexFlasher({
                 rows={indexRows}
                 board={board}
                 connectedVehicle={connectedVehicle}
-                initialQuery={betaflightTargetName}
                 disabled={busy}
                 loadedBuild={parsed ? loadedBuild : undefined}
                 onLoad={handleFinderLoad}
