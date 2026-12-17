@@ -25825,3 +25825,41 @@ a.workspace-nav__item {
     padding: 16px;
   }
 }
+
+/* Tablet and "desktop site" on a phone (701-1024px): the header was a one-column grid, so the brand sat alone on its
+   row and the controls floated right with empty space between. Make it a real bar: brand on the left, connection
+   controls on the right, and the battery / sensor strip across the full width underneath. */
+@media (min-width: 701px) and (max-width: 1024px) {
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 8px 14px;
+  }
+  .app-header__brand {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+  .app-header__actions {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .app-header__telemetry {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .app-header__telemetry > * {
+    min-width: 0;
+  }
+  .app-header__telemetry .header-sensor-status {
+    flex: 1 1 auto;
+    justify-content: space-around;
+    overflow-x: auto;
+  }
+  .header-sensor-status__item {
+    flex: 1 1 0;
+  }
+}
