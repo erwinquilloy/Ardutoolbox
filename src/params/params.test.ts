@@ -43,7 +43,7 @@ describe("params over MockLink", () => {
   it("reads all params", async () => {
     const s = await boot(new MockLink());
     await s.readAllParams();
-    expect(s.state.params.size).toBe(8);
+    expect(s.state.params.size).toBe(new MockLink().params.length);
     expect(s.state.params.get("LIM_ROLL_CD")?.value).toBe(4500);
     await s.stop();
   });
@@ -51,7 +51,7 @@ describe("params over MockLink", () => {
     const mock = new MockLink(); mock.dropOnList = new Set([2, 5]);
     const s = await boot(mock);
     await s.readAllParams();
-    expect(s.state.params.size).toBe(8);
+    expect(s.state.params.size).toBe(mock.params.length);
     expect(s.state.params.has("FLTMODE2")).toBe(true);
     await s.stop();
   });

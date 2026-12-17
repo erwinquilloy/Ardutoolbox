@@ -27,14 +27,22 @@ editing for advanced users.
   matching the detected board ID. Refuse to flash while armed. Flashing is built last (riskiest).
 
 ## Status
-Done: MAVLink v1/v2 codec (heartbeat, statustext, attitude, command_long, param_request_list/read, param_value, param_set),
-MavSession, WebSerialLink, scripted MockLink FC (incl. params, dropped-index recovery), banner detection, connection screen,
-parameters: full download with re-request of dropped indexes, verified writes (read back, shows if FC kept a different value),
-searchable editor, enum dropdowns and range warnings from metadata, .param export, .param import with diff and confirm.
-Tests: codec, detection, session, parfile, metadata, params over MockLink (18).
-Unverified: manifest and metadata URLs (written from memory; autotest.ardupilot.org may also lack CORS headers, so the app
-offers "Load metadata file"). CRC_EXTRA seeds are from memory. Serial has never run against a real FC or SITL.
-Not built yet: wizard, 3D model, UDP/TCP, missions, flashing.
+Done:
+- MAVLink v1/v2 codec (heartbeat, statustext, attitude, command_long/ack, param request/value/set), MavSession (banner, params,
+  sendCommand with ack, isArmed), WebSerialLink, scripted MockLink FC, banner detection, connection screen.
+- Parameters: full download with dropped-index recovery, verified writes, searchable editor, metadata (enums, ranges),
+  .param export and diff-before-import.
+- Wizard (src/wizard): Aircraft (frame pick, pre-selected from FC params), Calibrate (gyro, level, baro), Flight modes
+  (3-position switch layouts), Safety (RC-loss failsafe), Advanced (parameter editor). 3D model (src/model3d, three.js via
+  react-three-fiber, procedural meshes) follows the chosen frame and live attitude.
+- Recipes are data (src/wizard/recipes.ts). Every button previews the exact diff, writes one by one, reads each back, and
+  stops at the first failure. Writes, calibration and reboot are refused while armed.
+Tests: 27 (codec, detection, session, parfile, metadata, params, recipes, frame detection, apply, armed guard, calibration).
+UNVERIFIED (written from memory, never run on a real FC): recipe parameter values (SERVO functions, FRAME_CLASS/TYPE, failsafe
+values, mode numbers), CRC_EXTRA seeds, MAV_CMD_PREFLIGHT_CALIBRATION param layout, manifest and metadata URLs
+(autotest.ardupilot.org may lack CORS; the app offers "Load metadata file").
+Not built yet: 6-position accel and compass calibration, live radio (RC_CHANNELS) check, motor test, battery failsafe,
+UDP/TCP, missions, flashing, Stratos-specific wizard steps.
 
 ## Open questions
 1. Exact Stratos banner text (paste the Mission Planner Messages-tab lines).
@@ -44,7 +52,7 @@ Not built yet: wizard, 3D model, UDP/TCP, missions, flashing.
 ## Planned order
 1. (done) MAVLink layer + Web Serial + connection screen.
 2. (done) Parameter read/write and editor using metadata.
-3. Setup wizard with the 3D model.
+3. (first version done) Setup wizard with the 3D model. Next: 6-pos accel + compass cal, RC check, motor test.
 4. UDP/TCP (desktop wrapper).
 5. Mission editor.
 6. Firmware flashing.

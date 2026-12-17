@@ -8,13 +8,14 @@ export const MSG = {
   PARAM_SET: 23,
   ATTITUDE: 30,
   COMMAND_LONG: 76,
+  COMMAND_ACK: 77,
   STATUSTEXT: 253,
 } as const;
 
 /** CRC_EXTRA seeds from the MAVLink common dialect. Unknown ids are skipped, as their CRC can't be checked. */
-const CRC_EXTRA: Record<number, number> = { 0: 50, 20: 214, 21: 159, 22: 220, 23: 168, 30: 39, 76: 152, 253: 83 };
+const CRC_EXTRA: Record<number, number> = { 0: 50, 20: 214, 21: 159, 22: 220, 23: 168, 30: 39, 76: 152, 77: 143, 253: 83 };
 /** Full v2 payload sizes (including extension fields). */
-const PAYLOAD_LEN: Record<number, number> = { 0: 9, 20: 20, 21: 2, 22: 25, 23: 23, 30: 28, 76: 33, 253: 54 };
+const PAYLOAD_LEN: Record<number, number> = { 0: 9, 20: 20, 21: 2, 22: 25, 23: 23, 30: 28, 76: 33, 77: 10, 253: 54 };
 
 export interface Frame {
   version: 1 | 2;
@@ -195,4 +196,17 @@ export function encodeParamSet(targetSystem: number, targetComponent: number, na
 }
 export function decodeParamSet(p: Uint8Array) {
   return { value: new DataView(p.buffer, p.byteOffset, p.byteLength).getFloat32(0, true), name: readId(p.subarray(6, 22)), type: p[22] };
+}
+
+// ---- command ack ----
+
+/** MAV_RESULT: 0 accepted, 1 temporarily rejected, 2 denied, 3 unsupported, 4 failed, 5 in progress. */
+export function decodeCommandAck(p: Uint8Array) {
+  return { command: new DataView(p.buffer, p.byteOffset, p.byteLength).getUint16(0, true), result: p[2] };
+}
+export function encodeCommandAck(command: number, result: number): Uint8Array {
+  const p = new Uint8Array(10);
+  new DataView(p.buffer).setUint16(0, command, true);
+  p[2] = result;
+  return p;
 }

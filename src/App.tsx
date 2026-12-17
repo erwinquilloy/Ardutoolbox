@@ -3,7 +3,7 @@ import { availableLinks, type Link } from "./link/Link";
 import { MockLink } from "./link/MockLink";
 import { WebSerialLink } from "./link/WebSerialLink";
 import { MavSession, type SessionState } from "./mavlink/session";
-import { ParamsPanel } from "./params/ParamsPanel";
+import { Wizard } from "./wizard/Wizard";
 
 const flavorLabel = { stratos: "Stratos firmware", upstream: "Upstream ArduPilot", unknown: "Unknown firmware" };
 
@@ -21,7 +21,10 @@ export function App() {
       await s.start();
       session.current = s;
       // Give the heartbeat a moment, then replay the boot banner to identify the firmware.
-      setTimeout(() => s.requestBanner().catch((e) => setError(String(e))), 1500);
+      setTimeout(async () => {
+        try { await s.requestBanner(); await new Promise((r) => setTimeout(r, 800)); await s.readAllParams(); }
+        catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+      }, 1500);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   }
   async function disconnect() { await session.current?.stop(); session.current = undefined; setState(undefined); }
@@ -29,7 +32,7 @@ export function App() {
   const connected = !!state?.heartbeat;
   const fw = state?.firmware;
   return (
-    <main style={{ fontFamily: "system-ui", maxWidth: 640, margin: "2rem auto", padding: "0 1rem" }}>
+    <main style={{ fontFamily: "system-ui", maxWidth: 960, margin: "2rem auto", padding: "0 1rem" }}>
       <h1>Ardutoolbox</h1>
       {!session.current ? (
         <p>
@@ -46,11 +49,8 @@ export function App() {
         <section>
           <h2>{flavorLabel[fw.flavor]}</h2>
           <p>{fw.vehicle} {fw.version ?? ""} {fw.githash ? `(${fw.githash})` : ""} {fw.board ? `on ${fw.board}` : ""}</p>
-          {state?.attitude && (
-            <p>Roll {(state.attitude.roll * 57.3).toFixed(0)}° Pitch {(state.attitude.pitch * 57.3).toFixed(0)}°</p>
-          )}
           <details><summary>Messages</summary><pre>{state?.banner.join("\n")}</pre></details>
-          {session.current && state && <ParamsPanel session={session.current} state={state} />}
+          {session.current && state && <Wizard session={session.current} state={state} />}
         </section>
       )}
     </main>

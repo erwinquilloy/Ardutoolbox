@@ -1,7 +1,7 @@
 import type { Link } from "../link/Link";
 import { MAV_CMD_DO_SEND_BANNER, detectFirmware, type FirmwareInfo } from "../firmware/detect";
 import {
-  MSG, MavParser, decodeAttitude, decodeHeartbeat, decodeParamValue, decodeStatusText,
+  MSG, MavParser, decodeAttitude, decodeCommandAck, decodeHeartbeat, decodeParamValue, decodeStatusText,
   encodeCommandLong, encodeParamRequestList, encodeParamRequestRead, encodeParamSet, encodeV2,
   type Attitude, type Heartbeat,
 } from "./codec";
@@ -21,6 +21,9 @@ export interface SessionState {
   /** Bumps whenever a parameter changes, so views can memoise on it (the Map itself is mutated in place). */
   paramsRev: number;
 }
+
+/** Armed flag from the heartbeat base mode (MAV_MODE_FLAG_SAFETY_ARMED). */
+export const isArmed = (s: SessionState) => ((s.heartbeat?.baseMode ?? 0) & 0x80) !== 0;
 
 export interface SessionOptions {
   /** Silence (ms) that ends a parameter download pass. */
@@ -44,6 +47,7 @@ export class MavSession {
   private seenIndex = new Set<number>();
   private lastParamAt = 0;
   private waiters = new Map<string, (p: Param) => void>();
+  private ackWaiters = new Map<number, (result: number) => void>();
   private quietMs: number;
   private setTimeoutMs: number;
 
@@ -101,6 +105,16 @@ export class MavSession {
     throw new Error(`No reply writing ${name}`);
   }
 
+  /** Send a COMMAND_LONG and wait for its COMMAND_ACK. Resolves with MAV_RESULT (0 = accepted). */
+  async sendCommand(command: number, params: number[] = [], timeoutMs = 3000): Promise<number> {
+    const ack = new Promise<number>((res) => this.ackWaiters.set(command, res));
+    await this.send(MSG.COMMAND_LONG, encodeCommandLong({ command, params, targetSystem: this.target[0], targetComponent: this.target[1] }));
+    const r = await Promise.race([ack, sleep(timeoutMs).then(() => undefined)]);
+    this.ackWaiters.delete(command);
+    if (r === undefined) throw new Error("The flight controller did not answer");
+    return r;
+  }
+
   private async waitQuiet() {
     this.lastParamAt = Date.now();
     while (Date.now() - this.lastParamAt < this.quietMs) {
@@ -129,6 +143,9 @@ export class MavSession {
         this.state.firmware = detectFirmware(this.state.banner);
       } else if (f.msgid === MSG.ATTITUDE) {
         this.state.attitude = decodeAttitude(f.payload);
+      } else if (f.msgid === MSG.COMMAND_ACK) {
+        const a = decodeCommandAck(f.payload);
+        if (a.result !== 5) this.ackWaiters.get(a.command)?.(a.result); // 5 = in progress, keep waiting
       } else if (f.msgid === MSG.PARAM_VALUE) {
         const v = decodeParamValue(f.payload);
         const p: Param = { name: v.name, value: v.value, type: v.type, index: v.index };
