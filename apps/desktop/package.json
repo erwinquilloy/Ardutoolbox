@@ -1,6 +1,6 @@
 {
   "name": "@arduconfig/desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "Ardutoolbox desktop app — offline ArduPilot configuration + firmware flashing.",
@@ -95,7 +95,12 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "uninstallDisplayName": "Ardutoolbox",
+      "shortcutName": "Ardutoolbox",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
     },
     "linux": {
       "target": [
