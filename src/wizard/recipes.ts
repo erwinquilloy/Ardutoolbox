@@ -18,9 +18,11 @@ export interface Recipe {
   followUp?: string;
 }
 
-export type ModelKind =
+/** `gltf` is a path under the app's base URL; without one (or if it fails to load) the built-in simple model is drawn. */
+export type ModelKind = (
   | { type: "plane" | "wing" | "wingsplit" | "vtail" | "tilttri" }
-  | { type: "multi"; arms: number; plus: boolean };
+  | { type: "multi"; arms: number; plus: boolean }
+) & { gltf?: string };
 
 export interface FrameOption { id: string; label: string; vehicle: Vehicle; model: ModelKind; recipe: Recipe }
 
@@ -47,7 +49,7 @@ const copterFrame = (id: string, label: string, cls: number, type: number, arms:
   },
 });
 
-export const FRAMES: FrameOption[] = [
+const FRAMES_RAW: FrameOption[] = [
   planeFrame("plane", "Conventional plane", "plane", [4, 19, 70, 21], "Ailerons, elevator, rudder and throttle."),
   planeFrame("wing", "Flying wing", "wing", [77, 78, 70], "Two elevons and throttle, no tail."),
   planeFrame("wing-split", "Flying wing, split elevons", "wingsplit", [77, 78, 70, 77, 78],
@@ -68,6 +70,14 @@ export const FRAMES: FrameOption[] = [
   copterFrame("hex-x", "Hex X", 2, 1, 6),
   copterFrame("octa-x", "Octo X", 3, 1, 8),
 ];
+
+/** Bundled glTF model per frame (public/models, see ATTRIBUTION.md). Frames without one use the built-in simple model. */
+const GLTF: Record<string, string> = {
+  plane: "bixler", wing: "flying_wing", vtail: "vtail_plane",
+  "quad-x": "quad_x", "quad-plus": "quad_plus", "hex-x": "hex_x", "octa-x": "octo_x8",
+};
+export const FRAMES: FrameOption[] = FRAMES_RAW.map((f) =>
+  GLTF[f.id] ? { ...f, model: { ...f.model, gltf: `models/${GLTF[f.id]}.gltf` } } : f);
 
 /** Flight-mode numbers. */
 export const MODES = {

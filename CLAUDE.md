@@ -4,6 +4,11 @@ A simple, button-driven configurator for ArduPilot, aimed at end users, not prog
 Not a ground control station. Basic setup via buttons and a wizard, plus parameter and mission
 editing for advanced users.
 
+## Licence
+GPL-3.0-only (decided by the owner). Chosen so the GPL-3.0 glTF aircraft models from ArduConfigurator and INAV Configurator can be
+bundled. LICENSE is the standard text, public/models/ATTRIBUTION.md lists each model's source and commit. Per-model original
+authorship is NOT verified. Keep the attribution file updated when adding or changing models.
+
 ## Goals
 - Intuitive step-by-step setup: connect, pick frame, calibrate, radio and modes, failsafes, pre-flight check.
 - 3D aircraft model that follows the selected frame (plane, wing, quad, hex, VTOL) and live attitude.
@@ -34,11 +39,15 @@ Done:
   .param export and diff-before-import.
 - Wizard (src/wizard): Aircraft (frame pick, pre-selected from FC params), Calibrate (gyro, level, baro), Flight modes
   (3-position switch layouts), Safety (RC-loss failsafe), Advanced (parameter editor). 3D model (src/model3d, three.js via
-  react-three-fiber, procedural meshes) follows the chosen frame and live attitude.
+  react-three-fiber) follows the chosen frame and live attitude. Bundled glTF models (public/models) for plane, wing, V-tail, quad X/+,
+  hex, octo; the split-elevon wing and the tilt-rotor tricopter use the simple built-in shapes (no glTF yet). Model space is
+  nose -Z, up +Y, right +X; rotation signs are unit-tested (src/model3d/attitude.test.ts).
+- Frames: conventional plane, flying wing, flying wing with split elevons (inner/outer, servos 1+4 left, 2+5 right), V-tail,
+  tilt-rotor tricopter (two-stage: Q_ENABLE then restart, then Q_FRAME_CLASS=7 and Q_TILT_ENABLE), quad X/+, hex X, octo X.
 - Recipes are data (src/wizard/recipes.ts). Every button previews the exact diff, writes one by one, reads each back, and
   stops at the first failure. Writes, calibration and reboot are refused while armed.
-Tests: 27 (codec, detection, session, parfile, metadata, params, recipes, frame detection, apply, armed guard, calibration).
-UNVERIFIED (written from memory, never run on a real FC): recipe parameter values (SERVO functions, FRAME_CLASS/TYPE, failsafe
+Tests: 34 (codec, detection, session, parfile, metadata, params, recipes, frame detection, apply, armed guard, calibration).
+UNVERIFIED (written from memory, never run on a real FC): recipe parameter values (SERVO functions, the tilt-tri Q_ params, Q_FRAME_CLASS 7 = tricopter, FRAME_CLASS/TYPE, failsafe
 values, mode numbers), CRC_EXTRA seeds, MAV_CMD_PREFLIGHT_CALIBRATION param layout, manifest and metadata URLs
 (autotest.ardupilot.org may lack CORS; the app offers "Load metadata file").
 Not built yet: 6-position accel and compass calibration, live radio (RC_CHANNELS) check, motor test, battery failsafe,

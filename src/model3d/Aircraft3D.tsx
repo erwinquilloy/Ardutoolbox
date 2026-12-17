@@ -1,11 +1,14 @@
-import { Canvas } from "@react-three/fiber";
-import { Euler } from "three";
+import { Component, Suspense, useMemo, type ReactNode } from "react";
+import { Canvas, useLoader } from "@react-three/fiber";
+import { Box3, Vector3 } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ModelKind } from "../wizard/recipes";
+import { attitudeEuler, type Att } from "./attitude";
 
-export interface Att { roll: number; pitch: number; yaw: number }
+export type { Att };
 
-// Axes: nose +X, up +Y, right wing +Z. Radians in, NED convention (positive roll = right wing down,
-// positive pitch = nose up, positive yaw = nose to the right).
+// The simple built-in models below are drawn nose +X, up +Y, right wing +Z; they are turned into the
+// glTF convention (nose -Z, right +X) by the wrapper group in Aircraft3D.
 function Body({ children }: { children?: React.ReactNode }) {
   return (
     <>
@@ -106,20 +109,50 @@ function Multi({ arms, plus }: { arms: number; plus: boolean }) {
   );
 }
 
+/** A bundled glTF, centred and scaled so its largest side is `size`. */
+function Gltf({ url, size }: { url: string; size: number }) {
+  const gltf = useLoader(GLTFLoader, url);
+  const { obj, scale, centre } = useMemo(() => {
+    const o = gltf.scene.clone(true);
+    const box = new Box3().setFromObject(o);
+    const dims = box.getSize(new Vector3());
+    return { obj: o, scale: size / Math.max(dims.x, dims.y, dims.z), centre: box.getCenter(new Vector3()) };
+  }, [gltf, size]);
+  return <group scale={scale}><primitive object={obj} position={[-centre.x, -centre.y, -centre.z]} /></group>;
+}
+
+/** If a model file is missing or corrupt, draw the simple model instead of breaking the page. */
+class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function Simple({ model }: { model: ModelKind }) {
+  return (
+    <group rotation={[0, Math.PI / 2, 0]}>
+      {model.type === "multi" ? <Multi arms={model.arms} plus={model.plus} />
+        : model.type === "wing" || model.type === "wingsplit" ? <Wing split={model.type === "wingsplit"} />
+        : model.type === "tilttri" ? <TiltTri /> : <Plane kind={model.type} />}
+    </group>
+  );
+}
+
 export function Aircraft3D({ model, attitude, height = 260 }: { model: ModelKind; attitude?: Att; height?: number }) {
-  const a = attitude ?? { roll: 0, pitch: 0, yaw: 0 };
-  // Roll about X, pitch about Z, yaw about -Y, applied roll -> pitch -> yaw.
-  const rot = new Euler(a.roll, -a.yaw, a.pitch, "YZX");
+  const rot = attitudeEuler(attitude ?? { roll: 0, pitch: 0, yaw: 0 });
+  const simple = <Simple model={model} />;
   return (
     <div style={{ height, background: "linear-gradient(#cfe3f5,#f2f6fa)", borderRadius: 8 }} aria-label="3D aircraft model">
-      <Canvas camera={{ position: [-3.6, 2.2, 3.6], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 0, 0)}>
+      <Canvas camera={{ position: [-3.4, 2.1, 3.4], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 0, 0)}>
         <ambientLight intensity={0.8} />
         <directionalLight position={[3, 5, 2]} intensity={1.2} />
         <gridHelper args={[8, 16, "#9bb", "#cde"]} position={[0, -1.2, 0]} />
         <group rotation={rot}>
-          {model.type === "multi" ? <Multi arms={model.arms} plus={model.plus} />
-            : model.type === "wing" || model.type === "wingsplit" ? <Wing split={model.type === "wingsplit"} />
-            : model.type === "tilttri" ? <TiltTri /> : <Plane kind={model.type} />}
+          {model.gltf ? (
+            <Fallback key={model.gltf} fallback={simple}>
+              <Suspense fallback={simple}><Gltf url={import.meta.env.BASE_URL + model.gltf} size={model.type === "multi" ? 4 : 4.6} /></Suspense>
+            </Fallback>
+          ) : simple}
         </group>
       </Canvas>
     </div>
