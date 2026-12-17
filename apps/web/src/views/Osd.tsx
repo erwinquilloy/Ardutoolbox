@@ -806,18 +806,6 @@ export function OsdView(props: OsdViewProps) {
                   data-osd-layout={analogLayout}
                   style={{ aspectRatio: `${layout.columns} / ${layout.rows}` }}
                 >
-                  {/* Center-point crosshair — overlay rendered regardless of
-                   *  whether the FC has reported any element positions, so
-                   *  the operator always sees where the screen centre is
-                   *  while dragging items around or eyeballing positions. */}
-                  <div
-                    className="osd-preview-screen__center-marker"
-                    data-testid="osd-preview-center-marker"
-                    aria-hidden="true"
-                  >
-                    <span className="osd-preview-screen__center-marker-horizontal" />
-                    <span className="osd-preview-screen__center-marker-vertical" />
-                  </div>
                   {previewElements.length > 0 ? (
                     <div
                       ref={gridRef}
