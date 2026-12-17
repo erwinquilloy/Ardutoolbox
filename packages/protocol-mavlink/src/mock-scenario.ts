@@ -2185,46 +2185,6 @@ export function createArduPlaneMockScenario(options: MockScenarioOptions = {}): 
   )
 }
 
-// Stratos demo: the ArduPlane demo plus the parameters only the Stratos fork has. Values are the fork's defaults
-// where known; the OSD elements start enabled for radar and ADS-B so the demo shows them.
-export const stratosMockParameters: ParameterState = (() => {
-  const p: ParameterState = {
-    ...arduplaneMockParameters,
-    // Detection parameters (firmware-overrides.ts detectStratos): adaptive pitch trim, 32 RC channels, emergency landing, radar.
-    PTCH_TRIM_SPD1: 15, PTCH_TRIM_SPD2: 20, PTCH_TRIM_SPD3: 28, PTCH_TRIM_OFS1: 2, PTCH_TRIM_OFS2: 0, PTCH_TRIM_OFS3: -1,
-    RC_32CH_ENABLE: 0,
-    FS_ELAND_DELAY: 10, FS_ELAND_UPWIND: 1, FS_ELAND_GLDALT: 60, FS_ELAND_LVLALT: 30, FS_ELAND_LOTRAD: 80,
-    RTL_AUTOLAND_DLY: 0, RTL_ALT_HOME: 0, RTL_SINK_MAX: 0, RTL_CLIMB_MAX: 0, RTL_LVL_RLL_LMT: 30,
-    RADAR_TYPE: 1, RADAR_OSD_MODE: 0,
-    KFF_THRAT2ELEV: 0, KFF_FLAP2ELEV: 0, TKOFF_CNCL_DLY: 0, CRUISE_YAW_RATE: 0,
-    Q_FS_EKF_HOLD: 0, Q_MOT_CHK_RPM: 0, Q_MOT_CHK_TIME: 2, Q_TRIM_ROLL: 0,
-    MSP_DSARM_HOLD: 0, NTF_LS_ENABLE: 0, NTF_LS_MODECLR: 0,
-    OSD_AH_PITCH_MAX: 40, OSD_PEAKR_TMOUT: 5, OSD_TUNE_DTMOUT: 3, OSD_W_ASPD_LOW: 0, OSD_W_ASPD_HIGH: 0,
-    OSD_W_VERT_ACC: 0, OSD_W_ADSB_DIST: 5000, OSD_W_ADSB_ALT: 300, OSD_BATBAR_TYPE: 0, OSD_EFF_UNIT: 0
-  }
-  const elements = ['RADAR', 'ADSB', 'AOA', 'ACC_LONG', 'ACC_LAT', 'ACC_VERT', 'PEAK_RR', 'PEAK_PR', 'RC_FS', 'RC_THR', 'AUTO_FLP',
-    'ASPD_DEM', 'LOIT_RAD', 'TUNED_PN', 'TUNED_PV', 'EFFA', 'AVG_EFA', 'AVG_EFG', 'DEBUG']
-  for (let screen = 1; screen <= 4; screen += 1) {
-    elements.forEach((id, i) => {
-      p[`OSD${screen}_${id}_EN`] = screen === 1 && (id === 'RADAR' || id === 'ADSB') ? 1 : 0
-      p[`OSD${screen}_${id}_X`] = 2 + (i % 3) * 9
-      p[`OSD${screen}_${id}_Y`] = 3 + Math.floor(i / 3) * 2
-    })
-  }
-  return p
-})()
-
-export function createStratosMockScenario(options: MockScenarioOptions = {}): MockScenario {
-  return buildMockScenario(
-    {
-      vehicleType: MAV_TYPE.FIXED_WING,
-      connectText: 'Prototype Stratos connected.',
-      parameters: stratosMockParameters
-    },
-    options
-  )
-}
-
 export function createArduRoverMockScenario(options: MockScenarioOptions = {}): MockScenario {
   return buildMockScenario(
     {

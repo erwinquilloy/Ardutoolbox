@@ -13,7 +13,6 @@ import { desktopSocketsSupported } from '../desktop-bridge'
 export type TransportMode =
   | 'demo'
   | 'demo-plane'
-  | 'demo-stratos'
   | 'demo-rover'
   | 'demo-sub'
   | 'web-serial'
@@ -102,7 +101,6 @@ function readStoredTransportMode(webSerialSupported: boolean): TransportMode {
     if (
       stored === 'demo' ||
       stored === 'demo-plane' ||
-      stored === 'demo-stratos' ||
       stored === 'demo-rover' ||
       stored === 'demo-sub' ||
       stored === 'websocket'

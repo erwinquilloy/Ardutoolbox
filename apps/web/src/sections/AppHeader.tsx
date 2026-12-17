@@ -180,7 +180,6 @@ export function AppHeader({
         >
           <option value="demo">Demo (Copter)</option>
           <option value="demo-plane">Demo (Plane)</option>
-          <option value="demo-stratos">Demo (Stratos Plane)</option>
           {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-rover'
             ? <option value="demo-rover">Demo (Rover)</option> : null}
           {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-sub'

@@ -8936,8 +8936,6 @@ export function App() {
   const setupTransportLabel =
     transportMode === 'demo'
       ? 'Demo transport (Copter)'
-      : transportMode === 'demo-stratos'
-        ? 'Demo transport (Stratos Plane)'
       : transportMode === 'demo-plane'
         ? 'Demo transport (Plane)'
       : transportMode === 'demo-rover'

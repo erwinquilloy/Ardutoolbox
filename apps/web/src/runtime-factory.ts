@@ -16,7 +16,6 @@ import {
   MavlinkV2Codec,
   createArduCopterMockScenario,
   createArduPlaneMockScenario,
-  createStratosMockScenario,
   createArduRoverMockScenario,
   createArduSubMockScenario,
   type MavlinkSessionOptions
@@ -180,9 +179,7 @@ export function createRuntime(
       guidedMotionCadenceMs: readDemoMotionEnabledFromUrl() ? 250 : undefined,
       parameterOverrides
     }
-    const scenario = mode === 'demo-stratos'
-      ? createStratosMockScenario(scenarioOptions)
-      : mode === 'demo-plane'
+    const scenario = mode === 'demo-plane'
       ? createArduPlaneMockScenario(scenarioOptions)
       : mode === 'demo-rover'
         ? createArduRoverMockScenario(scenarioOptions)
@@ -190,7 +187,7 @@ export function createRuntime(
           ? createArduSubMockScenario(scenarioOptions)
           : createArduCopterMockScenario(scenarioOptions)
     return new MockTransport(
-      mode === 'demo-plane' || mode === 'demo-stratos'
+      mode === 'demo-plane'
         ? 'mock-arduplane'
         : mode === 'demo-rover'
           ? 'mock-ardurover'
