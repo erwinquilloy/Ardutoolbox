@@ -25954,3 +25954,13 @@ a.workspace-nav__item {
   white-space: nowrap;
 }
 .setup-exit-btn:hover { background: var(--surface-200, var(--surface-100)); }
+
+.calibration-compass-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+.calibration-compass-toggle small { color: var(--text-muted); }

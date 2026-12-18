@@ -246,6 +246,7 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
   // which changes a handful of times per calibration, drives a render.
   const accelCalCapture = useRef(createAccelCalCaptureState())
   const [accelCalCaptureCount, setAccelCalCaptureCount] = useState(0)
+  const [compassToggleBusy, setCompassToggleBusy] = useState(false)
 
   // Throttle used for the current-calibration load spin. Local to this card:
   // it is a transient bench choice, not something worth persisting.
@@ -478,10 +479,54 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
               className="calibration-grid"
               data-testid={calibrationTab === 'sensors' ? 'calibration-grid' : `calibration-grid-${calibrationTab}`}
             >
+              {calibrationTab === 'sensors' && readRoundedParameter(snapshot, 'COMPASS_ENABLE') !== undefined ? (() => {
+                const compassOn = readRoundedParameter(snapshot, 'COMPASS_ENABLE') !== 0
+                const toggleBlocked = !canApplyDraftParameters || busyAction !== undefined || compassToggleBusy
+                return (
+                  <div className="calibration-compass-toggle" data-testid="calibration-compass-toggle">
+                    <strong>Compass</strong>
+                    <button
+                      type="button"
+                      style={buttonStyle(compassOn ? 'primary' : 'secondary')}
+                      data-testid="calibration-compass-enable"
+                      disabled={toggleBlocked}
+                      title={
+                        compassOn
+                          ? 'Compass is enabled (COMPASS_ENABLE = 1). Click to disable it; the Wizard then skips the compass calibration.'
+                          : 'Compass is disabled (COMPASS_ENABLE = 0). Click to enable it.'
+                      }
+                      onClick={() => {
+                        const next = compassOn ? 0 : 1
+                        setCompassToggleBusy(true)
+                        void (async () => {
+                          try {
+                            await runtime.setParameter('COMPASS_ENABLE', next, UI_PARAMETER_WRITE_OPTIONS)
+                            clearDraft('COMPASS_ENABLE')
+                            setParameterNotice({
+                              tone: 'success',
+                              text: `Compass ${next ? 'enabled' : 'disabled'} (COMPASS_ENABLE = ${next}). Reboot the flight controller for it to take effect.`
+                            })
+                          } catch (error) {
+                            setParameterNotice({
+                              tone: 'danger',
+                              text: error instanceof Error ? error.message : 'Failed to write COMPASS_ENABLE.'
+                            })
+                          } finally {
+                            setCompassToggleBusy(false)
+                          }
+                        })()
+                      }}
+                    >
+                      {compassOn ? 'Enabled' : 'Disabled'}
+                    </button>
+                    <small>{compassOn ? 'Click to disable if this aircraft has no compass.' : 'Compass calibration is skipped while disabled.'}</small>
+                  </div>
+                )
+              })() : null}
               {(calibrationTab === 'sensors' ? [
                 { actionId: 'calibrate-accelerometer' as const, title: 'Accelerometer', copy: 'Keep it flat, then step through the six pose prompts until calibration completes.' },
                 { actionId: 'calibrate-level' as const, title: 'Level', copy: 'Set it level on the bench and run a quick level trim (AHRS_TRIM).' },
-                ...((Number(editedValues['COMPASS_ENABLE'] ?? readRoundedParameter(snapshot, 'COMPASS_ENABLE') ?? 1)) !== 0
+                ...((readRoundedParameter(snapshot, 'COMPASS_ENABLE') ?? 1) !== 0
                   ? [{ actionId: 'calibrate-compass' as const, title: 'Compass', copy: 'Run onboard compass calibration; rotate through all axes when prompted.' }]
                   : [])
               ] : []).map((action) => {

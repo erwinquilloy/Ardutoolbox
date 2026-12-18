@@ -145,7 +145,7 @@ export function SetupWizardAside({
         <p className="setup-wizard__instruction">{selectedSetupSection.detail}</p>
         {nextUnmetCriterion ? (
           <p className="setup-wizard__next-criterion" data-testid="setup-wizard-next-criterion">
-            <strong>Still needed:</strong> {nextUnmetCriterion.label}
+            <strong>Still needed:</strong> {stillNeededLabel(nextUnmetCriterion.label)}
           </p>
         ) : null}
         {selectedSetupSection.blockingReason ? (
@@ -285,4 +285,10 @@ export function SetupWizardAside({
       </div>
     </aside>
   )
+}
+
+// Criteria read as a state ("Compass calibrated"); after "Still needed:" the
+// task reads as a noun ("Compass calibration").
+function stillNeededLabel(label: string): string {
+  return label.replace(/\b(\w+) calibrated\b/, (_match, subject: string) => `${subject} calibration`)
 }

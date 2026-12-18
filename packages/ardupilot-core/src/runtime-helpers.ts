@@ -623,6 +623,11 @@ export function describeMissingCompass(
 }
 
 export function enabledCompassCountFromParameters(parameters: Map<string, ParameterState>): number {
+  // COMPASS_ENABLE = 0 is the master switch: the firmware ignores every compass.
+  const masterEnable = parameters.get('COMPASS_ENABLE')?.value
+  if (masterEnable !== undefined && Math.round(masterEnable) === 0) {
+    return 0
+  }
   return COMPASS_SLOTS.filter(({ use, prioId, devId }) => {
     const useValue = parameters.get(use)?.value
     const enabled = useValue !== undefined && Math.round(useValue) > 0

@@ -196,7 +196,14 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
     const failsafeConfirmation = getSetupConfirmationRecord('failsafe')
     const powerConfirmation = getSetupConfirmationRecord('power')
 
-    const baseSections = snapshot.setupSections.map((section) => {
+    // Compass disabled (COMPASS_ENABLE = 0, set from Calibration): the Wizard
+    // has no compass step at all.
+    const compassMasterOff = (snapshot.parameters ?? []).some(
+      (parameter) => parameter.id === 'COMPASS_ENABLE' && Math.round(parameter.value) === 0
+    )
+    const baseSections = snapshot.setupSections
+      .filter((section) => !(compassMasterOff && section.id === 'compass'))
+      .map((section) => {
       const panel = panelAnchorForSetupSection(section.id)
       const panelAction = setupPanelActionForSection(section.id, panel)
       const actions: SetupFlowActionDescriptor[] = [panelAction]
