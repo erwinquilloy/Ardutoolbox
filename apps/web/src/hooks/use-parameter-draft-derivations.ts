@@ -6,6 +6,8 @@
 
 import { useMemo } from 'react'
 
+import type { ParameterDefinition } from '@arduconfig/param-metadata'
+
 import {
   type ConfiguratorSnapshot,
   deriveParameterDraftEntries,
@@ -19,12 +21,29 @@ export function useParameterDraftDerivations(input: {
   snapshot: ConfiguratorSnapshot
   editedValues: ParameterDraftValues
   enumOverrides?: ReadonlySet<string>
+  /**
+   * The definitions the Parameters page SHOWS (curated + upstream + the Stratos overlay). The
+   * snapshot's own definitions come from the runtime's base catalog, which lacks what only the
+   * overlay knows (Stratos RCx_OPTION 251 and the like); checking a value against them flagged
+   * valid Stratos values as "outside the known enum values".
+   */
+  catalogParameters?: Readonly<Record<string, ParameterDefinition>>
 }) {
-  const { snapshot, editedValues, enumOverrides } = input
+  const { snapshot, editedValues, enumOverrides, catalogParameters } = input
 
+  const parametersWithCatalog = useMemo(
+    () =>
+      catalogParameters
+        ? snapshot.parameters.map((parameter) => {
+            const shown = catalogParameters[parameter.id]
+            return shown ? { ...parameter, definition: { ...parameter.definition, ...shown } } : parameter
+          })
+        : snapshot.parameters,
+    [snapshot.parameters, catalogParameters]
+  )
   const parameterDraftEntries = useMemo(
-    () => deriveParameterDraftEntries(snapshot.parameters, editedValues, enumOverrides),
-    [editedValues, snapshot.parameters, enumOverrides]
+    () => deriveParameterDraftEntries(parametersWithCatalog, editedValues, enumOverrides),
+    [editedValues, parametersWithCatalog, enumOverrides]
   )
   const parameterDraftById = useMemo(
     () => new Map(parameterDraftEntries.map((entry) => [entry.id, entry])),

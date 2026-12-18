@@ -2460,7 +2460,12 @@ export function App() {
     stagedParameterGroups,
     invalidParameterGroups,
     rebootRequiredDrafts
-  } = useParameterDraftDerivations({ snapshot, editedValues, enumOverrides: parameterEnumOverrides })
+  } = useParameterDraftDerivations({
+    snapshot,
+    editedValues,
+    enumOverrides: parameterEnumOverrides,
+    catalogParameters: metadataCatalog.parameters
+  })
   // Snapshot restore curation: off-by-default calibration exclusion (restoring
   // another unit's accel/gyro/compass calibration + AHRS trim onto different
   // hardware is wrong by default) plus a per-row Drop so the operator can

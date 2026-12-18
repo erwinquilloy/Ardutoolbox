@@ -275,7 +275,9 @@ function deriveParameterDraftEntry(
     !parameter.definition.bitmask
   ) {
     const matchesOption = parameter.definition.options.some((option) => Object.is(option.value, parsedValue))
-    if (!matchesOption) {
+    // A Stratos build (skipMaximumCheck) adds enum values upstream does not have (RCx_OPTION 251, modes 26/27,
+    // ...) faster than the metadata follows, so an unlisted value is not an error there. Stock ArduPilot keeps it.
+    if (!matchesOption && !skipMaximumCheck) {
       if (enumOverride) {
         // Operator chose "Override and write anyway" — usually because the
         // metadata enum is lagging firmware. Fall through to the normal
