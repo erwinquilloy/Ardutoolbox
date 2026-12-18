@@ -1469,8 +1469,13 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
                   met: true
                 }
               : {
-                  label: 'Battery failsafe has an action, not just a warning',
-                  met: batteryFailsafe !== undefined && batteryFailsafe !== 0
+                  // Warn only (BATT_FS_LOW_ACT = 0) is a choice the pilot may make --
+                  // a wing that must not leave its mission for a battery, a bench
+                  // build with the thresholds at 0. The criterion used to demand
+                  // an action, so the step could never complete for them. It now
+                  // only needs the parameter read back from the vehicle.
+                  label: 'Battery failsafe action is set (Warn only is allowed)',
+                  met: batteryFailsafe !== undefined
                 },
             // The step reviewed WHETHER the failsafe fires and never WHERE it
             // goes. FS_THR_ENABLE defaults to ALWAYS_RTL, so RTL is the default

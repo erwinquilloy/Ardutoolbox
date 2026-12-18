@@ -249,16 +249,6 @@ export function buildFailsafeRows(input: {
           {
             source: 'Battery failsafe',
             group: 'Low battery',
-            paramId: 'BATT_LOW_MAH',
-            formatted: (() => {
-              const raw = readRoundedParameter(input.snapshot, 'BATT_LOW_MAH')
-              return raw !== undefined ? `${raw} mAh` : 'Not synced'
-            })(),
-            isSynced: readParameterValue(input.snapshot, 'BATT_LOW_MAH') !== undefined
-          },
-          {
-            source: 'Battery failsafe',
-            group: 'Low battery',
             paramId: 'BATT_FS_LOW_ACT',
             formatted: formatArducopterBatteryFailsafeAction(input.batteryFailsafe),
             isSynced: input.batteryFailsafe !== undefined
@@ -269,16 +259,6 @@ export function buildFailsafeRows(input: {
             paramId: 'BATT_CRT_VOLT',
             formatted: input.batteryCriticalVoltage !== undefined ? `${input.batteryCriticalVoltage.toFixed(2)} V` : 'Not synced',
             isSynced: input.batteryCriticalVoltage !== undefined
-          },
-          {
-            source: 'Battery failsafe',
-            group: 'Critical battery',
-            paramId: 'BATT_CRT_MAH',
-            formatted: (() => {
-              const raw = readRoundedParameter(input.snapshot, 'BATT_CRT_MAH')
-              return raw !== undefined ? `${raw} mAh` : 'Not synced'
-            })(),
-            isSynced: readParameterValue(input.snapshot, 'BATT_CRT_MAH') !== undefined
           },
           {
             source: 'Battery failsafe',

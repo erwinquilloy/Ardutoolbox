@@ -4580,10 +4580,8 @@ export const arducopterMetadata: FirmwareMetadataBundle = {
         'FS_THR_VALUE',
         'BATT_FS_VOLTSRC',
         'BATT_LOW_VOLT',
-        'BATT_LOW_MAH',
         'BATT_FS_LOW_ACT',
         'BATT_CRT_VOLT',
-        'BATT_CRT_MAH',
         'BATT_FS_CRT_ACT',
         // Where RTL goes. FS_THR_ENABLE defaults to ALWAYS_RTL, so this is the
         // destination of the DEFAULT failsafe response, and it was declared

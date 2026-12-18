@@ -661,7 +661,7 @@ describe('wizard audit 2026-10 — sequence lock, radio, failsafe and power', ()
     const copter = failsafeFor('ArduCopter', { FS_THR_ENABLE: 1 }, { rtlAltitudeMetres: 30 })
     expect(copter.criteria.map((criterion) => criterion.label)).toEqual([
       'Throttle failsafe is enabled',
-      'Battery failsafe has an action, not just a warning',
+      'Battery failsafe action is set (Warn only is allowed)',
       'Return altitude above tree height (20 m)',
       'RC link seen, or radio verified elsewhere',
       'Battery telemetry live',

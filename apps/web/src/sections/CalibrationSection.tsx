@@ -259,6 +259,10 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
    * meter and type the value, and the motors stopped before they could.
    */
   const [currentCalLoadSeconds, setCurrentCalLoadSeconds] = useState(String(BATTERY_CURRENT_LOAD_SECONDS))
+  // Battery capacity card (Power): the pack size and the optional capacity
+  // thresholds. The Failsafe tab sets the battery failsafe on voltages only.
+  const [capacityEdits, setCapacityEdits] = useState<Record<string, string>>({})
+  const [capacityNotice, setCapacityNotice] = useState<{ tone: 'success' | 'danger'; text: string } | undefined>(undefined)
   /**
    * Reported current CAPTURED during the load, not read live at click time.
    *
@@ -775,6 +779,71 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
                         <li>If the reading still drifts, suspect the battery analog divider — check BATT_VOLT_PIN / BATT_VOLT_MULT defaults for your board.</li>
                       </ol>
                     </details>
+                  </article>
+                )
+              })()}
+
+              {(() => {
+                if (calibrationTab !== 'power') return null
+                const fields = [
+                  { id: 'BATT_CAPACITY', label: 'Pack capacity (mAh)', hint: 'The mAh printed on the pack.' },
+                  { id: 'BATT_LOW_MAH', label: 'Low battery at (mAh left)', hint: '0 = off. Optional: the failsafe works on voltage alone.' },
+                  { id: 'BATT_CRT_MAH', label: 'Critical battery at (mAh left)', hint: '0 = off. Below the low value.' }
+                ].filter((field) => readParameterValue(snapshot, field.id) !== undefined)
+                if (fields.length === 0) return null
+                const changes = fields
+                  .map((field) => ({ id: field.id, text: capacityEdits[field.id] }))
+                  .filter((entry) => entry.text !== undefined && entry.text.trim() !== '')
+                  .map((entry) => ({ id: entry.id, next: Number(entry.text) }))
+                  .filter((entry) => Number.isFinite(entry.next) && entry.next >= 0 && entry.next !== readParameterValue(snapshot, entry.id))
+                const canApply = canApplyDraftParameters && busyAction === undefined && changes.length > 0
+                return (
+                  <article className="calibration-card" data-testid="calibration-card-battery-capacity">
+                    <div className="calibration-card__header">
+                      <strong>Battery capacity</strong>
+                      <StatusBadge tone={capacityNotice?.tone ?? 'neutral'}>
+                        {capacityNotice ? (capacityNotice.tone === 'danger' ? 'failed' : 'saved') : 'idle'}
+                      </StatusBadge>
+                    </div>
+                    <p>The pack size, and optional low and critical thresholds in mAh left. The battery failsafe is set on voltages, on the Failsafe tab; these add a capacity trigger only if you set them above 0.</p>
+                    {fields.map((field) => (
+                      <label key={field.id} className="scoped-editor-field scoped-editor-field--compact">
+                        <span>{field.label}</span>
+                        <input
+                          type="number"
+                          step="1"
+                          min="0"
+                          inputMode="numeric"
+                          value={capacityEdits[field.id] ?? String(Math.round(readParameterValue(snapshot, field.id) ?? 0))}
+                          onChange={(event) => setCapacityEdits((edits) => ({ ...edits, [field.id]: event.target.value }))}
+                          data-testid={`battery-capacity-${field.id}`}
+                        />
+                        <small>{field.hint}</small>
+                      </label>
+                    ))}
+                    <button
+                      type="button"
+                      style={buttonStyle('primary')}
+                      data-testid="battery-capacity-apply"
+                      disabled={!canApply}
+                      onClick={() => {
+                        void (async () => {
+                          try {
+                            for (const change of changes) {
+                              await runtime.setParameter(change.id, Math.round(change.next), UI_PARAMETER_WRITE_OPTIONS)
+                            }
+                            setCapacityEdits({})
+                            setCapacityNotice({ tone: 'success', text: `Saved ${changes.map((change) => change.id).join(', ')}.` })
+                          } catch (error) {
+                            setCapacityNotice({ tone: 'danger', text: error instanceof Error ? error.message : 'Failed to write the capacity settings.' })
+                          }
+                        })()
+                      }}
+                    >
+                      Save capacity
+                    </button>
+                    {!canApplyDraftParameters ? <p className="calibration-card__blocked">Finish parameter sync and disarm before saving.</p> : null}
+                    {capacityNotice ? <p className="calibration-card__blocked">{capacityNotice.text}</p> : null}
                   </article>
                 )
               })()}

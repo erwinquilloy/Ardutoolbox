@@ -103,7 +103,12 @@ export function FailsafeSection(props: FailsafeSectionProps) {
         (parameter) =>
           !failsafeIds.has(parameter.id) &&
           !isPreArmParamId(parameter.id) &&
-          !isDisabledBatteryParamId(parameter.id)
+          !isDisabledBatteryParamId(parameter.id) &&
+          // The battery failsafe is set up on voltages only. A capacity
+          // threshold (BATT_LOW_MAH / BATT_CRT_MAH) trips on the mAh the current
+          // sensor counted, so a mis-scaled sensor or a pack not fully charged
+          // fires it early or late; it is not offered here.
+          !/^BATT\d?_(LOW|CRT)_MAH$/.test(parameter.id)
       )
     }))
     .filter((group) => group.parameters.length > 0)

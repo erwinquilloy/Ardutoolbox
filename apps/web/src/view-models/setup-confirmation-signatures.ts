@@ -265,7 +265,6 @@ export function buildSetupConfirmationSignatures(inputs: SetupConfirmationSignat
         batteryCriticalAction: readRoundedParameter(snapshot, 'BATT_FS_CRT_ACT'),
         batteryLowVoltage: readParameterValue(snapshot, 'BATT_LOW_VOLT'),
         batteryCriticalVoltage: readParameterValue(snapshot, 'BATT_CRT_VOLT'),
-        batteryLowCapacity: readParameterValue(snapshot, 'BATT_LOW_MAH'),
         ...failsafeVehicleKeys
       }),
       power: JSON.stringify({
