@@ -346,6 +346,7 @@ import { useLogUpload } from './hooks/use-log-upload'
 import { CalibrationSection } from './sections/CalibrationSection'
 import { OsdSection } from './sections/OsdSection'
 import { OutputsSection } from './sections/OutputsSection'
+import { AirframePresetPicker } from './views/AirframePresetPicker'
 import { MixerPresetsView } from './views/MixerPresets'
 import { ParametersSection } from './sections/ParametersSection'
 import { PortsSection } from './sections/PortsSection'
@@ -9919,6 +9920,19 @@ export function App() {
 
                   <div className="setup-wizard__body">
                     <div className="setup-wizard__main">
+                      {selectedSetupSection.id === 'airframe' && isPlaneVehicle ? (
+                        <AirframePresetPicker
+                          parameters={snapshot.parameters}
+                          boardVersion={snapshot.hardware.board?.boardVersion}
+                          canWrite={canApplyDraftParameters && busyAction === undefined}
+                          onWrite={async (changes) => {
+                            for (const change of changes) {
+                              await runtime.setParameter(change.paramId, change.next, UI_PARAMETER_WRITE_OPTIONS)
+                              clearDraft(change.paramId)
+                            }
+                          }}
+                        />
+                      ) : null}
                       {selectedSetupSection.id === 'airframe' && !isCopterVehicle && qEnableParameter ? (
                         <div className="setup-wizard__task-card" data-testid="plane-frame-config">
                           <div className="setup-wizard__task-header">
