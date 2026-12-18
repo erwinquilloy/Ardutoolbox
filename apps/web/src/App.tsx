@@ -9689,6 +9689,34 @@ export function App() {
         />
 
         <div className="workspace-main">
+          {/* Shown only while the Wizard is running and the operator is on another
+              page: a way back, and a way out so they can set up manually. Exit
+              ends the flow, which removes this bar. */}
+          {setupMode === 'wizard' && activeViewId !== 'guided-setup' ? (
+            <div className="setup-return-wrap">
+              <button
+                type="button"
+                className="setup-return-bar"
+                data-testid="setup-return-to-wizard"
+                onClick={() => setActiveViewId('guided-setup')}
+              >
+                ← Return to Wizard
+                {selectedSetupSection ? <span>{selectedSetupSection.title}</span> : null}
+              </button>
+              <button
+                type="button"
+                className="setup-exit-btn"
+                data-testid="setup-exit-wizard"
+                title="Leave the Wizard and set up manually"
+                onClick={() => {
+                  setPendingSetupWizardFocusId(undefined)
+                  setSetupMode('overview')
+                }}
+              >
+                Exit Wizard
+              </button>
+            </div>
+          ) : null}
           <WorkspaceNotes
             snapshot={snapshot}
             sessionNotice={sessionNotice}

@@ -25928,3 +25928,29 @@ a.workspace-nav__item {
     flex: 1 1 auto;
   }
 }
+
+.setup-return-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-bottom: 10px;
+}
+.setup-return-wrap .setup-return-bar {
+  flex: 1;
+  margin-bottom: 0;
+  position: static;
+}
+.setup-exit-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong, var(--primary-500));
+  background: var(--surface-100);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.setup-exit-btn:hover { background: var(--surface-200, var(--surface-100)); }
