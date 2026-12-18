@@ -27,6 +27,12 @@ Ardutoolbox is ArduConfigurator made simpler for everyday pilots. The screens ar
 
 Parameters load fast on connect: when the board supports MAVFTP, the whole table is read as one packed file, as Mission Planner does, and the app falls back to the normal message stream otherwise.
 
+The Wizard takes a new build from first connect to maiden flight, in the order INAV Configurator uses: link, airframe, ports, receiver, sensors, modes, outputs, then one Battery & Failsafe step. For a plane the airframe step offers presets (flying wing, twin, conventional, V-tail) that list exactly what they will write, and a board already set up keeps its outputs unless you choose to overwrite them. Any step can be opened or skipped. A Return to Wizard bar follows you to other pages, and Exit Wizard or Finish Wizard ends it. If the compass is switched off on the Calibration page, the Wizard drops its compass step.
+
+On a Stratos build the full Stratos parameter list is used, so its own options (RCx_OPTION 251 RTL Autoland Commit, the Course Hold and Auto Trim modes and more) are named and accepted. Stock firmware uses the full upstream ArduPilot list.
+
+The Logs page lists the logs on the board. Review log downloads one and opens it in the online [Log Analyzer](https://erwinquilloy.github.io/ardupilot-tools/log-analyzer.html). The colours follow Mission Planner's dark theme with green accents.
+
 ## Preview
 
 Screens from a simulated ArduPlane Stratos.
