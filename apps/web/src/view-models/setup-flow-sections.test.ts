@@ -882,7 +882,7 @@ describe('wizard audit 2026-10 — reboots ride on the current step; every step 
   it('every step carries a next-step line; the last one is a handoff to the first flight', () => {
     const sections = build()
     expect(sections.every((section) => typeof section.nextStep === 'string' && section.nextStep.startsWith('Next:') || section.nextStep?.startsWith('Setup on the bench'))).toBe(true)
-    expect(sections[0].nextStep).toBe('Next: set each serial port to what is wired to it.')
+    expect(sections[0].nextStep).toBe('Next: compass calibration, or skip it on a build with no compass.')
     expect(sections[2].nextStep).toBe('Next: Beta.')
     expect(sections[3].nextStep).toMatch(/props on, pack on, a first flight in Stabilize/)
   })
@@ -1117,7 +1117,7 @@ describe('phase 2 — Maiden Hover reads the first flight from its log', () => {
 describe('phase 2 — Hover Throttle: learned, accepted, and the throttle controller follows it', () => {
   const label = (action: { label?: string }) => action.label
   const isDisabled = (action: unknown) => (action as { disabled?: boolean }).disabled === true
-  const HOVER = [{ id: 'hover', title: 'Hover Throttle' }]
+  const HOVER = [{ id: 'hover', title: 'Hover Throttle' }, { id: 'later', title: 'Filters' }]
   const build = (values: Record<string, number>, over: Partial<SetupFlowSectionsInputs> = {}) =>
     buildSetupFlowSections(
       inputs(HOVER, {
@@ -1142,7 +1142,7 @@ describe('phase 2 — Hover Throttle: learned, accepted, and the throttle contro
       'Hover flight confirmed'
     ])
     expect(isDisabled(done.actions.find((action) => label(action) === 'Confirm Hover Throttle'))).toBe(false)
-    expect(done.nextStep).toMatch(/harmonic notch/)
+    expect(done.nextStep).toBe('Next: Filters.')
   })
 
   it('4.7 names are read at their own scale', () => {
@@ -1163,7 +1163,7 @@ describe('phase 2 — Hover Throttle: learned, accepted, and the throttle contro
 describe('phase 2 — Filters: the harmonic notch placed from the hover', () => {
   const label = (action: { label?: string }) => action.label
   const isDisabled = (action: unknown) => (action as { disabled?: boolean }).disabled === true
-  const FILTERS = [{ id: 'filters', title: 'Filters' }]
+  const FILTERS = [{ id: 'filters', title: 'Filters' }, { id: 'autotune', title: 'Autotune' }]
   const escPlan = { escTelemetry: true, hoverFundamentalHz: 150, hoverThrottle: 0.2, hoverSeconds: 30, notes: [] }
   const build = (values: Record<string, number>, over: Partial<SetupFlowSectionsInputs> = {}) =>
     buildSetupFlowSections(
@@ -1302,7 +1302,7 @@ describe('Outputs leads with the ESC protocol; Initial Tune reads the vehicle', 
   })
 
   it('initial tune: the 20 Hz gyro default and a missing battery range are the two tells', () => {
-    const TUNE = [{ id: 'initial-tune', title: 'Initial Tune' }]
+    const TUNE = [{ id: 'initial-tune', title: 'Initial Tune' }, { id: 'modes', title: 'Flight Modes' }]
     const build = (values: Record<string, number>, over: Partial<SetupFlowSectionsInputs> = {}) =>
       buildSetupFlowSections(inputs(TUNE, { snapshot: snapshot(TUNE, { parameters: Object.entries(values).map(([id, value]) => ({ id, value })) }), ...over }))[0]
     const stock = build({ INS_GYRO_FILTER: 20, MOT_THST_EXPO: 0.65 })
@@ -1312,6 +1312,41 @@ describe('Outputs leads with the ESC protocol; Initial Tune reads the vehicle', 
     const set = build({ INS_GYRO_FILTER: 80, MOT_THST_EXPO: 0.55, MOT_BAT_VOLT_MAX: 16.8, MOT_BAT_VOLT_MIN: 13.2 })
     expect(set.criteria.filter((criterion) => !criterion.met).map((criterion) => criterion.label)).toEqual(['Initial tune confirmed'])
     expect(set.summary).toBe('Gyro filter 80 Hz, pack 13.2–16.8 V.')
-    expect(set.nextStep).toMatch(/Stabilize and AltHold/)
+    expect(set.nextStep).toMatch(/flight modes/)
+  })
+})
+
+describe('Battery & Failsafe is one Wizard step', () => {
+  const FLOW = [
+    { id: 'link', title: 'Vehicle Link' },
+    { id: 'power', title: 'Battery' },
+    { id: 'failsafe', title: 'Failsafe' },
+    { id: 'later', title: 'Later' }
+  ]
+  it('merges power and failsafe into one step with both parts\u2019 criteria', () => {
+    const idle = { status: 'idle', summary: '', instructions: [], statusTexts: [] }
+    const sections = buildSetupFlowSections(
+      inputs(FLOW, {
+        snapshot: snapshot(FLOW, {
+          parameters: [],
+          liveVerification: { rcInput: { verified: true, channelCount: 8 }, batteryTelemetry: { verified: false } },
+          guidedActions: { 'request-parameters': idle, 'reboot-autopilot': idle }
+        }),
+        batteryMonitor: 4,
+        batteryFailsafe: 2,
+        rtlAltitudeMetres: 30
+      })
+    )
+    expect(sections.map((section) => section.id)).toEqual(['link', 'power', 'later'])
+    const merged = sections[1]
+    expect(merged.title).toBe('Battery & Failsafe')
+    expect(merged.criteria.some((criterion) => /Power review confirmed/.test(criterion.label))).toBe(true)
+    expect(merged.criteria.length).toBeGreaterThan(4)
+    // Confirmations still target each part by its own id.
+    const confirmTargets = merged.actions
+      .filter((action) => action.kind === 'confirm-step' || action.kind === 'clear-confirmation')
+      .map((action) => (action as { sectionId?: string }).sectionId)
+    expect(confirmTargets).toContain('power')
+    expect(sections[0].nextStep).toMatch(/battery monitor and failsafes/)
   })
 })

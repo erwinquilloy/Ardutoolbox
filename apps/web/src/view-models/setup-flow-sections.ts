@@ -243,7 +243,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             snapshot.connection.kind !== 'connected'
               ? 'Connect, then wait for the parameters to sync.'
               : 'Re-sync parameters any time you want a fresh copy.'
-          nextStep = 'Next: set each serial port to what is wired to it.'
           evidence = [
             `Link: ${snapshot.connection.kind}`,
             `Sync: ${formatParameterSync(snapshot)}`,
@@ -359,7 +358,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = portsConfirmation?.outcome
-          nextStep = 'Next: confirm the frame and the board orientation.'
           break
         }
         case 'airframe': {
@@ -522,7 +520,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = airframeConfirmation?.outcome
-          nextStep = 'Next: check motor order and spin direction, props off.'
           break
         }
         case 'outputs':
@@ -705,7 +702,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = motorRangeConfirmation?.outcome
-          nextStep = 'Next: the initial tune, from the prop size and the pack.'
           break
         }
         case 'initial-tune': {
@@ -768,7 +764,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = initialTuneConfirmation?.outcome
-          nextStep = 'Next: put Stabilize and AltHold on the mode switch.'
           break
         }
         case 'accelerometer': {
@@ -901,7 +896,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
               })
             }
           }
-          nextStep = 'Next: level calibration, with the vehicle sitting flat.'
           break
         }
         case 'level': {
@@ -910,7 +904,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           // a few seconds and stores AHRS_TRIM_X/Y. No per-pose loop.
           const actionState = snapshot.guidedActions['calibrate-level']
           confirmationOutcome = levelConfirmation?.outcome
-          nextStep = 'Next: compass calibration, or skip it on a build with no compass.'
           // Stored AHRS_TRIM_X/Y on the vehicle count as the record: guided
           // actions reset to idle on every reboot, so a level cal run in-app
           // and never explicitly confirmed un-completed the step after the
@@ -1014,7 +1007,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           break
         }
         case 'compass': {
-          nextStep = 'Next: bind the receiver and map the sticks.'
           const actionState = snapshot.guidedActions['calibrate-compass']
           const compassStepSkipReason = deriveCompassStepSkipReason(snapshot)
           confirmationOutcome = compassConfirmation?.outcome
@@ -1696,7 +1688,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             detail = `Put ${!hasStabilize && !hasAltHold ? 'Stabilize and AltHold' : !hasStabilize ? 'Stabilize' : 'AltHold'} on the switch: the first flight is flown in Stabilize, and the hover-throttle and Autotune flights need AltHold.`
           }
           confirmationOutcome = modesConfirmation?.outcome
-          nextStep = 'Next: the battery monitor, with a pack plugged in.'
           break
         }
         case 'power': {
@@ -1829,7 +1820,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
               : !batteryMonitorConfigured || !snapshot.liveVerification.batteryTelemetry.verified
           })
           confirmationOutcome = powerConfirmation?.outcome
-          nextStep = 'Next: review the failsafes.'
           break
         }
         case 'readiness': {
@@ -2144,7 +2134,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = hoverConfirmation?.outcome
-          nextStep = 'Next: the harmonic notch, placed from a hover log.'
           break
         }
         case 'filters': {
@@ -2229,7 +2218,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = filtersConfirmation?.outcome
-          nextStep = 'Next: autotune, one axis at a time, in AltHold on a calm day.'
           break
         }
         case 'autotune': {
@@ -2541,7 +2529,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           actions[actions.indexOf(panelAction)] = { kind: 'scroll', label: 'Open Calibration', panelId: 'setup-panel-calibration' }
 
           confirmationOutcome = sensorsConfirmation?.outcome
-          nextStep = 'Next: bind the receiver and check the sticks.'
           break
         }
         default: {
@@ -2665,7 +2652,7 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
         id: section.id,
         title: section.title,
         status,
-        sequenceState: 'open',
+        sequenceState: 'open' as const,
         summary,
         detail,
         evidence,
@@ -2680,17 +2667,19 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
       }
     })
 
+    const mergedSections = mergeBatteryAndFailsafe(baseSections)
+
     // A pending reboot / re-sync follow-up gates the CURRENT step. When every
     // step is satisfied it gates the last one, so the flow does not report
     // complete over a board that still needs rebooting.
     const followUpPending = parameterFollowUp?.refreshRequired === true
-    const firstIncompleteIndex = baseSections.findIndex((section) => section.status !== 'complete')
+    const firstIncompleteIndex = mergedSections.findIndex((section) => section.status !== 'complete')
     const gateIndex =
-      firstIncompleteIndex >= 0 ? firstIncompleteIndex : followUpPending ? baseSections.length - 1 : -1
+      firstIncompleteIndex >= 0 ? firstIncompleteIndex : followUpPending ? mergedSections.length - 1 : -1
     const bodyNextStep = (index: number): string | undefined => {
-      const next = baseSections[index + 1]
+      const next = mergedSections[index + 1]
       if (next) {
-        return `Next: ${next.title}.`
+        return `Next: ${NEXT_STEP_HINTS[next.id] ?? `${next.title}.`}`
       }
       // The end of the bench phase is a handoff, not a trophy.
       return isCopterVehicle
@@ -2700,7 +2689,7 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           : 'Setup on the bench is done. Next: a first careful test under power, in a safe area.'
     }
 
-    return baseSections.map((section, index) => {
+    return mergedSections.map((section, index) => {
       const nextStep = section.nextStep ?? bodyNextStep(index)
       // A satisfied section reads complete wherever it sits: a compass already
       // calibrated on the vehicle three steps ahead of the current one is a
@@ -2771,3 +2760,82 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
     })
 }
 
+
+
+/** What the next step asks for, keyed by its id. The flow order differs per vehicle, so this is looked up from whatever step actually comes next. */
+const NEXT_STEP_HINTS: Record<string, string> = {
+  ports: 'set each serial port to what is wired to it.',
+  airframe: 'pick the airframe and confirm the board orientation.',
+  radio: 'bind the receiver and check the sticks.',
+  sensors: 'calibrate the accelerometer, level and compass.',
+  accelerometer: 'accelerometer calibration, six poses.',
+  level: 'level calibration, with the vehicle sitting flat.',
+  compass: 'compass calibration, or skip it on a build with no compass.',
+  outputs: 'check the outputs and motor direction, props off.',
+  'motor-range': 'set the motor spin range, props off.',
+  'initial-tune': 'the initial tune, from the prop size and the pack.',
+  modes: 'put the flight modes on the mode switch.',
+  drive: 'drive tuning on the bench.',
+  power: 'battery monitor and failsafes, with a pack plugged in.',
+  failsafe: 'review the failsafes.',
+  readiness: 'the pre-arm check, with the pack on.',
+  hover: 'learn the hover throttle from a hover.',
+  filters: 'the harmonic notch, placed from a hover log.',
+  autotune: 'autotune, one axis at a time, in AltHold on a calm day.',
+  'plane-autotune': 'autotune in flight, on a calm day.'
+}
+
+const MERGED_POWER_TITLE = 'Battery & Failsafe'
+
+/**
+ * Battery and Failsafe are one Wizard step. Each part keeps its own criteria,
+ * confirmation and actions (their sectionIds still say 'power' / 'failsafe', so
+ * confirmations and jumps work unchanged); the merged step is complete when both
+ * parts are.
+ */
+function mergeBatteryAndFailsafe<T extends SetupFlowSectionDescriptor>(sections: T[]): T[] {
+  const powerIndex = sections.findIndex((section) => section.id === 'power')
+  const failsafeIndex = sections.findIndex((section) => section.id === 'failsafe')
+  if (powerIndex < 0 || failsafeIndex < 0) {
+    return sections
+  }
+  const power = sections[powerIndex]
+  const failsafe = sections[failsafeIndex]
+  const powerDone = power.status === 'complete'
+  const lead = powerDone ? failsafe : power
+  const tag = (part: 'Battery' | 'Failsafe') => (action: SetupFlowActionDescriptor): SetupFlowActionDescriptor =>
+    action.kind === 'confirm-step' && action.confirmationOutcome === 'overridden'
+      ? { ...action, label: `Override ${part} — Continue Anyway` }
+      : action
+  const powerActions = power.actions.map(tag('Battery'))
+  const failsafeActions = failsafe.actions.map(tag('Failsafe'))
+  const seen = new Set<string>()
+  const actions = [...(powerDone ? [...failsafeActions, ...powerActions] : [...powerActions, ...failsafeActions])].filter(
+    (action) => {
+      const key = `${action.kind}|${action.label}|${'sectionId' in action ? action.sectionId : ''}|${'actionId' in action ? action.actionId : ''}|${'panelId' in action ? action.panelId : ''}`
+      if (seen.has(key)) {
+        return false
+      }
+      seen.add(key)
+      return true
+    }
+  )
+  const criteria = [...power.criteria, ...failsafe.criteria]
+  const merged: T = {
+    ...power,
+    title: MERGED_POWER_TITLE,
+    status: deriveSetupStatusFromCriteria(criteria),
+    criteria,
+    criteriaMetCount: criteria.filter((criterion) => criterion.met).length,
+    summary: lead.summary,
+    detail: lead.detail,
+    evidence: [...power.evidence.slice(0, 2), ...failsafe.evidence.slice(0, 2)],
+    confirmationOutcome: lead.confirmationOutcome ?? power.confirmationOutcome ?? failsafe.confirmationOutcome,
+    blockingReason: lead.blockingReason,
+    nextStep: undefined,
+    actions
+  }
+  return sections.flatMap((section, index) =>
+    index === powerIndex ? [merged] : index === failsafeIndex ? [] : [section]
+  )
+}
