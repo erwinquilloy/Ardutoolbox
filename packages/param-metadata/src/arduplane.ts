@@ -4385,16 +4385,23 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       actions: ['request-parameters']
     },
     {
+      id: 'airframe',
+      title: 'Airframe',
+      description: 'Set Q_ENABLE = 1 for a QuadPlane. A fixed wing leaves it at 0.',
+      requiredParameters: ['Q_ENABLE']
+    },
+    {
       id: 'ports',
       title: 'Ports',
       description: 'Check the serial port protocols match the connected peripherals.',
       requiredParameters: ['SERIAL1_PROTOCOL', 'SERIAL2_PROTOCOL'],
     },
     {
-      id: 'airframe',
-      title: 'Airframe',
-      description: 'Set Q_ENABLE = 1 for a QuadPlane. A fixed wing leaves it at 0.',
-      requiredParameters: ['Q_ENABLE']
+      id: 'radio',
+      title: 'Receiver',
+      description: 'Check the sticks and the mode channel.',
+      requiredParameters: ['FLTMODE_CH'],
+      requiredLiveSignals: ['rc-input'],
     },
     {
       id: 'sensors',
@@ -4402,13 +4409,6 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       description: 'Check the board orientation and compass.',
       requiredParameters: ['AHRS_ORIENTATION', 'COMPASS_USE'],
       actions: ['calibrate-accelerometer', 'calibrate-level', 'calibrate-compass']
-    },
-    {
-      id: 'radio',
-      title: 'Radio',
-      description: 'Check the sticks and the mode channel.',
-      requiredParameters: ['FLTMODE_CH'],
-      requiredLiveSignals: ['rc-input'],
     },
     {
       // Plane has FLTMODE_CH / FLTMODE1-6 like Copter, and the Radio step's

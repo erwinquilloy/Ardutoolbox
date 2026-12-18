@@ -25964,3 +25964,14 @@ a.workspace-nav__item {
   margin-bottom: 4px;
 }
 .calibration-compass-toggle small { color: var(--text-muted); }
+
+.setup-wizard__after-label {
+  align-self: center;
+  flex: 0 0 auto;
+  padding: 0 6px 0 12px;
+  border-left: 1px dashed var(--border-strong, rgba(127, 140, 160, 0.5));
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}

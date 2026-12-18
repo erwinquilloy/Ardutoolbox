@@ -4434,6 +4434,16 @@ export const arducopterMetadata: FirmwareMetadataBundle = {
       actions: ['request-parameters']
     },
     {
+      id: 'airframe',
+      title: 'Airframe',
+      description: 'Check the frame class and type.',
+      requiredParameters: ['FRAME_CLASS', 'FRAME_TYPE'],
+      // FRAME_CLASS=0 means "no frame picked" — ArduPilot logs "Frame:
+      // UNSUPPORTED", refuses every calibration COMMAND, and won't arm. Require
+      // it non-zero so a present-but-zero param doesn't read as complete.
+      requiredNonZeroParameters: ['FRAME_CLASS']
+    },
+    {
       // Ports comes BEFORE everything that depends on a peripheral. A receiver
       // cannot be set up while the UART feeding it is still SERIALn_PROTOCOL=2
       // (MAVLink2), and the same is true of GPS, ESC telemetry and DisplayPort
@@ -4447,34 +4457,28 @@ export const arducopterMetadata: FirmwareMetadataBundle = {
       requiredParameters: ['SERIAL1_PROTOCOL', 'SERIAL2_PROTOCOL']
     },
     {
-      id: 'airframe',
-      title: 'Airframe',
-      description: 'Check the frame class and type.',
-      requiredParameters: ['FRAME_CLASS', 'FRAME_TYPE'],
-      // FRAME_CLASS=0 means "no frame picked" — ArduPilot logs "Frame:
-      // UNSUPPORTED", refuses every calibration COMMAND, and won't arm. Require
-      // it non-zero so a present-but-zero param doesn't read as complete.
-      requiredNonZeroParameters: ['FRAME_CLASS']
-    },
-    {
-      id: 'outputs',
-      title: 'Outputs',
-      description: 'Check which output drives each motor. Props off.',
-      requiredParameters: ['SERVO1_FUNCTION', 'SERVO2_FUNCTION', 'SERVO3_FUNCTION', 'SERVO4_FUNCTION'],
-      // At least one SERVOn_FUNCTION must be assigned (non-zero), else
-      // nothing is wired to motors. Covers the first 8 channels (the slots
-      // ArduPilot auto-populates from FRAME_CLASS); higher channels are
-      // aux/peripherals.
-      requiredAnyNonZeroParameters: [
-        'SERVO1_FUNCTION',
-        'SERVO2_FUNCTION',
-        'SERVO3_FUNCTION',
-        'SERVO4_FUNCTION',
-        'SERVO5_FUNCTION',
-        'SERVO6_FUNCTION',
-        'SERVO7_FUNCTION',
-        'SERVO8_FUNCTION'
-      ]
+      id: 'radio',
+      title: 'Receiver',
+      description: 'Map and calibrate the sticks.',
+      requiredParameters: [
+        'RCMAP_ROLL',
+        'RCMAP_PITCH',
+        'RCMAP_THROTTLE',
+        'RCMAP_YAW',
+        'RC1_MIN',
+        'RC1_MAX',
+        'RC1_TRIM',
+        'RC2_MIN',
+        'RC2_MAX',
+        'RC2_TRIM',
+        'RC3_MIN',
+        'RC3_MAX',
+        'RC3_TRIM',
+        'RC4_MIN',
+        'RC4_MAX',
+        'RC4_TRIM'
+      ],
+      requiredLiveSignals: ['rc-input'],
     },
     {
       id: 'accelerometer',
@@ -4511,28 +4515,24 @@ export const arducopterMetadata: FirmwareMetadataBundle = {
       actions: ['calibrate-compass']
     },
     {
-      id: 'radio',
-      title: 'Radio',
-      description: 'Map and calibrate the sticks.',
-      requiredParameters: [
-        'RCMAP_ROLL',
-        'RCMAP_PITCH',
-        'RCMAP_THROTTLE',
-        'RCMAP_YAW',
-        'RC1_MIN',
-        'RC1_MAX',
-        'RC1_TRIM',
-        'RC2_MIN',
-        'RC2_MAX',
-        'RC2_TRIM',
-        'RC3_MIN',
-        'RC3_MAX',
-        'RC3_TRIM',
-        'RC4_MIN',
-        'RC4_MAX',
-        'RC4_TRIM'
-      ],
-      requiredLiveSignals: ['rc-input'],
+      id: 'outputs',
+      title: 'Outputs',
+      description: 'Check which output drives each motor. Props off.',
+      requiredParameters: ['SERVO1_FUNCTION', 'SERVO2_FUNCTION', 'SERVO3_FUNCTION', 'SERVO4_FUNCTION'],
+      // At least one SERVOn_FUNCTION must be assigned (non-zero), else
+      // nothing is wired to motors. Covers the first 8 channels (the slots
+      // ArduPilot auto-populates from FRAME_CLASS); higher channels are
+      // aux/peripherals.
+      requiredAnyNonZeroParameters: [
+        'SERVO1_FUNCTION',
+        'SERVO2_FUNCTION',
+        'SERVO3_FUNCTION',
+        'SERVO4_FUNCTION',
+        'SERVO5_FUNCTION',
+        'SERVO6_FUNCTION',
+        'SERVO7_FUNCTION',
+        'SERVO8_FUNCTION'
+      ]
     },
     {
       // After Radio, as ArduPilot orders it: the all-at-once ESC calibration

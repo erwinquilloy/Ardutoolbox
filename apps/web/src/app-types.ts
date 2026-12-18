@@ -151,7 +151,8 @@ export interface SetupFlowCriterion {
   met: boolean
 }
 
-export type SetupFlowSequenceState = 'locked' | 'current' | 'complete'
+/** No step is locked: an unfinished step past the current one is simply 'open' (any step can be skipped to). */
+export type SetupFlowSequenceState = 'open' | 'current' | 'complete'
 
 export interface SetupConfirmationRecord {
   /**

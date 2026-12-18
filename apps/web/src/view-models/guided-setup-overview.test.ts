@@ -43,7 +43,7 @@ function baseInputs(overrides: Partial<GuidedSetupOverviewInputs> = {}): GuidedS
 describe('buildGuidedSetupOverview', () => {
   it('recommends the current section, else the first incomplete, else the first', () => {
     const a = section({ id: 'a', status: 'complete', sequenceState: 'complete' })
-    const b = section({ id: 'b', status: 'attention', sequenceState: 'locked' })
+    const b = section({ id: 'b', status: 'attention', sequenceState: 'open' })
     const c = section({ id: 'c', status: 'attention', sequenceState: 'current' })
     expect(buildGuidedSetupOverview(baseInputs({ setupFlowSections: [a, b, c] })).recommendedSetupSection?.id).toBe('c')
 
@@ -58,12 +58,12 @@ describe('buildGuidedSetupOverview', () => {
 
   it('keeps a locked selection: any step can be opened as a preview; only a missing one falls back', () => {
     const current = section({ id: 'current', sequenceState: 'current' })
-    const locked = section({ id: 'locked', sequenceState: 'locked' })
+    const locked = section({ id: 'open', sequenceState: 'open' })
     const sections = [current, locked]
 
-    const previewed = buildGuidedSetupOverview(baseInputs({ setupFlowSections: sections, selectedSetupSectionId: 'locked' }))
-    expect(previewed.selectedSetupSection?.id).toBe('locked')
-    expect(previewed.selectedSetupSection?.sequenceState).toBe('locked')
+    const previewed = buildGuidedSetupOverview(baseInputs({ setupFlowSections: sections, selectedSetupSectionId: 'open' }))
+    expect(previewed.selectedSetupSection?.id).toBe('open')
+    expect(previewed.selectedSetupSection?.sequenceState).toBe('open')
 
     const missing = buildGuidedSetupOverview(baseInputs({ setupFlowSections: sections, selectedSetupSectionId: 'gone' }))
     expect(missing.selectedSetupSection?.id).toBe('current')
@@ -74,7 +74,7 @@ describe('buildGuidedSetupOverview', () => {
       section({ id: 's0', status: 'complete', sequenceState: 'complete' }),
       section({ id: 's1', status: 'complete', sequenceState: 'complete' }),
       section({ id: 's2', status: 'attention', sequenceState: 'current' }),
-      section({ id: 's3', status: 'attention', sequenceState: 'locked' })
+      section({ id: 's3', status: 'attention', sequenceState: 'open' })
     ]
     const result = buildGuidedSetupOverview(baseInputs({ setupFlowSections: sections, selectedSetupSectionId: 's2' }))
     expect(result.selectedSetupSectionIndex).toBe(2)
@@ -97,7 +97,7 @@ describe('buildGuidedSetupOverview', () => {
   })
 
   it('there is no next section past the last and no previous before the first', () => {
-    const sections = [section({ id: 'a', sequenceState: 'current' }), section({ id: 'b', sequenceState: 'locked' })]
+    const sections = [section({ id: 'a', sequenceState: 'current' }), section({ id: 'b', sequenceState: 'open' })]
     const first = buildGuidedSetupOverview(baseInputs({ setupFlowSections: sections, selectedSetupSectionId: 'a' }))
     expect(first.previousSetupSection).toBeUndefined()
     const last = buildGuidedSetupOverview(

@@ -88,7 +88,6 @@ export function SetupWizardAside({
   guidedSetupPrimaryAction,
   guidedSetupContextAction,
   guidedSetupContextHint,
-  guidedSetupTestingShortcutActive = false,
   guidedSetupSupportActions,
   guidedSetupComplete,
   guidedSetupOutcomeSummary,
@@ -100,7 +99,7 @@ export function SetupWizardAside({
   const stepComplete = selectedSetupSection.status === 'complete'
   // Looking ahead: a locked step is shown with every action off. The brief
   // (its blocking reason) says which step to finish first.
-  const preview = selectedSetupSection.sequenceState === 'locked' && !guidedSetupTestingShortcutActive
+  const preview = false
   // In a preview the way to the page stays open; what changes state is off.
   const previewBlocks = (action: SetupFlowActionDescriptor): boolean => preview && action.kind !== 'scroll'
   // The end of the flow: the last step, and nothing left anywhere. The action
@@ -238,6 +237,12 @@ export function SetupWizardAside({
           {/* On the last step there is nowhere to continue to. Before the
            *  sign-off the button says what finishes the flow; after it the
            *  completion card above has taken over. */}
+          {/* Nothing is locked: an unfinished step can be skipped and finished later. */}
+          {nextSetupSection && !stepComplete ? (
+            <button style={buttonStyle()} data-testid="setup-wizard-skip" onClick={() => onMove(1)}>
+              Skip
+            </button>
+          ) : null}
           <button
             id={SETUP_WIZARD_NEXT_STEP_ID}
             className={`setup-wizard__continue-button${continueButtonTargeted ? ' setup-wizard__continue-button--target guided-action-pulse' : ''}`}

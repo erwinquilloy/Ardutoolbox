@@ -25,7 +25,7 @@ describe('tone maps', () => {
     expect(toneForSetup('attention')).toBe('warning')
     expect(toneForSetupSequence('complete')).toBe('success')
     expect(toneForSetupSequence('current')).toBe('warning')
-    expect(toneForSetupSequence('locked')).toBe('neutral')
+    expect(toneForSetupSequence('open')).toBe('neutral')
   })
 
   it('toneForModeSwitchExercise + toneForMotorTestStatus', () => {

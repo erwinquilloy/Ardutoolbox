@@ -8621,10 +8621,6 @@ export function App() {
     }
 
     const targetSection = setupFlowSections[nextIndex]
-    if (!guidedSetupTestingShortcutActive && targetSection.sequenceState === 'locked') {
-      return
-    }
-
     setSelectedSetupSectionId(targetSection.id)
     // Advancing left the scroll position exactly where it was. On a phone the
     // new step's document is roughly twice the viewport, so the primary action

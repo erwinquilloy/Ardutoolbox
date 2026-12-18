@@ -82,16 +82,16 @@ describe('buildSetupFlowSections', () => {
     expect(bySequence(sections)).toEqual({ link: 'complete', mystery: 'current' })
   })
 
-  it('locks sections after the first incomplete one, naming the blocker', () => {
-    // Link is incomplete (disconnected) so it becomes current; the next is locked.
+  it('leaves sections after the first incomplete one open, never locked', () => {
+    // Link is incomplete (disconnected) so it becomes current; the next stays open.
     const sections = buildSetupFlowSections(
       inputs([{ id: 'link', title: 'Link' }, { id: 'mystery', title: 'Mystery' }], {
         snapshot: snapshot([{ id: 'link', title: 'Link' }, { id: 'mystery', title: 'Mystery' }], { connection: { kind: 'disconnected' } })
       })
     )
-    expect(bySequence(sections)).toEqual({ link: 'current', mystery: 'locked' })
-    const locked = sections.find((section) => section.id === 'mystery')
-    expect(locked?.blockingReason).toBe('Finish Link before Mystery.')
+    expect(bySequence(sections)).toEqual({ link: 'current', mystery: 'open' })
+    const open = sections.find((section) => section.id === 'mystery')
+    expect(open?.blockingReason).toBeUndefined()
   })
 
   it('derives the link criteria from connection / param-sync / follow-up state', () => {
@@ -376,10 +376,7 @@ describe('exercise waivers unblock the sequential flow', () => {
 })
 
 describe('locked-step blocking reason', () => {
-  it('keeps naming the blocking step even when a follow-up is pending', () => {
-    // A pending follow-up used to REPLACE the sequence reason outright, so a
-    // locked step reported e.g. "Reboot required" and never said which step
-    // was actually holding the flow.
+  it('an open step carries the pending follow-up title, with no sequence lock', () => {
     const sections = buildSetupFlowSections(
       inputs([{ id: 'link', title: 'Link' }, { id: 'mystery', title: 'Mystery' }], {
         snapshot: snapshot([{ id: 'link', title: 'Link' }, { id: 'mystery', title: 'Mystery' }], {
@@ -388,9 +385,9 @@ describe('locked-step blocking reason', () => {
         setupFlowFollowUp: { title: 'Reboot required', tone: 'warning', text: '', actions: [] }
       })
     )
-    const locked = sections.find((section) => section.id === 'mystery')
-    expect(locked?.blockingReason).toContain('Finish Link before Mystery.')
-    expect(locked?.blockingReason).toContain('Reboot required')
+    const open = sections.find((section) => section.id === 'mystery')
+    expect(open?.sequenceState).toBe('open')
+    expect(open?.blockingReason).toBe('Reboot required')
   })
 })
 
@@ -855,7 +852,7 @@ describe('wizard audit 2026-10 — reboots ride on the current step; every step 
     const sections = build({
       parameterFollowUp: { refreshRequired: true, requiresReboot: true, changedCount: 0, text: 'Compass calibration stored new offsets. Reboot the flight controller.' }
     })
-    expect(bySequence(sections)).toEqual({ link: 'complete', compass: 'complete', alpha: 'current', beta: 'locked' })
+    expect(bySequence(sections)).toEqual({ link: 'complete', compass: 'complete', alpha: 'current', beta: 'open' })
     const alpha = sections[2]
     expect(alpha.criteria.at(-1)).toEqual({ label: 'Flight controller rebooted after the last change', met: false })
     expect(alpha.blockingReason).toMatch(/Reboot the flight controller/)

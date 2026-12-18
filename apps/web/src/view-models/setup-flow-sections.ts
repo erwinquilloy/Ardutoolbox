@@ -2665,7 +2665,7 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
         id: section.id,
         title: section.title,
         status,
-        sequenceState: 'locked',
+        sequenceState: 'open',
         summary,
         detail,
         evidence,
@@ -2700,8 +2700,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           : 'Setup on the bench is done. Next: a first careful test under power, in a safe area.'
     }
 
-    let currentIncompleteSectionTitle: string | undefined
-
     return baseSections.map((section, index) => {
       const nextStep = section.nextStep ?? bodyNextStep(index)
       // A satisfied section reads complete wherever it sits: a compass already
@@ -2717,7 +2715,6 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
       }
 
       if (index === gateIndex) {
-        currentIncompleteSectionTitle = section.title
         if (!followUpPending || !parameterFollowUp) {
           return {
             ...section,
@@ -2763,17 +2760,13 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
         }
       }
 
-      // The sequence reason is the one the operator can act on ("go finish step
-      // N"). A pending follow-up used to REPLACE it outright, so a locked step
-      // reported e.g. "Reboot required" and never said which step was actually
-      // holding the flow — and it clobbered any section-specific blocking copy
-      // built above. Lead with the sequence reason and append the follow-up.
-      const sequenceReason = `Finish ${currentIncompleteSectionTitle} before ${section.title}.`
+      // Nothing is locked: the operator can open and work any step, and Skip
+      // moves past one. Only a pending reboot/re-sync note is carried along.
       return {
         ...section,
-        sequenceState: 'locked',
+        sequenceState: 'open',
         nextStep,
-        blockingReason: setupFlowFollowUp ? `${sequenceReason} ${setupFlowFollowUp.title}` : sequenceReason
+        blockingReason: setupFlowFollowUp ? setupFlowFollowUp.title : undefined
       }
     })
 }

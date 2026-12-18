@@ -8,12 +8,14 @@
 // onSelectStep (which both sets the selected section and forces wizard mode).
 // Behavior-preserving.
 
-import { useEffect, useRef, type ReactElement } from 'react'
+import { Fragment, useEffect, useRef, type ReactElement } from 'react'
 
 import { StatusBadge } from '@arduconfig/ui-kit'
 
 import { formatSetupOutcome } from '../setup-format-helpers'
 import type { SetupFlowFollowUpDescriptor, SetupFlowSectionDescriptor } from '../app-types'
+
+const AFTER_SETUP_STEP_IDS = new Set(['readiness', 'maiden', 'hover', 'filters', 'autotune', 'plane-autotune'])
 
 export interface SetupWizardHeaderProps {
   selectedSetupSection: SetupFlowSectionDescriptor
@@ -38,6 +40,8 @@ export function SetupWizardHeader({
   onResetProgress
 }: SetupWizardHeaderProps): ReactElement {
   const activeStepRef = useRef<HTMLButtonElement | null>(null)
+  // The steps after the bench setup are optional follow-ups, grouped under a label.
+  const firstAfterSetupId = setupFlowSections.find((section) => AFTER_SETUP_STEP_IDS.has(section.id))?.id
 
   useEffect(() => {
     activeStepRef.current?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
@@ -55,11 +59,7 @@ export function SetupWizardHeader({
         </div>
         <div className="setup-wizard__header-status">
           {/* A locked step opens read-only: a look ahead, with its actions off. */}
-          {selectedSetupSection.sequenceState === 'locked' ? (
-            <span className="setup-wizard__preview-chip" data-testid="setup-wizard-preview" role="status">
-              Preview
-            </span>
-          ) : null}
+
           {/* A complete step says so in a small chip, not a banner of its own. */}
           {selectedSetupSection.status === 'complete' ? (
             <span className="setup-wizard__complete-chip" data-testid="setup-wizard-complete-banner" role="status">
@@ -108,8 +108,11 @@ export function SetupWizardHeader({
 
       <div className="setup-wizard__steps">
         {setupFlowSections.map((section, index) => (
+          <Fragment key={section.id}>
+          {section.id === firstAfterSetupId ? (
+            <span className="setup-wizard__after-label" data-testid="setup-after-label">After setup (optional)</span>
+          ) : null}
           <button
-            key={section.id}
             /* The rail is a single horizontal scroller ~3 viewports wide on a
                phone, and it never scrolled itself: past step 4 the chip marking
                where the operator IS sat off-screen with no cue it existed. */
@@ -126,13 +129,14 @@ export function SetupWizardHeader({
             data-testid={`setup-step-${section.id}`}
             data-step-state={section.sequenceState}
             data-step-status={section.status}
-            className={`setup-wizard-step${section.id === selectedSetupSection.id ? ' is-active' : ''}${section.status === 'complete' ? ' is-complete' : ''}${section.sequenceState === 'current' ? ' is-current' : ''}${section.sequenceState === 'locked' ? ' is-locked' : ''}`}
+            className={`setup-wizard-step${section.id === selectedSetupSection.id ? ' is-active' : ''}${section.status === 'complete' ? ' is-complete' : ''}${section.sequenceState === 'current' ? ' is-current' : ''}`}
             onClick={() => onSelectStep(section.id)}
           >
             <small>Step {index + 1}</small>
             <span>{section.title}</span>
             {section.sequenceState === 'current' ? <em className="setup-wizard-step__cue">Do this now →</em> : null}
           </button>
+          </Fragment>
         ))}
       </div>
 
