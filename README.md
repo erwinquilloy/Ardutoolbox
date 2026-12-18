@@ -11,9 +11,9 @@
 
 **Ardutoolbox** is a browser-based setup and configuration tool for ArduPilot, with first-class support for **ArduPlane Stratos**, the custom ArduPlane fork. Connect a flight controller over USB (Web Serial) or WebSocket. You can then flash firmware, set up ports, inputs and outputs, peripherals such as the airspeed sensor, calibrate, lay out the OSD, and edit parameters, all without installing a ground station.
 
-**Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.1**
+**Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.2**
 
-**Desktop app (Windows):** download from the [latest release](https://github.com/erwinquilloy/Ardutoolbox/releases/latest). Either run `Ardutoolbox Setup 0.1.1.exe` (installs for the current user and appears in Add or remove programs), or unzip `Ardutoolbox-0.1.1-win-x64-portable.zip` and run `Ardutoolbox.exe` with no installer. The builds are unsigned, so Windows SmartScreen may warn on first run. The desktop app is the same interface as the live app, plus native serial access, file dialogs and firmware flashing.
+**Desktop app (Windows):** download from the [latest release](https://github.com/erwinquilloy/Ardutoolbox/releases/latest). Either run `Ardutoolbox Setup 0.1.2.exe` (installs for the current user and appears in Add or remove programs), or unzip `Ardutoolbox-0.1.2-win-x64-portable.zip` and run `Ardutoolbox.exe` with no installer. The builds are unsigned, so Windows SmartScreen may warn on first run. The desktop app is the same interface as the live app, plus native serial access, file dialogs and firmware flashing.
 
 ## Forked from ArduConfigurator
 
@@ -60,6 +60,14 @@ OSD: tick elements per screen, drag them on the preview.
 Setup: frame, board orientation and ESC protocol.
 
 ![Setup](docs/images/ardutoolbox-config.png)
+
+Wizard: airframe presets for a plane, with the steps along the top.
+
+![Wizard](docs/images/ardutoolbox-wizard.png)
+
+Logs: logs on the board, each with Download and Review log.
+
+![Logs](docs/images/ardutoolbox-logs.png)
 
 ## Project layout
 
