@@ -14,32 +14,32 @@
     "SF Mono",
     Consolas,
     monospace;
-  --primary-50: #fff8f3;
-  --primary-100: #fff1e5;
-  --primary-200: #ffe4c8;
-  --primary-300: #ffd6a5;
-  --primary-400: #ffc877;
-  --primary-500: #ffbb00;
-  --primary-600: #e8a803;
-  --primary-700: #d29600;
-  --primary-800: #bb8401;
-  --primary-900: #a57200;
-  --primary-950: #9c6b00;
-  --primary-transparent-1: rgba(255, 187, 0, 0.10);
-  --primary-transparent-2: rgba(255, 187, 0, 0.20);
-  --primary-transparent-3: rgba(255, 187, 0, 0.30);
-  --primary-transparent-4: rgba(255, 187, 0, 0.40);
-  --surface-50: #090b0f;
-  --surface-100: #0d1015;
-  --surface-200: #12171d;
-  --surface-300: #181d24;
-  --surface-400: #222934;
-  --surface-500: #2c3441;
-  --surface-600: #3c4758;
-  --surface-700: #526077;
-  --surface-800: #7f8aa0;
-  --surface-900: #a8b0bf;
-  --surface-950: #d7dce4;
+  --primary-50: #f4faea;
+  --primary-100: #e6f3cf;
+  --primary-200: #cfe8a3;
+  --primary-300: #b8dc78;
+  --primary-400: #a3d155;
+  --primary-500: #8dc63f;
+  --primary-600: #76ab2f;
+  --primary-700: #5f8f25;
+  --primary-800: #4b731d;
+  --primary-900: #3b5a17;
+  --primary-950: #2e4712;
+  --primary-transparent-1: rgba(141, 198, 63, 0.10);
+  --primary-transparent-2: rgba(141, 198, 63, 0.20);
+  --primary-transparent-3: rgba(141, 198, 63, 0.30);
+  --primary-transparent-4: rgba(141, 198, 63, 0.40);
+  --surface-50: #161718;
+  --surface-100: #1e1f21;
+  --surface-200: #262729;
+  --surface-300: #2e3033;
+  --surface-400: #3a3c40;
+  --surface-500: #484b50;
+  --surface-600: #5c6066;
+  --surface-700: #7a7f87;
+  --surface-800: #9a9fa7;
+  --surface-900: #b9bdc3;
+  --surface-950: #dcdee1;
   --bg-app: var(--surface-100);
   --bg-shell: var(--surface-200);
   --bg-panel: var(--surface-100);
@@ -51,29 +51,29 @@
   --border-soft: var(--surface-400);
   --border: var(--surface-500);
   --border-strong: var(--surface-600);
-  --border-accent: rgba(255, 187, 0, 0.44);
+  --border-accent: rgba(141, 198, 63, 0.44);
   /* RGB components for the hairline edges/overlays used throughout the app.
      White on the dark theme; flipped to dark ink under [data-theme='light'] so
      every rgba(var(--edge-rgb), a) edge inverts while keeping its opacity. */
   /* Components of the two colours the app draws washes and glows from. The
      literal was spelled out 49 times for amber and 26 for the danger red, at a
      dozen different alphas — none of which a theme could reach. */
-  --primary-rgb: 255, 187, 0;
+  --primary-rgb: 141, 198, 63;
   --danger-rgb: 226, 18, 63;
   --edge-rgb: 255, 255, 255;
   /* Neutral dark FILL colour (panels/fields/chips) and near-white INK colour
      (text on those fills). Tokenised so [data-theme='light'] flips both at once.
      The dark values are representative — the many near-identical hard-coded
      shades collapse to these, visually indistinguishable on the dark theme. */
-  --fill-rgb: 20, 25, 32;
+  --fill-rgb: 30, 31, 33;
   /* Slightly-lighter "top edge" of raised fills (button/input gradient tops).
      Kept near the originals so the dark theme is unchanged. */
-  --fill-top-rgb: 42, 49, 57;
+  --fill-top-rgb: 52, 54, 58;
   --ink-rgb: 246, 249, 252;
   --card-outline: rgba(var(--edge-rgb), 0.08);
   --card-outline-soft: rgba(var(--edge-rgb), 0.04);
-  --surface-cool-glow: rgba(255, 187, 0, 0.03);
-  --surface-warm-glow: rgba(255, 187, 0, 0.06);
+  --surface-cool-glow: rgba(var(--primary-rgb), 0.03);
+  --surface-warm-glow: rgba(var(--primary-rgb), 0.06);
   --surface-ok-glow: rgba(150, 226, 18, 0.05);
   --text: hsl(0, 0%, 95%);
   --text-muted: var(--surface-900);
@@ -83,10 +83,10 @@
   --text-disabled-on-light: #7f8794;
   --accent: var(--primary-500);
   --accent-strong: var(--primary-400);
-  --accent-weak: rgba(255, 187, 0, 0.14);
+  --accent-weak: rgba(var(--primary-rgb), 0.14);
   --warning: #ef9b4b;
   --warning-weak: rgba(255, 102, 0, 0.12);
-  --success: #7fb966;
+  --success: #8dc63f;
   --success-weak: rgba(150, 226, 18, 0.12);
   --danger: #e2123f;
   --danger-weak: rgba(226, 18, 63, 0.12);
@@ -94,13 +94,13 @@
   --primary-action-border: #6f9e59;
   --primary-action-hover: #8ec86f;
   /* Secondary button surface (used by ui-kit buttonStyle) — themed so it flips. */
-  --btn-bg: linear-gradient(180deg, rgba(var(--fill-top-rgb), 0.96), rgba(35, 41, 48, 0.98));
+  --btn-bg: linear-gradient(180deg, rgba(var(--fill-top-rgb), 0.96), rgba(40, 42, 45, 0.98));
   --btn-border: rgba(var(--edge-rgb), 0.08);
   /* Rate-preview chart chrome (SVG RateCurveGraph). */
-  --chart-bg: #0b1016;
-  --chart-grid: rgba(46, 61, 78, 0.5);
-  --chart-border: #2e3d4e;
-  --chart-dim-text: #5a7088;
+  --chart-bg: #17181a;
+  --chart-grid: rgba(90, 94, 100, 0.5);
+  --chart-border: #484b50;
+  --chart-dim-text: #7a7f87;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 11px;
@@ -202,8 +202,8 @@
   --border: #c8cfdb;
   --border-strong: #aeb7c5;
   --border-accent: rgba(198, 138, 0, 0.55);
-  --surface-cool-glow: rgba(255, 187, 0, 0.05);
-  --surface-warm-glow: rgba(255, 187, 0, 0.07);
+  --surface-cool-glow: rgba(var(--primary-rgb), 0.05);
+  --surface-warm-glow: rgba(var(--primary-rgb), 0.07);
   --surface-ok-glow: rgba(70, 150, 40, 0.06);
 
   /* Ink (the only hard-coded light token; the muted/dim ramps follow surfaces). */
@@ -213,7 +213,7 @@
      text/icons keep contrast on a light background. */
   --accent: var(--primary-600);
   --accent-strong: var(--primary-800);
-  --accent-weak: rgba(255, 187, 0, 0.18);
+  --accent-weak: rgba(var(--primary-rgb), 0.18);
 
   /* Semantic hues tuned for legibility on light. */
   --warning: #b56a12;
@@ -19693,7 +19693,7 @@ button.mavlink-inspector__sent-row {
 }
 .receiver-modes__slot.is-active {
   box-shadow: inset 0 0 0 2px var(--accent, #ffbb00);
-  background: rgba(255, 187, 0, 0.1);
+  background: rgba(var(--primary-rgb), 0.1);
 }
 /* Live mode switch: the six positions as bands sized to their PWM range,
    each named with its mode; the band the switch is in is yellow. */
@@ -23271,8 +23271,8 @@ button.mavlink-inspector__sent-row {
   animation: firmware-confirm-nudge 1.2s ease-in-out infinite;
 }
 @keyframes firmware-confirm-nudge {
-  0%, 100% { outline-color: rgba(255, 187, 0, 0.95); }
-  50% { outline-color: rgba(255, 187, 0, 0.3); }
+  0%, 100% { outline-color: rgba(var(--primary-rgb), 0.95); }
+  50% { outline-color: rgba(var(--primary-rgb), 0.3); }
 }
 @media (prefers-reduced-motion: reduce) {
   .firmware-wizard__confirm.is-nudged { animation: none; }
