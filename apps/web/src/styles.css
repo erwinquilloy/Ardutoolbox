@@ -26011,3 +26011,20 @@ a.workspace-nav__item {
 .airframe-presets .button-row { margin-top: 10px; }
 .airframe-presets__result--success { color: var(--success, #3fa66b); }
 .airframe-presets__result--danger { color: var(--danger, #d9534f); }
+
+/* Wizard task cards must stay inside their column: a wide child (the mixer plan
+   table, long notes) used to widen the grid track and slide under the right panel. */
+.setup-wizard__work,
+.setup-wizard__work .bf-gui-box,
+.setup-wizard__work .bf-gui-box__body,
+.setup-wizard__work .bf-gui-box__body > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.setup-wizard__work .bf-gui-box__body { overflow-wrap: anywhere; }
+.setup-wizard__work .servo-mapping__table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
