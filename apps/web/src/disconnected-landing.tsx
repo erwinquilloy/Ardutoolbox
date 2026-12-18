@@ -1,6 +1,6 @@
 import type { ChangeEvent, ReactNode } from 'react'
 
-import { BAUD_RATES } from './hooks/use-transport-selection'
+import { BAUD_RATES, demoTransportsEnabled } from './hooks/use-transport-selection'
 
 export type LandingTransportMode =
   | 'demo'
@@ -117,6 +117,14 @@ export function DisconnectedLanding(props: DisconnectedLandingProps) {
                     * button that cannot work beside one that does. */}
                   {webUsbSerialAvailable ? <option value="web-usb-serial">USB (WebUSB)</option> : null}
                   <option value="websocket">WebSocket</option>
+                  {demoTransportsEnabled() ? (
+                    <>
+                      <option value="demo">Demo (Copter)</option>
+                      <option value="demo-plane">Demo (Plane)</option>
+                      <option value="demo-rover">Demo (Rover)</option>
+                      <option value="demo-sub">Demo (Sub)</option>
+                    </>
+                  ) : null}
                   {udpSupported ? <option value="udp">UDP (direct)</option> : null}
                   {tcpSupported ? <option value="tcp">TCP (direct)</option> : null}
                 </select>

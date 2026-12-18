@@ -120,6 +120,11 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
+    // Simulated vehicles are hidden in the app unless this flag is set (demoTransportsEnabled).
+    storageState: {
+      cookies: [],
+      origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: 'arduconfig:demos', value: '1' }] }]
+    },
     headless: true,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',

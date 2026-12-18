@@ -61,6 +61,22 @@ export function isAndroidPlatform(): boolean {
 }
 
 /**
+ * Simulated vehicles (Demo Copter / Plane / Rover / Sub). Hidden from everyone by default; the e2e suite and
+ * anyone testing without a board switch them on with `?demo=1` in the address or localStorage
+ * `arduconfig:demos` = `1` (Playwright seeds the latter, see playwright.config.ts).
+ */
+export function demoTransportsEnabled(): boolean {
+  if (typeof window === 'undefined') {
+    return false
+  }
+  try {
+    return window.location.search.includes('demo=1') || window.localStorage.getItem('arduconfig:demos') === '1'
+  } catch {
+    return false
+  }
+}
+
+/**
  * Serial over WebUSB: offered where Web Serial cannot reach a USB board.
  *
  * That is Android -- whether or not navigator.serial exists there, per above --
@@ -123,7 +139,9 @@ function readStoredTransportMode(webSerialSupported: boolean): TransportMode {
   try {
     const stored = window.localStorage.getItem(TRANSPORT_MODE_STORAGE_KEY)
     if (
-      stored === 'websocket'
+      stored === 'websocket' ||
+      (demoTransportsEnabled() &&
+        (stored === 'demo' || stored === 'demo-plane' || stored === 'demo-rover' || stored === 'demo-sub'))
     ) {
       return stored
     }

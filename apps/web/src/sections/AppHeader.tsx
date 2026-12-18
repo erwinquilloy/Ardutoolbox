@@ -19,7 +19,8 @@ import {
   DEFAULT_UDP_TARGET,
   DEFAULT_TCP_TARGET,
   BAUD_RATES,
-  type TransportMode
+  type TransportMode,
+  demoTransportsEnabled
 } from '../hooks/use-transport-selection'
 import type { Theme } from '../theme'
 
@@ -233,6 +234,14 @@ export function AppHeader({
                 Serial / USB{webSerialSupported ? '' : ' (n/a)'}
               </option>
               <option value="websocket">WebSocket</option>
+              {demoTransportsEnabled() ? (
+                <>
+                  <option value="demo">Demo (Copter)</option>
+                  <option value="demo-plane">Demo (Plane)</option>
+                  <option value="demo-rover">Demo (Rover)</option>
+                  <option value="demo-sub">Demo (Sub)</option>
+                </>
+              ) : null}
               {udpSupported ? <option value="udp">UDP (direct)</option> : null}
               {tcpSupported ? <option value="tcp">TCP (direct)</option> : null}
             </select>
