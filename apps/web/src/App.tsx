@@ -9793,8 +9793,23 @@ export function App() {
               actionsSlot={
                 activeViewId === 'guided-setup' ? (
                   <div className="button-row">
-                    <button style={buttonStyle()} onClick={closeSetupWizard}>
+                    <button
+                      style={buttonStyle()}
+                      onClick={() => {
+                        // A detour: the Wizard stays running, so the Return to Wizard bar shows.
+                        setupLinkDetourRef.current = true
+                        setActiveViewId('setup')
+                      }}
+                    >
                       Back to Status &amp; Info
+                    </button>
+                    <button
+                      style={buttonStyle()}
+                      data-testid="setup-exit-wizard-page"
+                      title="Leave the Wizard and set up manually"
+                      onClick={closeSetupWizard}
+                    >
+                      Exit Wizard
                     </button>
                   </div>
                 ) : undefined
