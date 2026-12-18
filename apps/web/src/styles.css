@@ -1099,6 +1099,11 @@ textarea:focus {
   background-image: url('/betaflight-header/cf_icon_rx_white.svg');
 }
 
+/* Radio failsafe: grey icon, red label. */
+.header-sensor-status__item.is-failsafe .header-sensor-status__label {
+  color: #e5534b;
+}
+
 .header-sensor-status__icon--rng {
   background-image: url('/betaflight-header/sensor_sonar_off.png');
 }

@@ -1079,9 +1079,11 @@ const MAV_SYS_STATUS_PREARM_CHECK = 0x10000000
 function sysStatusMessage(voltageBatteryMv: number, batteryRemaining: number): MavlinkMessage {
   return {
     type: 'SYS_STATUS',
-    sensorsPresent: MAV_SYS_STATUS_PREARM_CHECK,
-    sensorsEnabled: MAV_SYS_STATUS_PREARM_CHECK,
-    sensorsHealth: MAV_SYS_STATUS_PREARM_CHECK,
+    // + the RC receiver (0x10000): the demo streams RC_CHANNELS from a live
+    // receiver, and ArduPilot lists one as present + healthy then.
+    sensorsPresent: MAV_SYS_STATUS_PREARM_CHECK | 0x10000,
+    sensorsEnabled: MAV_SYS_STATUS_PREARM_CHECK | 0x10000,
+    sensorsHealth: MAV_SYS_STATUS_PREARM_CHECK | 0x10000,
     load: 180,
     voltageBatteryMv,
     currentBatteryCa: 120,

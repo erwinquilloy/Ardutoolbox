@@ -24,6 +24,12 @@ export function formatParameterSync(snapshot: ConfiguratorSnapshot): string {
 
 export function formatRcLink(snapshot: ConfiguratorSnapshot): string {
   const { rcInput } = snapshot.liveVerification
+  if (rcInput.failsafe) {
+    return 'Radio failsafe: no RC link'
+  }
+  if (rcInput.receiverPresent === false) {
+    return 'No RC receiver seen since boot'
+  }
   if (!rcInput.verified) {
     return 'No live RC telemetry'
   }

@@ -9537,11 +9537,21 @@ export function App() {
     },
     {
       id: 'rc',
-      label: 'RC',
-      stateClass: snapshot.liveVerification.rcInput.verified ? 'is-active' : '',
-      title: snapshot.liveVerification.rcInput.verified
-        ? `${snapshot.liveVerification.rcInput.channelCount} RC channels are live.`
-        : 'RC waiting.'
+      // Radio failsafe: RC_CHANNELS keeps coming with the same count, so the
+      // channels alone said "live" with the radio off. SYS_STATUS says failsafe.
+      label: snapshot.liveVerification.rcInput.failsafe ? 'RC FS' : 'RC',
+      stateClass: snapshot.liveVerification.rcInput.failsafe
+        ? 'is-failsafe'
+        : snapshot.liveVerification.rcInput.verified && snapshot.liveVerification.rcInput.receiverPresent !== false
+          ? 'is-active'
+          : '',
+      title: snapshot.liveVerification.rcInput.failsafe
+        ? 'Radio failsafe: the vehicle has lost the RC link (radio off or receiver out of range).'
+        : snapshot.liveVerification.rcInput.receiverPresent === false
+          ? 'No RC receiver seen since the vehicle booted.'
+          : snapshot.liveVerification.rcInput.verified
+          ? `${snapshot.liveVerification.rcInput.channelCount} RC channels are live.`
+          : 'RC waiting.'
     },
     {
       id: 'rng',

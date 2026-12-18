@@ -3399,7 +3399,9 @@ export class ArduPilotConfiguratorRuntime {
       channelCount,
       channels: message.channels.slice(0, Math.max(channelCount, 8)),
       rssi: message.rssi === 255 ? undefined : message.rssi,
-      lastSeenAtMs: Date.now()
+      lastSeenAtMs: Date.now(),
+      failsafe: this.liveVerification.rcInput.failsafe,
+      receiverPresent: this.liveVerification.rcInput.receiverPresent
     }
     this.liveVerification.satisfiedSignals = recomputeSatisfiedSignals(this.liveVerification)
   }
@@ -3440,7 +3442,9 @@ export class ArduPilotConfiguratorRuntime {
       channelCount: channels.length,
       channels,
       rssi: message.rssi === 255 ? undefined : message.rssi,
-      lastSeenAtMs: Date.now()
+      lastSeenAtMs: Date.now(),
+      failsafe: this.liveVerification.rcInput.failsafe,
+      receiverPresent: this.liveVerification.rcInput.receiverPresent
     }
     this.liveVerification.satisfiedSignals = recomputeSatisfiedSignals(this.liveVerification)
   }
@@ -3959,6 +3963,17 @@ export class ArduPilotConfiguratorRuntime {
   }
 
   private processSysStatus(message: SysStatusMessage): void {
+    // MAV_SYS_STATUS_SENSOR_RC_RECEIVER: present + enabled once RC has ever been
+    // seen; healthy unless the vehicle is in radio failsafe.
+    const RC_RECEIVER = 0x10000
+    // Not present = no receiver seen since boot: RC_CHANNELS may still carry
+    // channels then (the user's ArduPlane booted without a receiver: "4 RC
+    // channels are live").
+    const receiverPresent = (message.sensorsPresent & RC_RECEIVER) !== 0 && (message.sensorsEnabled & RC_RECEIVER) !== 0
+    const failsafe = receiverPresent && (message.sensorsHealth & RC_RECEIVER) === 0
+    if (this.liveVerification.rcInput.failsafe !== failsafe || this.liveVerification.rcInput.receiverPresent !== receiverPresent) {
+      this.liveVerification.rcInput = { ...this.liveVerification.rcInput, failsafe, receiverPresent }
+    }
     // The SYS_STATUS sensor bitmask streams ~1 Hz independent of GPS/EKF, so
     // it reports sensor presence/health truthfully on a bench FC.
     // MAV_SYS_STATUS_SENSOR_ABSOLUTE_PRESSURE (barometer).

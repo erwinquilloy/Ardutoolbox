@@ -308,6 +308,19 @@ export interface RcInputState {
   channels: number[]
   rssi?: number
   lastSeenAtMs?: number
+  /**
+   * The vehicle is in radio (RC) failsafe: SYS_STATUS has the RC receiver
+   * present and enabled but not healthy (ArduPilot: rc().in_rc_failsafe()).
+   * RC_CHANNELS keeps streaming through a failsafe with the same count, so the
+   * channel data alone reads as a live link.
+   */
+  failsafe?: boolean
+  /**
+   * SYS_STATUS lists an RC receiver (ArduPilot: present once RC input has ever
+   * been seen since boot). false = no receiver yet, even if RC_CHANNELS carries
+   * channels; undefined = no SYS_STATUS read yet.
+   */
+  receiverPresent?: boolean
 }
 
 export interface BatteryTelemetryState {
