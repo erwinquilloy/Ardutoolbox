@@ -9,9 +9,8 @@
 //   python Tools/autotest/param_metadata/param_parse.py --vehicle ArduPlane --format json   (in the Stratos tree; writes apm.pdef.json)
 //   node scripts/import-stratos-params.mjs --pdef <path to that apm.pdef.json> [--vehicle arduplane] [--source <tag or commit>]
 //
-// Output: apps/web/src/generated/param-stratos/<vehicle>.json holds only what DIFFERS from the upstream file
-// (new parameters, or changed text/range/options), so it stays small and is merged OVER upstream when a Stratos
-// build is connected.
+// Output: apps/web/src/generated/param-stratos/<vehicle>.json holds the FULL Stratos parameter list. When a
+// Stratos build is connected it replaces the upstream file and overrides the curated options/ranges/text.
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -49,14 +48,17 @@ for (const [name, bits] of Object.entries(RETIRED_BITS)) {
   entry.options.sort((a, b) => a.value - b.value)
 }
 
-const delta = {}
+// The FULL Stratos list, not a delta against upstream: on a Stratos build this file is the authority for
+// every parameter's options, range and text (see overrideWithFirmwareParameters), so it must cover them all.
+const full = stratos
 let added = 0
 let changed = 0
 for (const [name, entry] of Object.entries(stratos)) {
   const base = upstream[name]
-  if (!base) { delta[name] = entry; added += 1 } else if (JSON.stringify(base) !== JSON.stringify(entry)) { delta[name] = entry; changed += 1 }
+  if (!base) added += 1
+  else if (JSON.stringify(base) !== JSON.stringify(entry)) changed += 1
 }
 await mkdir(outDir, { recursive: true })
-await writeFile(join(outDir, `${vehicle}.json`), JSON.stringify(delta) + '\n', 'utf8')
+await writeFile(join(outDir, `${vehicle}.json`), JSON.stringify(full) + '\n', 'utf8')
 await writeFile(join(outDir, `${vehicle}.source.txt`), `Generated from the Stratos source (${source}) with param_parse.\n`, 'utf8')
-console.log(`${vehicle}: ${added} Stratos-only parameters, ${changed} changed from upstream, ${Math.round(JSON.stringify(delta).length / 1024)} KB`)
+console.log(`${vehicle}: ${Object.keys(full).length} parameters (${added} Stratos-only, ${changed} differ from upstream), ${Math.round(JSON.stringify(full).length / 1024)} KB`)

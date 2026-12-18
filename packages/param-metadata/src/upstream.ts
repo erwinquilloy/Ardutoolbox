@@ -105,3 +105,32 @@ export function mergeUpstreamParameters(
 
   return merged
 }
+
+/**
+ * Make a firmware's own parameter list the authority for what the firmware accepts. Used for a
+ * Stratos build, whose full param_parse list is shipped: every parameter it lists gets ITS options,
+ * bitmask flag, range, unit and description, over the curated and upstream ones (which describe
+ * stock ArduPilot). The curated label and category are kept so the pages still read the same.
+ */
+export function overrideWithFirmwareParameters(
+  merged: Record<string, ParameterDefinition>,
+  firmware: UpstreamParameterMap
+): Record<string, ParameterDefinition> {
+  const out: Record<string, ParameterDefinition> = { ...merged }
+  for (const [id, fw] of Object.entries(firmware)) {
+    const existing = out[id]
+    if (!existing) continue
+    const hasOptions = Array.isArray(fw.options) && fw.options.length > 0
+    out[id] = {
+      ...existing,
+      unit: fw.unit ?? existing.unit,
+      minimum: fw.minimum ?? existing.minimum,
+      maximum: fw.maximum ?? existing.maximum,
+      description: isNonEmptyString(fw.description) ? fw.description : existing.description,
+      options: hasOptions ? fw.options : existing.options,
+      bitmask: hasOptions ? fw.bitmask : existing.bitmask,
+      rebootRequired: fw.rebootRequired ?? existing.rebootRequired
+    }
+  }
+  return out
+}

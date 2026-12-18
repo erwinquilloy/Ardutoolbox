@@ -60,6 +60,7 @@ import {
   findBoardCatalogEntry,
   normalizeFirmwareMetadata,
   mergeUpstreamParameters,
+  overrideWithFirmwareParameters,
   AHRS_ORIENTATION_OPTIONS,
   type AppViewId,
   type UpstreamParameterMap
@@ -806,14 +807,15 @@ export function App() {
         // modern name (CAM1_SERVO_ON) also resolve for a controller streaming
         // the legacy one (CAM_SERVO_ON), which otherwise rendered with no
         // metadata at all.
-        parameters: mergeUpstreamParameters(
-          base.parameters,
-          // On a Stratos build its own entries go over the upstream ones.
+        // On a Stratos build the FULL Stratos list replaces upstream and is the authority for options and
+        // ranges (RCx_OPTION 251, FLTMODE 26/27, extra FLIGHT_OPTIONS bits, ...), curated entries included.
+        parameters:
           isStratos && stratosParameters && stratosParameters.vehicle === activeVehicle
-            ? { ...upstreamParameters.params, ...stratosParameters.params }
-            : upstreamParameters.params,
-          LEGACY_PARAM_ALIASES
-        )
+            ? overrideWithFirmwareParameters(
+                mergeUpstreamParameters(base.parameters, stratosParameters.params, LEGACY_PARAM_ALIASES),
+                stratosParameters.params
+              )
+            : mergeUpstreamParameters(base.parameters, upstreamParameters.params, LEGACY_PARAM_ALIASES)
       }
     }
     return base
