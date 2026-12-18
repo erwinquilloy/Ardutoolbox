@@ -15,7 +15,7 @@ import { StatusBadge } from '@arduconfig/ui-kit'
 import { formatSetupOutcome } from '../setup-format-helpers'
 import type { SetupFlowFollowUpDescriptor, SetupFlowSectionDescriptor } from '../app-types'
 
-const AFTER_SETUP_STEP_IDS = new Set(['readiness', 'maiden', 'hover', 'filters', 'autotune', 'plane-autotune'])
+export const AFTER_SETUP_STEP_IDS = new Set(['readiness', 'maiden', 'hover', 'filters', 'autotune', 'plane-autotune'])
 
 export interface SetupWizardHeaderProps {
   selectedSetupSection: SetupFlowSectionDescriptor

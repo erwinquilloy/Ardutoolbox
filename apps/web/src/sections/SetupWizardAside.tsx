@@ -29,6 +29,7 @@
 // on a given build — dropping or folding any of them away would dead-end the
 // flow, which is exactly the class of bug this surface has shipped before.
 
+import { AFTER_SETUP_STEP_IDS } from './SetupWizardHeader'
 import type { ReactElement } from 'react'
 
 import { buttonStyle } from '@arduconfig/ui-kit'
@@ -129,6 +130,12 @@ export function SetupWizardAside({
   // field is optional on the descriptor; read it without depending on it so
   // the builder can grow it independently.
   const nextStep = (selectedSetupSection as { nextStep?: string }).nextStep
+  // The last bench step (Battery & Failsafe) ends the Wizard: what follows it is
+  // optional, so the button there completes the Wizard instead of leading on.
+  const endsWizard =
+    nextSetupSection !== undefined &&
+    AFTER_SETUP_STEP_IDS.has(nextSetupSection.id) &&
+    !AFTER_SETUP_STEP_IDS.has(selectedSetupSection.id)
 
   const renderSupportAction = (action: SetupFlowActionDescriptor) => (
     <button
@@ -258,11 +265,11 @@ export function SetupWizardAside({
               ...buttonStyle(nextSetupSection && stepComplete ? 'hero' : 'secondary'),
               width: '100%'
             }}
-            onClick={() => (nextSetupSection ? onMove(1) : onClose())}
+            onClick={() => (nextSetupSection && !endsWizard ? onMove(1) : onClose())}
             disabled={nextSetupSection ? !stepComplete : false}
           >
             {continueButtonTargeted ? <span aria-hidden="true">→ </span> : null}
-            {nextSetupSection ? `Continue to ${nextSetupSection.title}` : 'Finish Wizard'}
+            {endsWizard ? 'Complete Wizard' : nextSetupSection ? `Continue to ${nextSetupSection.title}` : 'Finish Wizard'}
           </button>
         </div>
       </div>

@@ -167,11 +167,14 @@ export function buildNonCopterFailsafeRows(
       genericFailsafeRow(snapshot, 'RC failsafe', 'THR_FAILSAFE'),
       genericFailsafeRow(snapshot, 'RC failsafe', 'THR_FS_VALUE'),
       genericFailsafeRow(snapshot, 'Short failsafe', 'FS_SHORT_ACTN'),
-      genericFailsafeRow(snapshot, 'Short failsafe', 'FS_SHORT_TIMEOUT'),
+      // (Plane has no FS_SHORT_TIMEOUT: the short failsafe timeout is fixed in the firmware.)
       genericFailsafeRow(snapshot, 'Long failsafe', 'FS_LONG_ACTN'),
       genericFailsafeRow(snapshot, 'Long failsafe', 'FS_LONG_TIMEOUT'),
       ...buildSharedBatteryFailsafeRows(snapshot),
-      genericFailsafeRow(snapshot, 'GCS failsafe', 'FS_GCS_ENABLE')
+      // Plane spells it FS_GCS_ENABL (no final E); FS_GCS_ENABLE is Copter, Rover
+      // and Sub. Asking Plane for the long name made this row read "Not synced"
+      // for good, with every parameter synced.
+      genericFailsafeRow(snapshot, 'GCS failsafe', 'FS_GCS_ENABL')
     ]
   }
   if (vehicle === 'ArduRover') {
