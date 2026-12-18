@@ -342,7 +342,6 @@ import { OutputMaskField } from './views/OutputMaskField'
 import { outputsFromServoFunctions } from './view-models/output-mask'
 import { FailsafeSection } from './sections/FailsafeSection'
 import { LogsSection } from './sections/LogsSection'
-import { useLogUpload } from './hooks/use-log-upload'
 import { CalibrationSection } from './sections/CalibrationSection'
 import { OsdSection } from './sections/OsdSection'
 import { OutputsSection } from './sections/OutputsSection'
@@ -983,7 +982,6 @@ export function App() {
   // Upload-to-your-own-server for onboard logs. Entirely self-contained: its
   // own client, its own stored session, and no relationship to any other
   // network surface in this app.
-  const logUpload = useLogUpload(runtime, { fetchBytes: onboardLogs.fetchBytes })
   // Library-tab notices (snapshot / provisioning / tuning-profile / preset /
   // session ParameterNotice banners + the post-copy sticky flag) live in
   // their own hook — see use-library-notices.ts.
@@ -10539,7 +10537,6 @@ export function App() {
           onApplyScopedDrafts={handleApplyScopedParameterDrafts}
           onDiscardScopedDrafts={handleDiscardScopedParameterDrafts}
           onboardLogs={onboardLogs}
-          logUpload={logUpload}
         />
       ) : null}
 
@@ -11040,9 +11037,6 @@ export function App() {
                 fetchBytes: onboardLogs.fetchBytes,
                 logNamesById: onboardLogs.logNamesById
               }}
-              logServerLabel={
-                logUpload.session ? `${logUpload.session.username} at ${logUpload.session.serverUrl}` : undefined
-              }
               parameterFor={(paramId) => {
                 const parameter = snapshot.parameters.find((candidate) => candidate.id === paramId)
                 return parameter

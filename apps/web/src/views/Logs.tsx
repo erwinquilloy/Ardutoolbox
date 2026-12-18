@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { Panel, buttonStyle } from '@arduconfig/ui-kit'
 import type { ParameterState } from '@arduconfig/ardupilot-core'
 
-import { LOG_ANALYZER_URL } from '../log-analyzer-handoff'
 import { DownloadProgressBar } from './DownloadProgressBar'
 import {
   ScopedField,
@@ -53,6 +52,9 @@ export interface OnboardLogsPanel {
   onDownload: (id: number) => void
   /** Download, then open the log in the Log Analyzer. */
   onReview: (id: number) => void
+  /** Open the Log Analyzer, with the last downloaded log when there is one. */
+  onOpenAnalyzer: () => void
+  hasLastDownload: boolean
   /** Erase every log on the card. The view confirms before calling this. */
   onErase: () => void
   /** Present only when the operator is signed in to a log server; the row's
@@ -292,16 +294,19 @@ export function LogsView(props: LogsViewProps) {
                   >
                     {onboardLogs.status === 'listing' ? 'Listing…' : 'List onboard logs'}
                   </button>
-                  <a
-                    className="bf-note-link"
+                  <button
+                    type="button"
+                    style={buttonStyle()}
                     data-testid="logs-open-analyzer"
-                    href={LOG_ANALYZER_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Open the Log Analyzer in a new tab to review a log file you already have"
+                    title={
+                      onboardLogs.hasLastDownload
+                        ? 'Open the Log Analyzer in a new tab with the log you just downloaded'
+                        : 'Open the Log Analyzer in a new tab to review a log file you already have'
+                    }
+                    onClick={onboardLogs.onOpenAnalyzer}
                   >
-                    Open Log Analyzer ↗
-                  </a>
+                    {onboardLogs.hasLastDownload ? 'Open last download in Log Analyzer ↗' : 'Open Log Analyzer ↗'}
+                  </button>
                   {/* Destructive and irreversible, so it confirms and names what
                       is about to go. Disabled during a download because erasing
                       mid-transfer would pull the card out from under it. */}

@@ -73,6 +73,8 @@ export interface OnboardLogs extends OnboardLogsState {
   ) => Promise<Uint8Array | undefined>
   /** Erase every log on the card. Irreversible; the caller confirms first. */
   erase: () => void
+  /** The log most recently downloaded this session (kept in memory), for "open in the Log Analyzer". */
+  lastDownload: () => { filename: string; bytes: Uint8Array } | undefined
 }
 
 /**
@@ -125,6 +127,7 @@ export function useOnboardLogs(
   // Mirror the latest logs so download() can resolve a log by id without
   // depending on (and being recreated by) state.logs.
   const logsRef = useRef<OnboardLogInfo[]>([])
+  const lastDownloadRef = useRef<{ filename: string; bytes: Uint8Array } | undefined>(undefined)
   // id → MAVFTP path/name for the current listing; empty when the last list
   // used the LOG_* source. download() keys off this to pick the path.
   const mavftpItemsRef = useRef<Map<number, MavftpLogItem>>(new Map())
@@ -468,6 +471,7 @@ export function useOnboardLogs(
         // name and keeps a multi-craft download folder self-describing. (The
         // logs list UI still shows the raw FC name for on-card correlation.)
         const filename = buildOnboardLogFilename(log, runtime.getSnapshot().hardware.board)
+        lastDownloadRef.current = { filename, bytes }
         // Review: give the log to the Log Analyzer; if it does not take it, save the file.
         const reviewed = handoff ? await handoff.deliver(filename, bytes) : undefined
         if (reviewed !== 'sent') {
@@ -538,6 +542,7 @@ export function useOnboardLogs(
     ...state,
     list: () => void list(),
     download: (id, handoff) => void download(id, handoff),
+    lastDownload: () => lastDownloadRef.current,
     fetchBytes,
     erase: () => void erase()
   }

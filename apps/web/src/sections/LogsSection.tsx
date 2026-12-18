@@ -12,8 +12,6 @@ import { useMemo } from 'react'
 
 import { formatByteCount } from '../library-helpers'
 import type { OnboardLogs } from '../hooks/use-onboard-logs'
-import type { UseLogUploadResult } from '../hooks/use-log-upload'
-import { LogServerPanel, LogUploadDialog } from '../views/LogServerPanel'
 import { LOGS_PARAM_IDS } from '../param-groups'
 import { isLogsReviewParamId } from '../param-review'
 import { normalizeBitmaskValue } from '../parameter-format'
@@ -45,7 +43,6 @@ export interface LogsSectionProps {
   onboardLogs: OnboardLogs
   /** Upload-to-your-own-server surface. Optional so the Logs tab still renders
    *  in contexts that do not wire it (tests, the disconnected landing). */
-  logUpload?: UseLogUploadResult
 }
 
 export function LogsSection(props: LogsSectionProps) {
@@ -60,8 +57,7 @@ export function LogsSection(props: LogsSectionProps) {
     busyAction,
     onApplyScopedDrafts,
     onDiscardScopedDrafts,
-    onboardLogs,
-    logUpload
+    onboardLogs
   } = props
 
   // Param scalars + parameter objects for the Logs surface, recomputed on
@@ -261,57 +257,18 @@ export function LogsSection(props: LogsSectionProps) {
           onDownload: (id) => onboardLogs.download(id),
           // Opened inside the click so the browser allows the new tab.
           onReview: (id) => onboardLogs.download(id, startLogAnalyzerHandoff()),
-          // Only offered while signed in — a button that always exists but
-          // sometimes does nothing is worse than one that appears when it works.
-          onUpload: logUpload?.session
-            ? (id) => {
-                const log = onboardLogs.logs.find((candidate) => candidate.id === id)
-                if (!log) {
-                  return
-                }
-                logUpload.openUpload({
-                  id,
-                  nameLabel: onboardLogs.logNamesById.get(id),
-                  dateLabel:
-                    log.timeUtc > 0
-                      ? new Date(log.timeUtc * 1000).toISOString().replace('T', ' ').slice(0, 19)
-                      : 'Unknown date',
-                  sizeBytes: log.sizeBytes
-                })
-              }
-            : undefined,
-          uploadBusy: logUpload?.phase === 'reading' || logUpload?.phase === 'sending'
+          hasLastDownload: onboardLogs.lastDownload() !== undefined,
+          onOpenAnalyzer: () => {
+            // Opened inside the click; carries the last download when there is one.
+            const handoff = startLogAnalyzerHandoff()
+            const last = onboardLogs.lastDownload()
+            if (last) {
+              void handoff.deliver(last.filename, last.bytes)
+            } else {
+              handoff.dispose()
+            }
+          },
         }}
-        logServerSlot={
-          logUpload ? (
-            <LogServerPanel
-              signedInAs={
-                logUpload.session
-                  ? { serverUrl: logUpload.session.serverUrl, username: logUpload.session.username }
-                  : undefined
-              }
-              rememberedServerUrl={logUpload.rememberedServerUrl}
-              rememberedUsername={logUpload.rememberedUsername}
-              signingIn={logUpload.signingIn}
-              signInError={logUpload.signInError}
-              onSignIn={(serverUrl, username, password) => void logUpload.signIn(serverUrl, username, password)}
-              onSignOut={logUpload.signOut}
-            />
-          ) : undefined
-        }
-        logUploadDialogSlot={
-          logUpload?.pending ? (
-            <LogUploadDialog
-              form={logUpload.pending.form}
-              busy={logUpload.phase === 'reading' || logUpload.phase === 'sending'}
-              phase={logUpload.phase}
-              progressRatio={logUpload.progressRatio}
-              onCancel={logUpload.cancelUpload}
-              onSubmit={(answers) => void logUpload.submit(answers)}
-            />
-          ) : undefined
-        }
-        logUploadMessage={logUpload?.message}
       />
     </section>
   )
