@@ -8,6 +8,7 @@ import type {
 import { buildOnboardLogFilename } from '@arduconfig/ardupilot-core'
 
 import { downloadBinaryFile } from '../download-file'
+import type { LogAnalyzerHandoff } from '../log-analyzer-handoff'
 import { fetchOnboardLogBytes } from '../view-models/onboard-log-bytes'
 import {
   mavftpEntriesToLogItems,
@@ -64,7 +65,7 @@ export interface OnboardLogs extends OnboardLogsState {
   /** List the dataflash logs on the card (`LOG_REQUEST_LIST`). */
   list: () => void
   /** Download one log's bytes to a browser file, reporting progress. */
-  download: (id: number) => void
+  download: (id: number, handoff?: LogAnalyzerHandoff) => void
   /** The log's bytes, for a caller that wants to analyse rather than save it. */
   fetchBytes: (
     id: number,
@@ -409,10 +410,14 @@ export function useOnboardLogs(
   }, [])
 
   const download = useCallback(
-    async (id: number) => {
-      if (!runtime) return
+    async (id: number, handoff?: LogAnalyzerHandoff) => {
+      if (!runtime) {
+        handoff?.dispose()
+        return
+      }
       const log = logsRef.current.find((candidate) => candidate.id === id)
       if (!log) {
+        handoff?.dispose()
         return
       }
       const mavftpItem = await resolveMavftpItem(id)
@@ -463,20 +468,29 @@ export function useOnboardLogs(
         // name and keeps a multi-craft download folder self-describing. (The
         // logs list UI still shows the raw FC name for on-card correlation.)
         const filename = buildOnboardLogFilename(log, runtime.getSnapshot().hardware.board)
-        downloadBinaryFile(filename, bytes)
+        // Review: give the log to the Log Analyzer; if it does not take it, save the file.
+        const reviewed = handoff ? await handoff.deliver(filename, bytes) : undefined
+        if (reviewed !== 'sent') {
+          downloadBinaryFile(filename, bytes)
+        }
+        const stream =
+          mavftpError === undefined ? '' : ` over the MAVLink log stream — MAVFTP failed first (${mavftpError.message})`
         setState((prev) => ({
           ...prev,
           status: 'ready',
           message:
-            mavftpError === undefined
-              ? `Downloaded ${filename} (${bytes.length} bytes).`
-              : `Downloaded ${filename} (${bytes.length} bytes) over the MAVLink log stream — MAVFTP failed first (${mavftpError.message}).`,
+            reviewed === 'sent'
+              ? `Sent ${filename} (${bytes.length} bytes) to the Log Analyzer${stream}.`
+              : reviewed === 'manual'
+                ? `Saved ${filename} (${bytes.length} bytes)${stream}. The Log Analyzer did not take it directly: drop the file onto its page.`
+                : `Downloaded ${filename} (${bytes.length} bytes)${stream}.`,
           activeDownloadId: undefined,
           activeDownloadPercent: undefined,
           activeDownloadReceivedBytes: undefined,
           activeDownloadTotalBytes: undefined
         }))
       } catch (error) {
+        handoff?.dispose()
         setState((prev) => ({
           ...prev,
           status: 'error',
@@ -523,7 +537,7 @@ export function useOnboardLogs(
   return {
     ...state,
     list: () => void list(),
-    download: (id) => void download(id),
+    download: (id, handoff) => void download(id, handoff),
     fetchBytes,
     erase: () => void erase()
   }

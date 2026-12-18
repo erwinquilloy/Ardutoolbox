@@ -26028,3 +26028,6 @@ a.workspace-nav__item {
   max-width: 100%;
   overflow-x: auto;
 }
+
+.bf-note-link { align-self: center; color: var(--primary-500); font-weight: 600; text-decoration: none; }
+.bf-note-link:hover { text-decoration: underline; }

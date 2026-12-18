@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Panel, buttonStyle } from '@arduconfig/ui-kit'
 import type { ParameterState } from '@arduconfig/ardupilot-core'
 
+import { LOG_ANALYZER_URL } from '../log-analyzer-handoff'
 import { DownloadProgressBar } from './DownloadProgressBar'
 import {
   ScopedField,
@@ -50,6 +51,8 @@ export interface OnboardLogsPanel {
   activeDownloadTotalBytes?: number
   onList: () => void
   onDownload: (id: number) => void
+  /** Download, then open the log in the Log Analyzer. */
+  onReview: (id: number) => void
   /** Erase every log on the card. The view confirms before calling this. */
   onErase: () => void
   /** Present only when the operator is signed in to a log server; the row's
@@ -289,6 +292,16 @@ export function LogsView(props: LogsViewProps) {
                   >
                     {onboardLogs.status === 'listing' ? 'Listing…' : 'List onboard logs'}
                   </button>
+                  <a
+                    className="bf-note-link"
+                    data-testid="logs-open-analyzer"
+                    href={LOG_ANALYZER_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open the Log Analyzer in a new tab to review a log file you already have"
+                  >
+                    Open Log Analyzer ↗
+                  </a>
                   {/* Destructive and irreversible, so it confirms and names what
                       is about to go. Disabled during a download because erasing
                       mid-transfer would pull the card out from under it. */}
@@ -347,6 +360,16 @@ export function LogsView(props: LogsViewProps) {
                             disabled={onboardLogs.activeDownloadId !== undefined}
                           >
                             {downloading ? `Downloading ${percent}%` : 'Download .bin'}
+                          </button>
+                          <button
+                            type="button"
+                            style={buttonStyle('primary')}
+                            data-testid={`logs-onboard-review-${log.id}`}
+                            title="Download this log and open it in the Log Analyzer (new tab)"
+                            onClick={() => onboardLogs.onReview(log.id)}
+                            disabled={onboardLogs.activeDownloadId !== undefined}
+                          >
+                            Review log
                           </button>
                           {onboardLogs.onUpload ? (
                             <button

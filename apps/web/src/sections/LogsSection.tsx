@@ -4,6 +4,7 @@
 // LogsView render. App.tsx hands in the draft pool, edit helpers, and the
 // onboard-logs state machine.
 
+import { startLogAnalyzerHandoff } from '../log-analyzer-handoff'
 import { ARDUCOPTER_LOG_BITMASK_LABELS } from '@arduconfig/param-metadata'
 import { StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
 import type { ConfiguratorSnapshot, ParameterDraftEntry } from '@arduconfig/ardupilot-core'
@@ -257,7 +258,9 @@ export function LogsSection(props: LogsSectionProps) {
           activeDownloadTotalBytes: onboardLogs.activeDownloadTotalBytes,
           onList: onboardLogs.list,
           onErase: onboardLogs.erase,
-          onDownload: onboardLogs.download,
+          onDownload: (id) => onboardLogs.download(id),
+          // Opened inside the click so the browser allows the new tab.
+          onReview: (id) => onboardLogs.download(id, startLogAnalyzerHandoff()),
           // Only offered while signed in — a button that always exists but
           // sometimes does nothing is worse than one that appears when it works.
           onUpload: logUpload?.session

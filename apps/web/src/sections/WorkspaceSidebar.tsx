@@ -35,9 +35,6 @@ const NAV_GROUPS: { label: string; ids: readonly string[] }[] = [
   { label: 'Records', ids: ['logs', 'parameters', 'files', 'can'] }
 ]
 
-// Logs is not a page of this app: it opens the Ardutoolbox Log Analyzer, which runs in the browser on the tools site.
-const LOG_ANALYZER_URL = 'https://erwinquilloy.github.io/ardupilot-tools/log-analyzer.html'
-
 // Ardutoolbox's own tab names.
 const NAV_LABELS: Record<string, string> = { 'guided-setup': 'Wizard', files: 'MavFTP', can: 'CAN Bus', flash: 'Firmware Flasher', motors: 'Outputs', receiver: 'Inputs' }
 
@@ -85,22 +82,7 @@ export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, 
         <nav className="workspace-nav workspace-nav--flat" aria-label="Configurator tabs">
           {groupViews(visibleAppViews).map((group) => (
             <div key={group.label} className="workspace-nav__group" role="group" aria-label={group.label}>
-              {group.items.map((view) => view.id === 'logs' ? (
-                <a
-                  key={view.id}
-                  data-testid="view-button-logs"
-                  className="workspace-nav__item workspace-nav__item--tab"
-                  href={LOG_ANALYZER_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Open the Log Analyzer (new tab)"
-                >
-                  <NavIcon viewId={view.id} />
-                  <span className="workspace-nav__item-copy">
-                    <strong>Log Analyzer ↗</strong>
-                  </span>
-                </a>
-              ) : (
+              {group.items.map((view) => (
                 <button
                   key={view.id}
                   type="button"
