@@ -175,7 +175,7 @@ export function SetupWizardAside({
               <span>Open Calibration ▸ Flight</span>
             </button>
             <button style={buttonStyle('secondary')} data-testid="setup-wizard-finish" onClick={onClose}>
-              Back to Status &amp; Info
+              Finish Wizard
             </button>
           </>
         ) : guidedSetupPrimaryAction ? (
@@ -251,11 +251,11 @@ export function SetupWizardAside({
               ...buttonStyle(nextSetupSection && stepComplete ? 'hero' : 'secondary'),
               width: '100%'
             }}
-            onClick={() => onMove(1)}
-            disabled={!nextSetupSection || !stepComplete}
+            onClick={() => (nextSetupSection ? onMove(1) : onClose())}
+            disabled={nextSetupSection ? !stepComplete : false}
           >
             {continueButtonTargeted ? <span aria-hidden="true">→ </span> : null}
-            {nextSetupSection ? `Continue to ${nextSetupSection.title}` : stepComplete ? 'Finish earlier steps' : 'Confirm to finish'}
+            {nextSetupSection ? `Continue to ${nextSetupSection.title}` : 'Finish Wizard'}
           </button>
         </div>
       </div>

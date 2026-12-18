@@ -473,7 +473,7 @@ test.describe('Guided setup flow', () => {
     await expect(page.getByTestId('setup-wizard-primary-action')).toHaveCount(0)
     // The undo is a pinned support action: in view, never folded.
     await expect(page.locator('.setup-wizard__action-card > .setup-wizard__support-actions button', { hasText: /^Clear / })).toBeVisible()
-    await expect(page.getByTestId('setup-wizard-finish')).toHaveText(/Back to Status & Info/)
+    await expect(page.getByTestId('setup-wizard-finish')).toHaveText(/Finish Wizard/)
     // The hero hands over to the first flight.
     const calibration = page.getByTestId('setup-wizard-finish-calibration')
     await expect(calibration).toHaveText(/Calibration/)
@@ -616,7 +616,7 @@ test.describe('Guided setup flow', () => {
     // "locked") is no longer a badge.
     await expect(page.locator('.setup-wizard__header .eyebrow')).toHaveText(/^Step 1 of \d+$/)
     await expect(page.locator('.setup-wizard__header-status')).not.toContainText(/\b(current|locked)\b/)
-    await expect(page.getByRole('button', { name: /^Back to Status & Info$/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Finish Wizard$/ })).toBeVisible()
 
     // Vehicle Link is complete once synced, so Continue is the hero and the
     // step's own Re-sync falls into the support bucket -- where its descriptor
