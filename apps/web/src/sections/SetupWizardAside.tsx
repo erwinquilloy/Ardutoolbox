@@ -68,10 +68,14 @@ const VISIBLE_SUPPORT_ACTIONS = 2
 /**
  * Actions that must never fold: the undo of a recorded sign-off (a folded
  * undo is a trap), a reboot (the thing the step is waiting on), and a cancel
- * (the way out of something running).
+ * (the way out of something running), and the way to the Failsafe settings: the
+ * merged Battery & Failsafe step has two "Open ..." buttons, the aside shows the
+ * first as its context action, and the second folded away behind "More...", so
+ * the step listed failsafe checks with no visible way to the failsafe settings.
  */
 function isPinnedSupportAction(action: SetupFlowActionDescriptor): boolean {
   return (
+    (action.kind === 'scroll' && action.panelId === 'setup-panel-failsafe') ||
     action.kind === 'clear-confirmation' ||
     action.kind === 'cancel-guided' ||
     (action.kind === 'guided' && action.actionId === 'reboot-autopilot')
