@@ -14,7 +14,7 @@
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "dist:mac": "electron-builder --mac",
-    "dist:win": "electron-builder --win",
+    "dist:win": "electron-builder --win --publish never",
     "dist:linux": "electron-builder --linux",
     "bridge:websocket": "npm run build && node dist/bridge-websocket.js",
     "probe:serial": "npm run build && node dist/probe-serial.js",
@@ -28,6 +28,7 @@
     "@arduconfig/firmware-flash": "1.1.1",
     "@arduconfig/sitl-harness": "1.1.1",
     "@arduconfig/transport": "1.1.1",
+    "electron-updater": "^6.8.11",
     "serialport": "^13.0.0"
   },
   "devDependencies": {
@@ -100,7 +101,8 @@
       "shortcutName": "Ardutoolbox",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
     },
     "linux": {
       "target": [
@@ -113,7 +115,13 @@
       ],
       "category": "Development"
     },
-    "publish": null,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "erwinquilloy",
+        "repo": "Ardutoolbox"
+      }
+    ],
     "npmRebuild": false
   }
 }

@@ -11,6 +11,7 @@ import { createDesktopWebPreferences } from './electron-window-options.js'
 import { listBoardFirmware, listDronecanNodeFirmware, downloadFirmwareApj, firmwareIndex } from './firmware-fetch.js'
 import { NativeSocketManager, type SocketOpenOptions } from './native-socket-manager.js'
 import { confinedExistingPath } from './save-path.js'
+import { scheduleUpdateCheck } from './auto-update.js'
 import { startHostedWebUi, type HostedWebUi } from './web-ui-server.js'
 
 const DESKTOP_DEV_SERVER_URL = process.env.ARDUCONFIG_DESKTOP_DEV_SERVER_URL
@@ -31,6 +32,7 @@ void app.whenReady().then(async () => {
   registerDesktopSocketHandlers()
   hostedWebUi = DESKTOP_DEV_SERVER_URL ? undefined : await startHostedWebUi()
   await createMainWindow(hostedWebUi?.url ?? DESKTOP_DEV_SERVER_URL ?? 'http://127.0.0.1:4173')
+  scheduleUpdateCheck(() => BrowserWindow.getAllWindows()[0])
 
   app.on('activate', async () => {
     if (BrowserWindow.getAllWindows().length === 0) {
