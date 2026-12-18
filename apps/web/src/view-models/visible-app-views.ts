@@ -199,8 +199,7 @@ export function buildVisibleAppViews(inputs: VisibleAppViewsInputs): AppViewDesc
     'osd', 'servos', 'peripherals', 'presets',
     'snapshots', 'logs', 'parameters', 'can', 'networking', 'files', 'lua', 'flash', 'elrs-flash', 'rc-mixer',
     'mavlink-inspector', 'ai-assistant',
-    // Last, and Expert-only, while its steps are reworked to follow the
-    // rebuilt pages (operator call).
+    // Shown in Basic mode too (operator call, 2026-12-18).
     'guided-setup'
   ]
   const relabelled = base.map((view) =>
@@ -224,8 +223,8 @@ export function buildVisibleAppViews(inputs: VisibleAppViewsInputs): AppViewDesc
   const AI_ASSISTANT_ENABLED = false
   const combined = [
     ...relabelled,
-    // The Wizard is an Expert-mode tab.
-    ...(isExpertMode ? [guidedSetupDescriptor] : []),
+    // The Wizard shows in Basic mode too (operator call, 2026-12-18).
+    guidedSetupDescriptor,
     peripheralsDescriptor,
     // Calibration is a Setup category now, not a tab.
     ...(isExpertMode ? [canBusDescriptor] : []),

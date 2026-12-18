@@ -9461,7 +9461,7 @@ export function App() {
     ...advancedSensorCards.map((card) => ({ id: card.id, label: card.title, column: 'sensors' })),
     { id: 'system-info', label: 'System Info', column: 'sidebar' },
     { id: 'bench-actions', label: 'Vehicle actions', column: 'sidebar' },
-    ...(isExpertMode ? [{ id: 'guided-setup', label: 'Wizard', column: 'sidebar' }] : [])
+    { id: 'guided-setup', label: 'Wizard', column: 'sidebar' }
   ]
   const statusDashboard = useStatusDashboardLayout(statusDashboardSpecs)
 

@@ -10,7 +10,10 @@ function readStoredProductMode(): ProductMode {
   }
 
   try {
-    const stored = window.sessionStorage.getItem(PRODUCT_MODE_STORAGE_KEY)
+    // localStorage, so the choice survives a restart (sessionStorage was
+    // cleared each time the app or tab closed). An older session value still counts.
+    const stored =
+      window.localStorage.getItem(PRODUCT_MODE_STORAGE_KEY) ?? window.sessionStorage.getItem(PRODUCT_MODE_STORAGE_KEY)
     return stored === 'expert' ? 'expert' : 'basic'
   } catch {
     return 'basic'
@@ -18,7 +21,7 @@ function readStoredProductMode(): ProductMode {
 }
 
 /**
- * Owns the product-mode (basic / expert) state plus its sessionStorage
+ * Owns the product-mode (basic / expert) state plus its localStorage
  * persistence. Extracted verbatim from App.tsx; the returned tuple matches
  * the previous `useState` signature so every consumer is unchanged.
  */
@@ -31,9 +34,9 @@ export function useProductMode(): [ProductMode, Dispatch<SetStateAction<ProductM
     }
 
     try {
-      window.sessionStorage.setItem(PRODUCT_MODE_STORAGE_KEY, productMode)
+      window.localStorage.setItem(PRODUCT_MODE_STORAGE_KEY, productMode)
     } catch {
-      // Ignore session storage failures; the mode still applies for the current render tree.
+      // Ignore storage failures; the mode still applies for the current render tree.
     }
   }, [productMode])
 
