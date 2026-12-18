@@ -44,11 +44,20 @@ export function isAndroidPlatform(): boolean {
   if (typeof navigator === 'undefined') {
     return false
   }
-  const platform = (navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform
-  if (typeof platform === 'string' && platform.length > 0) {
-    return platform.toLowerCase() === 'android'
+  const uaData = (navigator as { userAgentData?: { platform?: string; mobile?: boolean } }).userAgentData
+  const userAgent = navigator.userAgent ?? ''
+  if (uaData?.platform?.toLowerCase() === 'android' || uaData?.mobile === true || /android/i.test(userAgent)) {
+    return true
   }
-  return /android/i.test(navigator.userAgent ?? '')
+  // Chrome's "Desktop site" mode (the default on many large phones and tablets) reports a Linux
+  // desktop in both the UA string and userAgentData, so the checks above miss it and the USB
+  // (WebUSB) option vanished. A touch screen on "Linux" that is not ChromeOS is that case.
+  return (
+    /linux/i.test(userAgent) &&
+    !/cros/i.test(userAgent) &&
+    typeof navigator.maxTouchPoints === 'number' &&
+    navigator.maxTouchPoints > 0
+  )
 }
 
 /**

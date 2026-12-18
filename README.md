@@ -13,7 +13,7 @@
 
 **Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.2**
 
-**Desktop app (Windows):** download from the [latest release](https://github.com/erwinquilloy/Ardutoolbox/releases/latest). Either run `Ardutoolbox Setup 0.1.2.exe` (installs for the current user and appears in Add or remove programs), or unzip `Ardutoolbox-0.1.2-win-x64-portable.zip` and run `Ardutoolbox.exe` with no installer. The builds are unsigned, so Windows SmartScreen may warn on first run. The desktop app is the same interface as the live app, plus native serial access, file dialogs and firmware flashing.
+**Desktop app (Windows):** download from the [latest release](https://github.com/erwinquilloy/Ardutoolbox/releases/latest). Either run `Ardutoolbox.Setup.0.1.2.exe` (installs for the current user and appears in Add or remove programs), or unzip `Ardutoolbox-0.1.2-win-x64-portable.zip` and run `Ardutoolbox.exe` with no installer. The builds are unsigned, so Windows SmartScreen may warn on first run. The desktop app is the same interface as the live app, plus native serial access, file dialogs and firmware flashing.
 
 ## Forked from ArduConfigurator
 
