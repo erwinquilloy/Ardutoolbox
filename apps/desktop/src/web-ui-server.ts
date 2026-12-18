@@ -8,6 +8,9 @@ export interface HostedWebUi {
   close(): Promise<void>
 }
 
+/** Fixed local port for the desktop UI (see startHostedWebUi). */
+export const HOSTED_WEB_UI_PORT = 47613
+
 export async function startHostedWebUi(): Promise<HostedWebUi> {
   const webDistDir = await resolveWebDistDir()
   const indexPath = path.join(webDistDir, 'index.html')
@@ -24,13 +27,24 @@ export async function startHostedWebUi(): Promise<HostedWebUi> {
     }
   })
 
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => {
-      server.off('error', reject)
-      resolve()
+  // A FIXED port, so the page's origin (http://127.0.0.1:<port>) is the same on
+  // every launch: localStorage is kept per origin, and with a random port each
+  // start (listen(0)) every saved setting -- Expert mode, the transport, card
+  // layouts -- was gone after a restart. A random port only if this one is taken
+  // (a second copy running, or another program on it).
+  const listenOn = (port: number) =>
+    new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(port, '127.0.0.1', () => {
+        server.off('error', reject)
+        resolve()
+      })
     })
-  })
+  try {
+    await listenOn(HOSTED_WEB_UI_PORT)
+  } catch {
+    await listenOn(0)
+  }
 
   const address = server.address()
   if (!address || typeof address === 'string') {
