@@ -113,6 +113,10 @@ Changes are validated on the lowest rung that proves them: mock runtime → reco
 - [RELEASING.md](RELEASING.md) — tagging and packaging
 - [SECURITY.md](SECURITY.md) · [SUPPORT.md](SUPPORT.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
+## Support
+
+Ardutoolbox is free. If it helps you fly, a coffee keeps it going: PayPal [$10](https://paypal.me/iamwinq/10USD) · [any amount](https://paypal.me/iamwinq), or [Ko-fi](https://ko-fi.com/windfpv).
+
 ## Credits
 
 - **[ArduConfigurator](https://github.com/j-w9/arduconfigurator)** by j-w9: the project this fork is based on.
