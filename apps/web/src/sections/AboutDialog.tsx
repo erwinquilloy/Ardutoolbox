@@ -54,6 +54,16 @@ export function AboutDialog({ version, onClose }: { version: string; onClose: ()
           </ul>
         </section>
 
+        <section data-testid="about-support">
+          <h3>Support</h3>
+          <p>
+            Ardutoolbox is free. If it helps you fly, a coffee keeps it going: PayPal{' '}
+            <a href="https://paypal.me/iamwinq/10USD" target="_blank" rel="noreferrer">$10</a> ·{' '}
+            <a href="https://paypal.me/iamwinq" target="_blank" rel="noreferrer">any amount</a>, or{' '}
+            <a href="https://ko-fi.com/windfpv" target="_blank" rel="noreferrer">Ko-fi</a>.
+          </p>
+        </section>
+
         <section>
           <h3>Credits</h3>
           <ul>
