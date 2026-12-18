@@ -32,8 +32,17 @@ export interface DesktopSocketApi {
   subscribe(id: string, onFrame: (frame: Uint8Array) => void, onStatus: (status: unknown) => void): () => void
 }
 
+export interface DesktopWhatsNew {
+  version: string
+  /** Release notes in Markdown, when GitHub answered. */
+  notes?: string
+  url: string
+}
+
 export interface ArduconfigDesktopBridge {
   readonly platform: 'electron'
+  /** Release notes to show once after an update; undefined otherwise (and on older desktop builds). */
+  whatsNew?(): Promise<DesktopWhatsNew | undefined>
   openSnapshotFile(): Promise<DesktopOpenedTextFile | undefined>
   saveSnapshotLibrary(request: DesktopSaveTextFileRequest): Promise<DesktopSavedTextFile | undefined>
   saveSnapshotBackup(request: DesktopSaveTextFileRequest): Promise<DesktopSavedTextFile | undefined>

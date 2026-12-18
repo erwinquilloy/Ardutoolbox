@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppViewId } from '@arduconfig/param-metadata'
 import { NavIcon } from './nav-icons'
 import { AboutDialog } from './AboutDialog'
+import { WhatsNewOnUpdate } from './WhatsNewDialog'
 import { APP_VERSION } from '../build-info'
 import { StatusBadge } from '@arduconfig/ui-kit'
 
@@ -125,6 +126,7 @@ export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, 
         </nav>
       </div>
       {aboutOpen ? <AboutDialog version={APP_VERSION} onClose={() => setAboutOpen(false)} /> : null}
+      <WhatsNewOnUpdate />
     </aside>
   )
 }

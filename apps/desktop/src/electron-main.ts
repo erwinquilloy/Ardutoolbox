@@ -11,7 +11,7 @@ import { createDesktopWebPreferences } from './electron-window-options.js'
 import { listBoardFirmware, listDronecanNodeFirmware, downloadFirmwareApj, firmwareIndex } from './firmware-fetch.js'
 import { NativeSocketManager, type SocketOpenOptions } from './native-socket-manager.js'
 import { confinedExistingPath } from './save-path.js'
-import { scheduleUpdateCheck } from './auto-update.js'
+import { noteRunVersion, scheduleUpdateCheck, takeWhatsNew } from './auto-update.js'
 import { startHostedWebUi, type HostedWebUi } from './web-ui-server.js'
 
 const DESKTOP_DEV_SERVER_URL = process.env.ARDUCONFIG_DESKTOP_DEV_SERVER_URL
@@ -27,6 +27,8 @@ const socketManager = new NativeSocketManager()
 app.name = 'Ardutoolbox'
 
 void app.whenReady().then(async () => {
+  noteRunVersion()
+  ipcMain.handle('desktop:whats-new', async () => takeWhatsNew())
   registerDesktopSnapshotFileHandlers()
   registerDesktopFirmwareHandlers()
   registerDesktopSocketHandlers()

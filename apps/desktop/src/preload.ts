@@ -20,6 +20,8 @@ interface DesktopSaveTextFileRequest {
 
 contextBridge.exposeInMainWorld('arduconfigDesktop', {
   platform: 'electron' as const,
+  // Release notes to show once after an update (undefined otherwise).
+  whatsNew: () => ipcRenderer.invoke('desktop:whats-new') as Promise<{ version: string; notes?: string; url: string } | undefined>,
   openSnapshotFile: () => ipcRenderer.invoke('desktop:snapshots:open-file') as Promise<DesktopOpenedTextFile | undefined>,
   saveSnapshotLibrary: (request: DesktopSaveTextFileRequest) =>
     ipcRenderer.invoke('desktop:snapshots:save-library', request) as Promise<DesktopSavedTextFile | undefined>,

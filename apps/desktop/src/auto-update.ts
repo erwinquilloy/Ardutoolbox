@@ -10,7 +10,7 @@
 // Every failure is quiet: no network, GitHub rate limit or a release without
 // latest.yml must never get in the way of using the app.
 
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import { app, dialog, shell, type BrowserWindow } from 'electron'
@@ -102,4 +102,62 @@ export function scheduleUpdateCheck(getWindow: () => BrowserWindow | undefined):
     if (isInstalledCopy()) startInstalledUpdater(getWindow)
     else void notifyPortableUpdate(getWindow)
   }, START_DELAY_MS)
+}
+
+// ---------------------------------------------------------------- what's new
+// After an update the installed copy shows the new version's release notes
+// once. The last version that ran is kept in userData; a first install (no
+// file yet) and the portable copy show nothing. The file is rewritten at
+// start-up, so the notes never come back on a later start.
+
+const LAST_RUN_FILE = 'last-run-version.txt'
+let pendingWhatsNew: string | undefined
+
+/** Call once at start-up, before the window loads. */
+export function noteRunVersion(): void {
+  if (!app.isPackaged) return
+  const file = join(app.getPath('userData'), LAST_RUN_FILE)
+  let previous: string | undefined
+  try {
+    previous = readFileSync(file, 'utf8').trim() || undefined
+  } catch {
+    previous = undefined
+  }
+  const current = app.getVersion()
+  if (previous !== current) {
+    try {
+      writeFileSync(file, current)
+    } catch (error) {
+      console.warn('[update] could not record the version:', error instanceof Error ? error.message : error)
+    }
+  }
+  if (previous && isInstalledCopy() && isNewerVersion(current, previous)) pendingWhatsNew = current
+}
+
+export interface WhatsNew {
+  version: string
+  /** The release notes (Markdown), when GitHub answered. */
+  notes?: string
+  url: string
+}
+
+/** The notes to show after an update, once: later calls return undefined. */
+export async function takeWhatsNew(): Promise<WhatsNew | undefined> {
+  const version = pendingWhatsNew
+  pendingWhatsNew = undefined
+  if (!version) return undefined
+  const url = `https://github.com/${OWNER}/${REPO}/releases/tag/v${version}`
+  try {
+    const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/releases/tags/v${version}`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Ardutoolbox' },
+      signal: AbortSignal.timeout(8000)
+    })
+    if (response.ok) {
+      const release = (await response.json()) as { body?: string; html_url?: string }
+      return { version, notes: release.body?.trim() || undefined, url: release.html_url ?? url }
+    }
+  } catch (error) {
+    console.warn('[update] release notes unavailable:', error instanceof Error ? error.message : error)
+  }
+  return { version, url }
 }
