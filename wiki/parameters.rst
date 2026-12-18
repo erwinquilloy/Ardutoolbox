@@ -28,8 +28,9 @@ searching ``FS_THR`` also finds ``FS_EKF_THRESH``. Tick **Exact match** to show
 only rows that contain exactly what you typed, in the controller's own order. A
 wildcard search is always literal, so the box makes no difference to
 ``ARMING_*``. **Show only changed** shows only parameters that differ from the
-firmware defaults. **Refresh** pulls the tree fresh from the controller,
-bypassing the auto-refresh. **Reset to Defaults** asks the vehicle to reset
+firmware defaults. **Refresh** clears the table and downloads the whole tree again
+from the controller, like Mission Planner. It never resumes a partial
+download left by a dropped connection. **Reset to Defaults** asks the vehicle to reset
 every parameter. It asks for confirmation first; take a snapshot before you use
 it. Each row is compact (name, current value, and the draft editor), so more of
 the tree fits on screen.
@@ -104,7 +105,7 @@ The tab reads and writes three file formats:
 
 - **ArduConfigurator JSON:** a full backup with metadata and the captured
   hardware/firmware identity. Import reads it back.
-- **Mission Planner .param / .parm:** ``NAME,VALUE`` per line.
+- **Mission Planner .parm:** ``NAME,VALUE`` per line (exported as ``.parm``; ``.param`` files import too).
 - **QGroundControl .params:** tab-separated ``vid/cid/NAME/VALUE/type``.
 
 **Import Backup** reads a file and shows the values that differ as a pending
@@ -137,7 +138,7 @@ Backups, presets, and snapshots
 Besides file export, the app keeps configuration in three reusable forms. All
 of them stage drafts through the same verified write path:
 
-- **Backups:** the JSON/.param/.params files above. This is the portable,
+- **Backups:** the JSON/.parm/.params files above. This is the portable,
   long-term record of a configuration.
 - **Snapshots:** full parameter-tree captures stored in a local library,
   captured from the live tree or imported from a backup. Use them to save a

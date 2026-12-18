@@ -49,8 +49,10 @@ threshold.
 Battery failsafe
 ----------------
 
-The battery failsafe watches pack voltage and consumed capacity against two
-tiers of threshold, *low* and *critical*, each with its own action. It only
+The battery failsafe watches pack voltage against two tiers of threshold,
+*low* and *critical*, each with its own action. It is set on voltages only: pack
+capacity is entered on Setup ▸ Calibration ▸ Power
+(see :doc:`power-battery`), not here. It only
 appears once a battery monitor is configured. If ``BATT_MONITOR`` is 0 the tab
 shows a single notice pointing you to :doc:`power-battery` (Setup ▸ System) to
 enable it.
@@ -59,17 +61,14 @@ Low tier:
 
 - ``BATT_LOW_VOLT``: voltage that triggers the low failsafe (volts). The
   ArduPilot default is 10.5 V (a 3S threshold). Set it for your cell count.
-- ``BATT_LOW_MAH``: consumed-capacity trigger (mAh remaining). About 20% of
-  pack capacity is a sensible value. 0 disables the capacity trigger.
 - ``BATT_FS_LOW_ACT``: the action.
 
 Critical tier (a more aggressive fallback):
 
 - ``BATT_CRT_VOLT``: critical voltage threshold (0 disables).
-- ``BATT_CRT_MAH``: critical capacity threshold (0 disables).
 - ``BATT_FS_CRT_ACT``: the action.
 
-Both action parameters share the same options, shown in the app as: *None*,
+Both action parameters share the same options, shown in the app as: *None* (a warning only, which the Wizard accepts),
 *Land*, *RTL*, *SmartRTL or RTL*, *SmartRTL or Land*, *Terminate*,
 *Auto DO_LAND_START or RTL*, and *Brake or Land*. A common setup is
 ``BATT_FS_LOW_ACT`` = *RTL* with ``BATT_FS_CRT_ACT`` = *Land*.
@@ -116,7 +115,7 @@ failsafe too: a condition that triggers an action.
 GCS, EKF, and advanced failsafes
 --------------------------------
 
-- ``FS_GCS_ENABLE``: the ground-station failsafe. If no MAVLink heartbeat
+- ``FS_GCS_ENABLE`` (``FS_GCS_ENABL`` on ArduPlane): the ground-station failsafe. If no MAVLink heartbeat
   arrives from the GCS for ``FS_GCS_TIMEOUT`` seconds (default 5), the chosen
   action runs. The app shows *Disabled*, *Always RTL*, *SmartRTL or RTL*,
   *SmartRTL or Land*, *Always Land*, *Auto DO_LAND_START or RTL*, and

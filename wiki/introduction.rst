@@ -57,8 +57,8 @@ parameters by name and opens the match.
 **Expert mode** (the *Enable Expert Mode* switch in the header, behind ``···``
 on a phone) adds the raw :doc:`Parameters <parameters>` editor,
 the :doc:`MAVLink Inspector <logs-inspectors>`, :doc:`Networking <networking>`
-and :doc:`Lua Scripts <lua>` when the firmware supports them, and the
-:doc:`guided-setup` tab. Everything else is available in both modes.
+and :doc:`Lua Scripts <lua>` when the firmware supports them. Everything else,
+including the :doc:`guided-setup` Wizard, is available in both modes.
 
 Next steps
 ----------

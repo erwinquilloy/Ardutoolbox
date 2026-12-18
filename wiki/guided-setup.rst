@@ -8,9 +8,8 @@ sequence. You cannot sign off a step until the ones it depends on are met.
 Where it is
 -----------
 
-Guided Setup is an Expert-mode tab with a *beta* badge, because its steps are
-still being reworked to follow the rebuilt pages. Switch on Expert mode and it
-appears last in the left navigation. The **Status & Info** tab also carries a **Guided setup**
+Guided Setup is the **Wizard** tab in the left navigation, in Basic and Expert
+mode alike. The **Status & Info** tab also carries a **Guided setup**
 card that names the next step and offers **Start Guided Setup** / **Resume
 Setup** / **Review Setup**.
 

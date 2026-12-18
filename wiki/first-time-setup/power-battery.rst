@@ -29,6 +29,12 @@ block arming on a depleted pack: ``BATT_ARM_VOLT`` (minimum voltage to arm) and
 and applied with Setup's single **Apply Setup** bar, together with anything
 else staged on the Setup tab.
 
+The same capacity also has its own **Battery capacity** card under
+**Setup ▸ Calibration ▸ Power**: ``BATT_CAPACITY`` plus optional ``BATT_LOW_MAH``
+and ``BATT_CRT_MAH`` thresholds (mAh left, 0 = off). The card saves on its own
+with **Save capacity**. The battery failsafe itself is voltage-based; see
+:doc:`failsafe`.
+
 The card starts with the live readout: voltage, current, remaining percentage
 and capacity, with a health badge and the monitor type in words. Check that the
 monitor reads a sensible voltage before you trust the calibration.
