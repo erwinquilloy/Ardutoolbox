@@ -3734,71 +3734,6 @@ test.describe('Sticky side navigation', () => {
   })
 })
 
-test.describe('Log server upload', () => {
-  // This surface talks to a server the OPERATOR runs. It shares no code with any
-  // other network surface in this app, and these tests keep it honest about the
-  // two things that matter most: it never offers an upload it cannot perform,
-  // and it never stores the password.
-
-  test('the sign-in panel appears and refuses an unreachable server with advice', async ({ page }) => {
-    await page.goto('/')
-    await connectViaHeader(page)
-    await openView(page, 'logs')
-
-    const panel = page.getByTestId('log-server-panel')
-    await panel.scrollIntoViewIfNeeded()
-    await expect(panel).toBeVisible()
-    await expect(panel).toContainText('never stored')
-
-    await page.getByTestId('log-server-url').fill('127.0.0.1:9')
-    await page.getByTestId('log-server-username').fill('nobody')
-    await page.getByTestId('log-server-password').fill('whatever-password')
-    await page.getByTestId('log-server-sign-in').click()
-
-    // "Failed to fetch" is what the browser gives; that is not an error an
-    // operator can act on, so the client turns it into one.
-    await expect(page.getByTestId('log-server-error')).toContainText(/Check the address/i, { timeout: 15000 })
-  })
-
-  test('no upload button is offered while signed out', async ({ page }) => {
-    // A control that exists but cannot work is worse than one that appears when
-    // it can — especially next to a Download button that always works.
-    await page.goto('/')
-    await connectViaHeader(page)
-    await openView(page, 'logs')
-    await page.getByTestId('logs-onboard-list').click().catch(() => {})
-    await expect(page.getByTestId('logs-onboard-upload-1')).toHaveCount(0)
-  })
-
-  test('the password is never written to browser storage', async ({ page }) => {
-    await page.goto('/')
-    await connectViaHeader(page)
-    await openView(page, 'logs')
-
-    const secret = 'super-secret-password-123'
-    await page.getByTestId('log-server-url').fill('127.0.0.1:9')
-    await page.getByTestId('log-server-username').fill('jordan')
-    await page.getByTestId('log-server-password').fill(secret)
-    await page.getByTestId('log-server-sign-in').click()
-    await expect(page.getByTestId('log-server-error')).toBeVisible({ timeout: 15000 })
-
-    // Every value in both stores, checked for the password. The sign-in failed
-    // here, but the assertion holds either way: the password is passed to the
-    // login call and dropped, never persisted.
-    const leaked = await page.evaluate((needle) => {
-      const values: string[] = []
-      for (const storage of [window.localStorage, window.sessionStorage]) {
-        for (let index = 0; index < storage.length; index += 1) {
-          const key = storage.key(index)
-          if (key) values.push(`${key}=${storage.getItem(key) ?? ''}`)
-        }
-      }
-      return values.filter((entry) => entry.includes(needle))
-    }, secret)
-    expect(leaked).toEqual([])
-  })
-})
-
 test.describe('Preset sharing', () => {
   // The point of the feature is that one operator can send a preset to another,
   // so the test that matters is the round trip: import a file, then export it
@@ -5442,48 +5377,8 @@ test.describe('ArduPlane demo', () => {
     // Guard the guard: the SFD tab really is showing, so this cannot pass for
     // the wrong reason.
     await expect(page.getByTestId('calibration-card-zbias')).toBeVisible()
-    // Present with NO log-server session — the firmware supports it.
+    // Present whenever the firmware supports it.
     await expect(page.getByTestId('calibration-card-valt')).toBeVisible()
-  })
-
-  test('Calibration: a signed-in log server names the server on the VALT card', async ({ page }) => {
-    // Signing in no longer GATES the card — it only tells the card which server
-    // it would pull hover logs from. The session is what useLogUpload restores
-    // on mount, so seeding it is the same state a real sign-in leaves behind.
-    await page.goto('/')
-    await page.evaluate(() => {
-      window.sessionStorage.setItem(
-        'arduconfig:log-server-session',
-        JSON.stringify({
-          serverUrl: 'https://logs.example',
-          username: 'pilot',
-          token: 'e2e-token',
-          expiresAtMs: Date.now() + 60 * 60 * 1000
-        })
-      )
-    })
-    await page.goto('/')
-    await page.getByTestId('transport-mode-select').selectOption('demo')
-    await page.getByTestId('connect-button').click()
-    await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduCopter', { timeout: VEHICLE_CONNECT_TIMEOUT })
-
-    await openView(page, 'calibration')
-    await openTuningTask(page, 'sfd')
-    await enableExpertMode(page)
-    const valt = page.getByTestId('calibration-card-valt')
-    await valt.scrollIntoViewIfNeeded()
-    await expect(valt).toBeVisible()
-    await expect(valt).toContainText('Baro thrust calibration')
-    await expect(page.getByTestId('valt-log-server')).toContainText('pilot at https://logs.example')
-    await expect(page.getByTestId('valt-file')).toBeAttached()
-
-    // Two fitting methods, with the bench ramp leading: it needs no height
-    // measurement, only a restrained airframe.
-    await expect(page.getByTestId('valt-method-ramp')).toBeVisible()
-    await expect(page.getByTestId('valt-method-hover')).toBeVisible()
-    await expect(page.getByTestId('valt-method-hint')).toContainText('Restrain the airframe')
-    await page.getByTestId('valt-method-hover').click()
-    await expect(page.getByTestId('valt-method-hint')).toContainText('steady hover')
   })
 
   test('Plane Autotune tab shows seeded AUTOTUNE_LEVEL and stages a draft', async ({ page }) => {

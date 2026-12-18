@@ -571,22 +571,16 @@ test.describe('Guided setup flow', () => {
     // The last step is whatever SECTIONS says it is, so this keeps testing "the
     // end of the flow" rather than one hardcoded step id.
     await openGuidedSetup(page, SECTIONS[SECTIONS.length - 1])
-    // The end stays gated until the step's own confirmation is given -- and the
-    // disabled button says what is wanted, not "Setup Complete" on a step that
-    // is not.
-    const finish = page.getByRole('button', { name: /Confirm to finish/i })
-    await expect(finish).toBeDisabled()
+    // The last step can always end the Wizard: Finish Wizard is enabled, with no
+    // Continue past the end and no "Setup Complete" on a step that is not.
+    await expect(page.getByRole('button', { name: /^Finish Wizard$/ }).first()).toBeEnabled()
     await expect(page.getByRole('button', { name: /Setup Complete/i })).toHaveCount(0)
 
-    // A disabled wizard button LOOKS disabled. The buttons are styled inline,
-    // which set cursor: pointer and nothing for :disabled, so a locked
-    // Continue was pixel-identical to a live one.
     const style = (locator: ReturnType<Page['locator']>) =>
       locator.evaluate((el) => {
         const computed = window.getComputedStyle(el)
         return { opacity: computed.opacity, cursor: computed.cursor }
       })
-    expect(await style(finish)).toEqual({ opacity: '0.5', cursor: 'not-allowed' })
     expect((await style(page.getByRole('button', { name: /Previous Step/i }))).opacity).toBe('1')
   })
 
