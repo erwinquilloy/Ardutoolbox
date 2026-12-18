@@ -1869,7 +1869,11 @@ export class ArduPilotConfiguratorRuntime {
 
   async runGuidedAction(actionId: GuidedActionId): Promise<void> {
     if (actionId === 'request-parameters') {
-      await this.requestParameterList()
+      // Only the Refresh / Pull buttons come here, and "refresh" means a clean
+      // full download like Mission Planner's: never resume a partial table
+      // carried over from a dropped link (connecting and reconnecting call
+      // requestParameterList() themselves and keep that resume).
+      await this.requestParameterList({ fresh: true })
       return
     }
 
