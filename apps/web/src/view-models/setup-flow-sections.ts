@@ -2827,7 +2827,15 @@ function mergeBatteryAndFailsafe<T extends SetupFlowSectionDescriptor>(sections:
       return true
     }
   )
-  const criteria = [...power.criteria, ...failsafe.criteria]
+  // Both halves carry a "Battery telemetry live" row (same live signal; the
+  // failsafe one is also waived by its confirmation). One row in the merged
+  // step, met when either says so.
+  const criteria = [...power.criteria, ...failsafe.criteria].reduce<typeof power.criteria>((merged, criterion) => {
+    const existing = merged.findIndex((entry) => entry.label === criterion.label)
+    if (existing < 0) return [...merged, criterion]
+    merged[existing] = { ...merged[existing], met: merged[existing].met || criterion.met }
+    return merged
+  }, [])
   const merged: T = {
     ...power,
     title: MERGED_POWER_TITLE,
