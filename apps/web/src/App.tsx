@@ -713,6 +713,11 @@ export function App() {
   // the runtime stable across the connect; the resolver still hands the
   // latest remembered port to auto-reconnect.
   const selectedSerialPortRef = useRef<WebSerialPortLike | undefined>(selectedSerialPort)
+  // The port the operator picked with "Choose serial port". Connect uses it as is:
+  // the MAVLink probe is for finding a port when nobody picked one, and with two
+  // boards plugged in it could override the pick (a probe that missed a heartbeat
+  // sent Connect to the other board).
+  const operatorPickedSerialPortRef = useRef<WebSerialPortLike | undefined>(undefined)
   useEffect(() => {
     selectedSerialPortRef.current = selectedSerialPort
   }, [selectedSerialPort])
@@ -3773,7 +3778,9 @@ export function App() {
         const fresh = await reacquireSerialPort()
         if (fresh) selectedSerialPortRef.current = fresh
       }
-      if (transportMode === 'web-serial') {
+      const pickedByOperator =
+        selectedSerialPortRef.current !== undefined && selectedSerialPortRef.current === operatorPickedSerialPortRef.current
+      if (transportMode === 'web-serial' && !pickedByOperator) {
         try {
           const grantedPorts = await getAvailableWebSerialPorts()
           if (grantedPorts.length > 1) {
@@ -3927,6 +3934,7 @@ export function App() {
     try {
       const port = await serial.requestPort()
       selectedSerialPortRef.current = port
+      operatorPickedSerialPortRef.current = port
       rememberSelectedSerialPort(port)
       setSessionNotice(undefined)
     } catch {
