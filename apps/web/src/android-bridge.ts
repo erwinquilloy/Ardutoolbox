@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
 import { installAndroidSerial } from './android-serial'
+import { checkForAndroidUpdate } from './android-update'
 import { installAndroidUsb } from './android-usb'
 import type { DesktopSocketApi, DesktopSocketOpenOptions } from './desktop-bridge'
 
@@ -59,6 +60,8 @@ export function installAndroidBridge(): void {
   )
   installAndroidUsb()
   installAndroidSerial()
+  // Tell the operator when a newer APK is on GitHub (once per launch, silent on failure).
+  window.addEventListener('load', () => window.setTimeout(() => void checkForAndroidUpdate(), 2500))
   const plugin = registerPlugin<NativeSocketsPlugin>('NativeSockets')
   const frameSinks = new Map<string, (frame: Uint8Array) => void>()
   const statusSinks = new Map<string, (status: unknown) => void>()
