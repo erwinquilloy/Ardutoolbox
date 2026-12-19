@@ -83,10 +83,9 @@ export interface CalibrationSectionProps {
  * reboot" (AP_Arming.cpp:529, :616). An operator who finishes a calibration and
  * walks away has a vehicle that will not arm and no obvious reason why.
  *
- * Level is different and is NOT presented as required: calibrate_trim() ends at
- * AP_AHRS::set_trim -> _trim.set_and_save, so the trim is persisted and live
- * immediately, and no reboot latch is set. Saying "reboot required" there would
- * be teaching a superstition.
+ * Level has no entry on purpose: calibrate_trim() ends at AP_AHRS::set_trim ->
+ * _trim.set_and_save, so the trim is persisted and live immediately and no
+ * reboot latch is set. It gets no reboot prompt at all.
  */
 const CALIBRATION_REBOOT_ADVICE: Partial<
   Record<GuidedActionId, { required: boolean; reason: string; promptOn: ReadonlyArray<'succeeded' | 'failed'> }>
@@ -111,12 +110,6 @@ const CALIBRATION_REBOOT_ADVICE: Partial<
     promptOn: ['succeeded', 'failed'],
     reason:
       'ArduPilot will not arm until the board reboots — its pre-arm check reports "Compass calibrated requires reboot" until then. Starting a compass calibration sets this even if it did not finish.'
-  },
-  'calibrate-level': {
-    required: false,
-    promptOn: ['succeeded'],
-    reason:
-      'The level trim is saved to AHRS_TRIM_X / AHRS_TRIM_Y and takes effect immediately. A reboot is not required.'
   }
 }
 

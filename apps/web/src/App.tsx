@@ -1949,7 +1949,6 @@ export function App() {
       clearStoredSetupProgress(setupProgressKey)
     }
     restoredSetupProgressKeyRef.current = setupProgressKey
-    setupSelectionPinnedRef.current = false
     setSelectedSetupSectionId(undefined)
     setSessionNotice({
       tone: 'neutral',
@@ -4199,7 +4198,6 @@ export function App() {
 
   function openSetupWizard(sectionId?: string, focusTargetId?: string): void {
     if (sectionId) {
-      setupSelectionPinnedRef.current = true
       setSelectedSetupSectionId(sectionId)
     } else if (guidedSetupShortcutSectionId) {
       setSelectedSetupSectionId(guidedSetupShortcutSectionId)
@@ -8514,17 +8512,23 @@ export function App() {
     )
   }
 
+  const setupStepsSettled =
+    snapshot.connection.kind === 'connected' && snapshot.parameterStats.status === 'complete'
   useEffect(() => {
     if (!recommendedSetupSection) {
       return
     }
 
     // A locked step stays selected: it opens as a preview (the aside turns its
-    // actions off). Only a selection that no longer exists falls back.
-    if (!selectedSetupSectionCandidate) {
+    // actions off). Only a selection that no longer exists falls back, and only
+    // once the vehicle is synced: while the link is down (a calibration reboot)
+    // the step list is not this vehicle's, and falling back then overwrote the
+    // operator's step with step 1. The wizard shows the recommended step in the
+    // meantime without storing it.
+    if (!selectedSetupSectionCandidate && setupStepsSettled) {
       setSelectedSetupSectionId(recommendedSetupSection.id)
     }
-  }, [recommendedSetupSection, selectedSetupSectionCandidate])
+  }, [recommendedSetupSection, selectedSetupSectionCandidate, setupStepsSettled])
 
   // Keep the "flow active" flag (setupMode) synced to the tab. The Guided Setup
   // tab always shows the wizard, so mark the flow active when it's open — this
@@ -8541,8 +8545,6 @@ export function App() {
   // Step 1's "Open Vehicle Link" lands on Status & Info; scrollToPanel marks
   // that a detour so the flow stays active and the return bar shows there too.
   const setupLinkDetourRef = useRef(false)
-  // True once the operator picks a wizard step by hand (see the effect below).
-  const setupSelectionPinnedRef = useRef(false)
   useEffect(() => {
     if (activeViewId === 'guided-setup' && setupMode !== 'wizard') {
       setSetupMode('wizard')
@@ -8560,23 +8562,6 @@ export function App() {
       setupLinkDetourRef.current = false
     }
   }, [activeViewId, recommendedSetupSection, selectedSetupSectionCandidate, setupMode])
-
-  // The wizard was left on a step the operator never chose: it landed on step 1
-  // while the link was still down (right after a calibration reboot, say) and
-  // then stayed there once the board came back and step 1 completed. Follow the
-  // recommended step in that case. A step the operator picked themselves (rail,
-  // Continue, Previous) is never moved.
-  useEffect(() => {
-    if (
-      activeViewId === 'guided-setup' &&
-      !setupSelectionPinnedRef.current &&
-      recommendedSetupSection &&
-      selectedSetupSectionCandidate?.status === 'complete' &&
-      selectedSetupSectionCandidate.id !== recommendedSetupSection.id
-    ) {
-      setSelectedSetupSectionId(recommendedSetupSection.id)
-    }
-  }, [activeViewId, recommendedSetupSection, selectedSetupSectionCandidate])
 
   // Auto-return to guided setup wizard when an exercise completes while on another page
   const exerciseReturnRef = useRef<{
@@ -8655,7 +8640,6 @@ export function App() {
     }
 
     const targetSection = setupFlowSections[nextIndex]
-    setupSelectionPinnedRef.current = true
     setSelectedSetupSectionId(targetSection.id)
     // Advancing left the scroll position exactly where it was. On a phone the
     // new step's document is roughly twice the viewport, so the primary action
@@ -9955,7 +9939,6 @@ export function App() {
                     guidedSetupTestingShortcutActive={guidedSetupTestingShortcutActive}
                     onResetProgress={handleResetGuidedSetup}
                     onSelectStep={(sectionId) => {
-                      setupSelectionPinnedRef.current = true
                       setSelectedSetupSectionId(sectionId)
                       setSetupMode('wizard')
                       // Same treatment as Continue/Previous: jumping via the step

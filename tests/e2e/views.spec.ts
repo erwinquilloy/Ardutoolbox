@@ -1598,20 +1598,15 @@ test.describe('Calibration tab', () => {
     // Accelerometer and compass calibration both leave ArduPilot refusing to arm
     // until the board reboots (AP_Arming "Accels/Compass calibrated requires
     // reboot"), and nothing on screen used to say so. Level does not — its trim
-    // is saved and live immediately — so the prompt must not claim otherwise.
+    // is saved and live immediately — so it gets no reboot prompt.
     await page.goto('/')
     await connectViaHeader(page)
     await openView(page, 'calibration')
 
     await page.getByTestId('calibration-run-calibrate-level').click()
-    const prompt = page.getByTestId('calibration-reboot-calibrate-level')
-    await expect(prompt).toBeVisible({ timeout: COMMAND_ACK_TIMEOUT })
-    await expect(prompt).toHaveAttribute('data-required', 'false')
-    await expect(prompt).toContainText('not required')
-
-    // Dismissing answers this run only.
-    await page.getByTestId('calibration-reboot-dismiss-calibrate-level').click()
-    await expect(prompt).toHaveCount(0)
+    // Level asks for no reboot at all.
+    await expect(page.getByTestId('calibration-card-calibrate-level')).toContainText(/trimmed|succeeded/i, { timeout: COMMAND_ACK_TIMEOUT })
+    await expect(page.getByTestId('calibration-reboot-calibrate-level')).toHaveCount(0)
   })
 })
 
