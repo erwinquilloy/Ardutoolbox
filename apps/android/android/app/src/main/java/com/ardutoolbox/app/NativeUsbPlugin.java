@@ -142,6 +142,10 @@ public class NativeUsbPlugin extends Plugin {
                 io.put("interfaceClass", in.getInterfaceClass());
                 io.put("interfaceSubclass", in.getInterfaceSubclass());
                 io.put("interfaceProtocol", in.getInterfaceProtocol());
+                // The string descriptor of the interface: for DFU this is the
+                // memory layout ("@Internal Flash /0x08000000/..."), which the
+                // flasher needs to plan erases.
+                try { if (usb.hasPermission(d)) io.put("interfaceName", in.getName()); } catch (SecurityException ignored) { }
                 JSArray eps = new JSArray();
                 for (int e = 0; e < in.getEndpointCount(); e++) {
                     UsbEndpoint ep = in.getEndpoint(e);
@@ -293,7 +297,7 @@ public class NativeUsbPlugin extends Plugin {
         for (int c = 0; c < s.device.getConfigurationCount(); c++) {
             UsbConfiguration cfg = s.device.getConfiguration(c);
             if (cfg.getId() == value) {
-                if (!s.connection.setConfiguration(cfg)) { call.reject("NetworkError: setConfiguration failed."); return; }
+                if (!s.connection.setConfiguration(cfg)) { call.reject("NetworkError: setConfiguration(" + value + ") failed."); return; }
                 call.resolve();
                 return;
             }
@@ -318,7 +322,7 @@ public class NativeUsbPlugin extends Plugin {
         if (s == null) return;
         UsbInterface in = findInterface(s.device, call.getInt("number", 0), 0);
         if (in == null || !s.connection.claimInterface(in, true)) {
-            call.reject("NetworkError: Unable to claim interface " + call.getInt("number", 0) + ".");
+            call.reject("NetworkError: Unable to claim interface " + call.getInt("number", 0) + (in == null ? " (not found)." : " (claim refused)."));
             return;
         }
         call.resolve();
@@ -339,7 +343,7 @@ public class NativeUsbPlugin extends Plugin {
         if (s == null) return;
         UsbInterface in = findInterface(s.device, call.getInt("number", 0), call.getInt("alternate", 0));
         if (in == null || !s.connection.setInterface(in)) {
-            call.reject("NetworkError: Unable to select the alternate setting.");
+            call.reject("NetworkError: Unable to select alternate " + call.getInt("alternate", 0) + " of interface " + call.getInt("number", 0) + (in == null ? " (not found)." : " (refused)."));
             return;
         }
         call.resolve();
@@ -358,7 +362,7 @@ public class NativeUsbPlugin extends Plugin {
         pool.execute(() -> {
             byte[] buffer = data != null ? Base64.decode(data, Base64.NO_WRAP) : new byte[Math.max(length, 0)];
             int count = s.connection.controlTransfer(requestType, request, value, index, buffer, buffer.length, 5000);
-            if (count < 0) { call.reject("NetworkError: Control transfer failed."); return; }
+            if (count < 0) { call.reject("NetworkError: Control transfer failed (type=0x" + Integer.toHexString(requestType) + " req=" + request + " value=" + value + " index=" + index + " len=" + buffer.length + ", likely a stall or the device left DFU)."); return; }
             JSObject out = new JSObject();
             out.put("bytes", count);
             if ((requestType & 0x80) != 0) out.put("data", Base64.encodeToString(buffer, 0, count, Base64.NO_WRAP));
@@ -407,7 +411,7 @@ public class NativeUsbPlugin extends Plugin {
                     return;
                 }
                 if (System.currentTimeMillis() - started < 100) {
-                    call.reject("NetworkError: The USB read failed.");
+                    call.reject("NetworkError: The USB read failed on endpoint " + call.getInt("endpoint", 0) + ".");
                     return;
                 }
             }
@@ -429,7 +433,7 @@ public class NativeUsbPlugin extends Plugin {
                 int chunk = Math.min(bytes.length - offset, 16384);
                 byte[] part = offset == 0 && chunk == bytes.length ? bytes : java.util.Arrays.copyOfRange(bytes, offset, offset + chunk);
                 int count = s.connection.bulkTransfer(ep, part, part.length, 3000);
-                if (count < 0) { call.reject("NetworkError: The USB write failed."); return; }
+                if (count < 0) { call.reject("NetworkError: The USB write failed on endpoint " + call.getInt("endpoint", 0) + "."); return; }
                 offset += chunk;
             }
             JSObject out = new JSObject();

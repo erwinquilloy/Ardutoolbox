@@ -17,6 +17,7 @@ interface PluginAlternate {
   interfaceClass: number
   interfaceSubclass: number
   interfaceProtocol: number
+  interfaceName?: string
   endpoints: PluginEndpoint[]
 }
 interface PluginInterface {
