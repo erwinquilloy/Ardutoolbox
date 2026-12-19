@@ -3782,7 +3782,7 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       description: 'Signal-strength source used for RSSI reporting.',
       category: 'radio',
       minimum: 0,
-      maximum: 4,
+      maximum: 5,
       notes: rssiNotes,
       options: enumOptions(ARDUCOPTER_RSSI_TYPE_LABELS)
     },
