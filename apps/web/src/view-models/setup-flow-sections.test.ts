@@ -621,13 +621,14 @@ describe('wizard audit 2026-10 — sequence lock, radio, failsafe and power', ()
       })
     )[0]
 
-  it('failsafe: Plane needs THR_FAILSAFE = 1 (not "enabled, no action") and a long-failsafe action', () => {
+  it('failsafe: Plane needs THR_FAILSAFE = 1 (not "enabled, no action"); FS_LONG_ACTN = 0 (Continue) is fine', () => {
     const noAction = failsafeFor('ArduPlane', { THR_FAILSAFE: 2, FS_SHORT_ACTN: 0, FS_LONG_ACTN: 0 }, confirmed('failsafe', 'complete'))
     expect(noAction.status).not.toBe('complete')
     expect(noAction.criteria.filter((criterion) => !criterion.met).map((criterion) => criterion.label)).toEqual([
-      'Throttle failsafe on (THR_FAILSAFE = 1)',
-      'Long failsafe has an action (FS_LONG_ACTN)'
+      'Throttle failsafe on (THR_FAILSAFE = 1)'
     ])
+    const continueDefault = failsafeFor('ArduPlane', { THR_FAILSAFE: 1, FS_SHORT_ACTN: 0, FS_LONG_ACTN: 0 }, confirmed('failsafe', 'complete'))
+    expect(continueDefault.status).toBe('complete')
     const good = failsafeFor('ArduPlane', { THR_FAILSAFE: 1, FS_SHORT_ACTN: 1, FS_LONG_ACTN: 1 }, confirmed('failsafe', 'complete'))
     expect(good.status).toBe('complete')
   })

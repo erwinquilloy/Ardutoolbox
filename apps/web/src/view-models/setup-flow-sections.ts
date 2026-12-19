@@ -1420,13 +1420,11 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           criteria = [
             ...(failsafeVehicle === 'plane'
               ? [
+                  // FS_LONG_ACTN is deliberately not a criterion: 0 (Continue) is its
+                  // default and a valid choice, so it can never be "missing".
                   {
                     label: 'Throttle failsafe on (THR_FAILSAFE = 1)',
                     met: planeThrottleFailsafe === 1
-                  },
-                  {
-                    label: 'Long failsafe has an action (FS_LONG_ACTN)',
-                    met: hasAction(planeLongAction)
                   }
                 ]
               : failsafeVehicle === 'rover'
