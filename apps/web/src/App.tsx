@@ -495,6 +495,7 @@ import {
 } from './hooks/use-parameter-feedback'
 import { useLibraryForms } from './hooks/use-library-forms'
 import { readParameterValue, readRoundedParameter, selectParameterById } from './selectors/parameter-read'
+import { draftNeedsReboot } from './view-models/draft-reboot'
 import { useLatchedRcDirections } from './hooks/use-latched-rc-directions'
 import {
   buildCanNodePeripheralViewModels,
@@ -4534,7 +4535,8 @@ export function App() {
     // means a write opened (or closed) a sub-tree, e.g. OSD1_ENABLE 0 -> 1.
     const totalParametersBefore = runtime.getSnapshot().parameterStats.total
     try {
-      const rebootRequiredCount = stagedDrafts.filter((entry) => entry.definition?.rebootRequired).length
+      const motPwmType = readRoundedParameter(snapshot, 'MOT_PWM_TYPE')
+      const rebootRequiredCount = stagedDrafts.filter((entry) => draftNeedsReboot(entry, motPwmType)).length
       // Write AP_PARAM_FLAG_ENABLE gates (e.g. RCL<n>_FUNC) before their
       // dependent sub-params. setParameters is serial and confirms each readback
       // before the next, so ordering the gate first means its term is live by
@@ -4618,7 +4620,7 @@ export function App() {
       const result = await runtime.setParameter(draft.id, draft.nextValue, UI_PARAMETER_WRITE_OPTIONS)
       handleDiscardParameterDraft(draft.id)
       const confirmedParameter = selectParameterById(snapshot, result.paramId)
-      const requiresReboot = Boolean(draft.definition?.rebootRequired)
+      const requiresReboot = draftNeedsReboot(draft, readRoundedParameter(snapshot, 'MOT_PWM_TYPE'))
       setParameterNotice({
         tone: 'success',
         text: `Verified ${result.paramId} = ${formatParameterDisplayValue(confirmedParameter, result.confirmedValue)}.`
@@ -4684,7 +4686,8 @@ export function App() {
     // tell "this write opened a sub-tree" from "this write only changed values".
     const totalParametersBefore = runtime.getSnapshot().parameterStats.total
     try {
-      const applyingRebootRequiredCount = stagedParameterDrafts.filter((draft) => draft.definition?.rebootRequired).length
+      const motPwmTypeNow = readRoundedParameter(snapshot, 'MOT_PWM_TYPE')
+      const applyingRebootRequiredCount = stagedParameterDrafts.filter((draft) => draftNeedsReboot(draft, motPwmTypeNow)).length
       const result = await runtime.setParameters(
         writeRequests,
         UI_PARAMETER_WRITE_OPTIONS,

@@ -15,6 +15,7 @@ import {
   summarizeParameterDraftEntries
 } from '@arduconfig/ardupilot-core'
 
+import { draftNeedsReboot } from '../view-models/draft-reboot'
 import type { ParameterDraftValues } from './use-parameter-drafts'
 
 export function useParameterDraftDerivations(input: {
@@ -72,9 +73,10 @@ export function useParameterDraftDerivations(input: {
     () => groupParameterDraftEntries(parameterDraftEntries, ['invalid']),
     [parameterDraftEntries]
   )
+  const motPwmType = input.snapshot.parameters.find((parameter) => parameter.id === 'MOT_PWM_TYPE')?.value
   const rebootRequiredDrafts = useMemo(
-    () => stagedParameterDrafts.filter((draft) => draft.definition?.rebootRequired),
-    [stagedParameterDrafts]
+    () => stagedParameterDrafts.filter((draft) => draftNeedsReboot(draft, motPwmType)),
+    [stagedParameterDrafts, motPwmType]
   )
 
   return {
