@@ -3,7 +3,7 @@
 // staged / invalid / reboot-required draft groups, the import-backup file
 // input + three export buttons, and the selected-parameter detail card.
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, ReactElement, ReactNode, RefObject, SetStateAction } from 'react'
 import { groupParameterDraftEntries, parameterAlias } from '@arduconfig/ardupilot-core'
 import type { ConfiguratorSnapshot, ParameterDraftEntry, ParameterDraftGroup, ParameterDraftSummary, ParameterImportCategory, ParameterState } from '@arduconfig/ardupilot-core'
@@ -40,6 +40,7 @@ import {
   formatParameterDraftValue
 } from '../parameter-format'
 import { ScopedBitmaskPopover } from '../views/ScopedField'
+import { useWindowRows } from '../hooks/use-window-rows'
 import { ParameterDetail } from '../views/ParameterDetail'
 import { parameterApplyBlockedReason } from '../apply-gate'
 import { parameterSearchPredicate } from '../view-models/filtered-parameters'
@@ -378,6 +379,16 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
   const [presetSelection, setPresetSelection] = useState<ReadonlySet<string>>(() => new Set())
   const presetSelectionAnchorRef = useRef<string | null>(null)
   const displayedParameterIds = useMemo(() => displayedParameters.map((parameter) => parameter.id), [displayedParameters])
+  // Only the rows near the screen are drawn (hooks/use-window-rows.ts): a plane
+  // has ~1,570 parameters, and a DOM row for each made the tab slow to open.
+  const rowsStartRef = useRef<HTMLDivElement>(null)
+  const rowWindow = useWindowRows({
+    keys: displayedParameterIds,
+    estimate: 57,
+    overscan: 700,
+    minItems: 60,
+    containerRef: rowsStartRef
+  })
   const visibleSelectedParamIds = useMemo(
     () => displayedParameterIds.filter((id) => presetSelection.has(id)),
     [displayedParameterIds, presetSelection]
@@ -1483,7 +1494,10 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
             <span>Draft</span>
             <span>Actions</span>
           </div>
-          {displayedParameters.map((parameter) => {
+          {/* Zero-height marker: where the first row starts, for the windowing. */}
+          <div ref={rowsStartRef} aria-hidden="true" style={{ height: 0 }} />
+          {rowWindow.padTop > 0 ? <div aria-hidden="true" style={{ height: rowWindow.padTop }} /> : null}
+          {displayedParameters.slice(rowWindow.start, rowWindow.end).map((parameter) => {
             const draft = parameterDraftById.get(parameter.id)
             // Prefer the upstream-enriched catalog definition so the raw
             // parameter table shows real descriptions/units/categories for the
@@ -1505,7 +1519,7 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
 
             const isExpanded = selectedParameterId === parameter.id
             return (
-              <Fragment key={parameter.id}>
+              <div key={parameter.id} ref={rowWindow.measure(parameter.id)} className="parameter-item">
               <div
                 className={`${rowClassName}${isExpanded ? ' parameter-row--selected parameter-row--expanded' : ''}`}
                 // Lets the edit-time scroll compensation above find this row
@@ -1673,9 +1687,10 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                   />
                 </div>
               ) : null}
-              </Fragment>
+              </div>
             )
           })}
+          {rowWindow.padBottom > 0 ? <div aria-hidden="true" style={{ height: rowWindow.padBottom }} /> : null}
         </div>
         {displayedParameters.length === 0 ? (
           snapshot.parameters.length === 0 ? (

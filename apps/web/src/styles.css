@@ -26083,3 +26083,10 @@ a.workspace-nav__item {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* One windowed table item = a row plus, when open, its detail panel. */
+.parameter-item {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
