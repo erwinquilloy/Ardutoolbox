@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- USB vendors whose flight controllers Ardutoolbox can talk to (CDC serial and
+     the STM32 DFU bootloader). Matches by vendor id only (values are decimal). -->
+<resources>
+    <usb-device vendor-id="4617" /> <!-- 0x1209 ArduPilot / pid.codes -->
+    <usb-device vendor-id="1155" /> <!-- 0x0483 STMicroelectronics (VCP + DFU) -->
+    <usb-device vendor-id="11694" /> <!-- 0x2DAE CubePilot -->
+    <usb-device vendor-id="9900" /> <!-- 0x26AC 3D Robotics / PX4 -->
+    <usb-device vendor-id="12642" /> <!-- 0x3162 Holybro -->
+    <usb-device vendor-id="11836" /> <!-- 0x2E3C Artery AT32 -->
+    <usb-device vendor-id="11914" /> <!-- 0x2E8A Raspberry Pi RP2040/RP2350 -->
+</resources>
