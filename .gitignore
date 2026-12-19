@@ -22,3 +22,10 @@ wiki/parameters/group-*.rst
 wiki/parameters/letter-*.rst
 wiki/parameters/index.rst
 wiki/_static/parameter-index.json
+
+# Android
+apps/android/android/app/build/
+apps/android/android/.gradle/
+apps/android/android/local.properties
+apps/android/android/capacitor-cordova-android-plugins/
+apps/android/android/app/src/main/assets/public/

@@ -40,7 +40,7 @@ export interface DesktopWhatsNew {
 }
 
 export interface ArduconfigDesktopBridge {
-  readonly platform: 'electron'
+  readonly platform: 'electron' | 'android'
   /** Release notes to show once after an update; undefined otherwise (and on older desktop builds). */
   whatsNew?(): Promise<DesktopWhatsNew | undefined>
   openSnapshotFile(): Promise<DesktopOpenedTextFile | undefined>

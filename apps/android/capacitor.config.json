@@ -1,0 +1,7 @@
+{
+  "appId": "com.ardutoolbox.app",
+  "appName": "Ardutoolbox",
+  "webDir": "../web/dist",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": true }
+}

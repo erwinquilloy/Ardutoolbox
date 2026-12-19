@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@arduconfig/ai-assistant": "1.1.1",
+    "@capacitor/core": "^6.2.0",
     "@arduconfig/ardupilot-core": "1.1.1",
     "@arduconfig/can-core": "1.0.0",
     "@arduconfig/dronecan-dsdl": "1.0.0",
