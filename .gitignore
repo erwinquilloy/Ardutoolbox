@@ -29,3 +29,8 @@ apps/android/android/.gradle/
 apps/android/android/local.properties
 apps/android/android/capacitor-cordova-android-plugins/
 apps/android/android/app/src/main/assets/public/
+
+# Android release signing (never commit)
+apps/android/android/keystore.properties
+*.jks
+*.keystore
