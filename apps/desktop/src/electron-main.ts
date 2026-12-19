@@ -34,7 +34,19 @@ void app.whenReady().then(async () => {
   registerDesktopSocketHandlers()
   hostedWebUi = DESKTOP_DEV_SERVER_URL ? undefined : await startHostedWebUi()
   await createMainWindow(hostedWebUi?.url ?? DESKTOP_DEV_SERVER_URL ?? 'http://127.0.0.1:4173')
-  scheduleUpdateCheck(() => BrowserWindow.getAllWindows()[0])
+  scheduleUpdateCheck(
+    () => BrowserWindow.getAllWindows()[0],
+    async () => {
+      // Let go of the serial port, the sockets and the UI port, then wait a
+      // moment so the OS has released them before the new copy starts.
+      preparingInstall = true // closing the windows must not quit before the installer is started
+      for (const window of BrowserWindow.getAllWindows()) window.destroy()
+      await socketManager.closeAll().catch(() => {})
+      await hostedWebUi?.close().catch(() => {})
+      hostedWebUi = undefined
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+    }
+  )
 
   app.on('activate', async () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -43,8 +55,10 @@ void app.whenReady().then(async () => {
   })
 })
 
+let preparingInstall = false
+
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
+  if (process.platform !== 'darwin' && !preparingInstall) {
     app.quit()
   }
 })

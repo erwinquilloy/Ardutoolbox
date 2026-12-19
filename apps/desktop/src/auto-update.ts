@@ -44,6 +44,14 @@ export function isNewerVersion(candidate: string, current: string): boolean {
   return false
 }
 
+/**
+ * Runs before the installer takes over: the caller closes the windows (which
+ * releases a Web Serial port), the sockets and the local web server, and waits
+ * for them. Without it the new copy starts while the old one still holds the
+ * COM port or the fixed UI port, and cannot connect until restarted.
+ */
+let beforeInstall: (() => Promise<void>) | undefined
+
 function startInstalledUpdater(getWindow: () => BrowserWindow | undefined): void {
   const { autoUpdater } = electronUpdater
   autoUpdater.autoDownload = true
@@ -64,7 +72,10 @@ function startInstalledUpdater(getWindow: () => BrowserWindow | undefined): void
     }
     const answer = window ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options)
     void answer.then(({ response }) => {
-      if (response === 0) autoUpdater.quitAndInstall()
+      if (response !== 0) return
+      void (beforeInstall?.() ?? Promise.resolve())
+        .catch(() => {})
+        .then(() => autoUpdater.quitAndInstall())
     })
   })
   void autoUpdater.checkForUpdates().catch(() => {})
@@ -96,7 +107,8 @@ async function notifyPortableUpdate(getWindow: () => BrowserWindow | undefined):
 }
 
 /** Call once the main window exists. Does nothing in development. */
-export function scheduleUpdateCheck(getWindow: () => BrowserWindow | undefined): void {
+export function scheduleUpdateCheck(getWindow: () => BrowserWindow | undefined, prepareForInstall?: () => Promise<void>): void {
+  beforeInstall = prepareForInstall
   if (!app.isPackaged || process.env.ARDUCONFIG_NO_UPDATE_CHECK === '1') return
   setTimeout(() => {
     if (isInstalledCopy()) startInstalledUpdater(getWindow)
