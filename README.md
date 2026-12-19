@@ -103,6 +103,17 @@ Desktop shell against the built app: `npm run desktop:app`. Windows installer an
 
 Changes are validated on the lowest rung that proves them: mock runtime → recorded-session replay → Playwright end-to-end → true ArduPilot SITL → live flight controller. CI runs typecheck, the unit suite, and the end-to-end suite on every pull request.
 
+### Tested on hardware
+
+Checked on real flight controllers by the maintainer:
+
+| Board | Result |
+| --- | --- |
+| AET H743 Basic | Connects, reads and writes parameters, flashes firmware |
+| SpeedyBee F405 Wing | Connects, reads and writes parameters, flashes firmware |
+
+Connection types tried and working: **UDP**, **USB serial** (desktop app) and **Web Serial** (browser). TCP has not been tested on a real link yet. Other boards should work the same way but have not been tried here, so snapshot your parameters before a first write. Fixes that apply to stock ArduPilot are meant to go back to [ArduConfigurator](https://github.com/j-w9/arduconfigurator) as pull requests; Stratos-specific parts stay in this fork.
+
 ## Safety
 
 - Treat a connected flight controller as a real aircraft.
