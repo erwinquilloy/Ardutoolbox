@@ -93,7 +93,7 @@ import { useTheme } from './hooks/use-theme'
 import { useSetupWizard } from './hooks/use-setup-wizard'
 import { useUnloadGuard } from './hooks/use-unload-guard'
 import { useFlashLock } from './hooks/use-flash-lock'
-import { describeGpsStatus } from './view-models/gps-status'
+import { describeGpsStatus, GPS_DATA_STALE_MS } from './view-models/gps-status'
 import { useTuningWorkbench } from './hooks/use-tuning-workbench'
 import { usePortsView } from './hooks/use-ports-view'
 import { useRcExercises } from './hooks/use-rc-exercises'
@@ -9022,6 +9022,22 @@ export function App() {
   const headerGyroActive =
     snapshot.connection.kind === 'connected' &&
     (snapshot.liveVerification.gyroSensor.verified || snapshot.liveVerification.attitudeTelemetry.verified)
+  // Speed chip: lit when an airspeed sensor is CONFIGURED (ARSPD_TYPE non-zero and
+  // not switched off by ARSPD_ENABLE), the way Rng follows RNGFND1_TYPE; red when
+  // the FC says the bound sensor is not healthy; dark for no pitot.
+  const airspeedType = readRoundedParameter(snapshot, 'ARSPD_TYPE')
+  const airspeedEnable = readRoundedParameter(snapshot, 'ARSPD_ENABLE')
+  const headerSpeedConfigured =
+    snapshot.connection.kind === 'connected' && (airspeedType ?? 0) !== 0 && airspeedEnable !== 0
+  const headerSpeedFault =
+    headerSpeedConfigured &&
+    snapshot.liveVerification.airspeedSensor.present &&
+    !snapshot.liveVerification.airspeedSensor.healthy
+  const gpsReceiverNow = snapshot.liveVerification.gpsReceiver
+  const headerGpsReceiverGone =
+    gpsReceiverNow.detected &&
+    (gpsReceiverNow.fixType === 0 ||
+      (gpsReceiverNow.lastSeenAtMs !== undefined && Date.now() - gpsReceiverNow.lastSeenAtMs > GPS_DATA_STALE_MS))
   const headerAccelActive =
     snapshot.connection.kind === 'connected' &&
     (snapshot.liveVerification.accelSensor.verified || snapshot.liveVerification.attitudeTelemetry.verified)
@@ -9536,13 +9552,18 @@ export function App() {
       // hover text alone is not a warning on a touch device.
       id: 'gps',
       label: snapshot.liveVerification.fakeGpsActive ? 'GPS (sim)' : 'GPS',
+      // Grey when the receiver is gone (fix type 0 "No GPS", or its reports went
+      // stale: the module was unplugged), red when it is talking but has no fix,
+      // green with a verified fix. Configured-but-absent used to read red.
       stateClass: snapshot.liveVerification.fakeGpsActive
         ? 'is-active'
-        : snapshot.liveVerification.globalPosition.verified
-          ? 'is-fix'
-          : setupGpsConfigured
-            ? 'is-active'
-            : '',
+        : headerGpsReceiverGone
+          ? ''
+          : snapshot.liveVerification.globalPosition.verified
+            ? 'is-fix'
+            : setupGpsConfigured
+              ? 'is-active'
+              : '',
       title: snapshot.liveVerification.fakeGpsActive
         ? 'SYNTHETIC GPS: this configurator is streaming a fabricated fix at the location you entered, for compass calibration without a GPS. The position shown is not measured. Stop it before flying.'
         : snapshot.liveVerification.gpsReceiver.detected
@@ -9570,6 +9591,16 @@ export function App() {
           : snapshot.liveVerification.rcInput.verified
           ? `${snapshot.liveVerification.rcInput.channelCount} RC channels are live.`
           : 'RC waiting.'
+    },
+    {
+      id: 'speed',
+      label: 'Speed',
+      stateClass: headerSpeedFault ? 'is-failsafe' : headerSpeedConfigured ? 'is-active' : '',
+      title: headerSpeedFault
+        ? 'Airspeed sensor is configured but the FC reports it unhealthy: check the pitot, tubing and ARSPD_TYPE.'
+        : headerSpeedConfigured
+          ? `Airspeed sensor configured (ARSPD_TYPE=${airspeedType})${snapshot.liveVerification.airspeedSensor.verified ? ' and healthy.' : '.'}`
+          : 'No airspeed sensor configured (ARSPD_TYPE=0). A plane without a pitot can ignore this.'
     },
     {
       id: 'rng',

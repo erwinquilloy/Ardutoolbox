@@ -460,6 +460,8 @@ export interface LiveVerificationState {
   globalPosition: GlobalPositionTelemetryState
   gpsReceiver: GpsReceiverState
   baroSensor: BaroSensorState
+  /** Airspeed (differential pressure) present/health from SYS_STATUS. */
+  airspeedSensor: SensorBitState
   /** 3D gyro present/health from SYS_STATUS. */
   gyroSensor: SensorBitState
   /** 3D accel present/health from SYS_STATUS. */

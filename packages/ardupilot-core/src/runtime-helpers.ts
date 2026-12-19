@@ -226,6 +226,11 @@ export function createIdleLiveVerification(): LiveVerificationState {
       present: false,
       healthy: false
     },
+    airspeedSensor: {
+      verified: false,
+      present: false,
+      healthy: false
+    },
     gyroSensor: {
       verified: false,
       present: false,
@@ -362,6 +367,9 @@ export function cloneLiveVerification(liveVerification: LiveVerificationState): 
     },
     baroSensor: {
       ...liveVerification.baroSensor
+    },
+    airspeedSensor: {
+      ...liveVerification.airspeedSensor
     },
     gyroSensor: {
       ...liveVerification.gyroSensor

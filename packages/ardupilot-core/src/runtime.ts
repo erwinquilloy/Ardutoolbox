@@ -3994,6 +3994,18 @@ export class ArduPilotConfiguratorRuntime {
       lastSeenAtMs: Date.now()
     }
 
+    // Airspeed: MAV_SYS_STATUS_SENSOR_DIFFERENTIAL_PRESSURE. ArduPilot sets it
+    // present only when an airspeed sensor is configured and bound.
+    const SENSOR_DIFFERENTIAL_PRESSURE = 0x400
+    const airspeedPresent = (message.sensorsPresent & SENSOR_DIFFERENTIAL_PRESSURE) !== 0
+    const airspeedHealthy = airspeedPresent && (message.sensorsHealth & SENSOR_DIFFERENTIAL_PRESSURE) !== 0
+    this.liveVerification.airspeedSensor = {
+      verified: airspeedPresent && airspeedHealthy,
+      present: airspeedPresent,
+      healthy: airspeedHealthy,
+      lastSeenAtMs: Date.now()
+    }
+
     // Gyro/accel from the same EKF-independent bitmask
     // (MAV_SYS_STATUS_SENSOR_3D_GYRO / _3D_ACCEL); attitude/AHRS telemetry
     // lags on a bench FC and would mis-show a healthy IMU as absent.
