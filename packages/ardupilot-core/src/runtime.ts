@@ -3482,6 +3482,8 @@ export class ArduPilotConfiguratorRuntime {
       detected: true,
       fixType: message.fixType,
       satellitesVisible: message.satellitesVisible,
+      // eph is HDOP x 100; 65535 means unknown.
+      hdop: message.eph !== undefined && message.eph < 65535 ? message.eph / 100 : undefined,
       lastSeenAtMs: Date.now()
     }
   }

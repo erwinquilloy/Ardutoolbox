@@ -111,6 +111,22 @@ async function createMainWindow(startUrl: string): Promise<BrowserWindow> {
       event.preventDefault()
     }
   }
+  // The page arms a beforeunload guard while a flash is running. A browser
+  // shows its own "Leave site?"; Electron instead drops the reload / close
+  // silently unless this event is handled, so ask the same question here.
+  // preventDefault() on this event is what LETS the unload go ahead.
+  window.webContents.on('will-prevent-unload', (event) => {
+    const choice = dialog.showMessageBoxSync(window, {
+      type: 'warning',
+      buttons: ['Stay', 'Leave'],
+      defaultId: 0,
+      cancelId: 0,
+      title: 'Ardutoolbox',
+      message: 'A firmware flash is in progress.',
+      detail: 'Leaving now can leave the board half written. Stay on this page until the flash and verify finish.'
+    })
+    if (choice === 1) event.preventDefault()
+  })
   window.webContents.on('will-navigate', (event, url) => blockOffOriginNavigation(event, url))
   window.webContents.on('will-redirect', (event, url) => blockOffOriginNavigation(event, url))
 

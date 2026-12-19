@@ -21,8 +21,10 @@ across the groups. Relays have their own **Apply relay changes**.
 
 The **GPS** sub-tab holds the **Primary** and **Secondary GPS** cards. They
 report whether a configured driver is talking, not only selected. It also has a
-**live map** to confirm the aircraft is where it says it is, and the
-second-receiver and antenna-offset settings (``GPS_TYPE2``, ``GPS_GNSS_MODE2``,
+**live map** to confirm the aircraft is where it says it is. The readouts under
+the map show the live **Fix** type, **Satellites** and **HDOP** (HDOP shows ``--``
+until there is a 3D fix); hovering the GPS chip in the top bar shows the same
+line. The tab also has the second-receiver and antenna-offset settings (``GPS_TYPE2``, ``GPS_GNSS_MODE2``,
 ``GPS1_POS_*`` / ``GPS2_POS_*``, ``GPS1_DELAY_MS``). The UART itself is set up on
 :doc:`ports-serial`; the device on the other end of it is configured here.
 

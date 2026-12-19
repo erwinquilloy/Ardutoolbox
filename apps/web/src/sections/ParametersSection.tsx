@@ -1545,7 +1545,9 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                   </span>
                 </span>
                 <span>
-                  {definition?.description ?? 'Metadata to be expanded from upstream ArduPilot bundles.'}
+                  <span className="parameter-row__desc-text" title={definition?.description}>
+                    {definition?.description ?? 'Metadata to be expanded from upstream ArduPilot bundles.'}
+                  </span>
                   {definition?.unit ? <small>Unit: {definition.unit}</small> : null}
                 </span>
                 {/* Firmware default, from the FC's own param.pck. Blank until

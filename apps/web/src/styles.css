@@ -12974,7 +12974,13 @@ details.metadata-settings-section:not([open]) > summary::after {
    * chosen for a cell holding only the caret and the text; leaving it there
    * silently cut ~1.5 characters off every long id. This gives back exactly
    * what the checkbox took and nothing more. */
-  grid-template-columns: minmax(172px, 1fr) minmax(240px, 1.7fr) minmax(90px, 0.6fr) minmax(110px, 0.7fr) minmax(160px, 1fr) minmax(160px, 1fr);
+  /* Fixed, content-sized tracks with the Description taking what is left, so
+   * nothing is cut or clipped. ArduPilot ids are at most 16 characters, so the
+   * name track is sized for 16 capitals (19ch) plus the row checkbox, caret
+   * and gaps: no ellipsis, whatever the window width. Actions holds "No local
+   * change" and the Apply / Discard pair. The table scrolls sideways when the
+   * window is narrower than their sum (.parameter-table has overflow-x:auto). */
+  grid-template-columns: calc(19ch + 64px) minmax(260px, 1fr) 90px 110px 190px 170px;
   gap: 10px;
   align-items: center;
   padding: 5px 12px;
@@ -13117,6 +13123,17 @@ details.metadata-settings-section:not([open]) > summary::after {
 .parameter-row strong,
 .parameter-row small {
   display: block;
+}
+
+/* Description: two lines at most. The full text is one click away (the row
+ * expands to ParameterDetail, which prints it whole), and a 8-line wrap made
+ * every row tall enough that the list could not be scanned. */
+.parameter-row__desc-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 /* Row state as colour. Previously a staged row was a near-imperceptible fill
@@ -26041,3 +26058,28 @@ a.workspace-nav__item {
 .whats-new-dialog__notes { max-height: min(55vh, 520px); overflow-y: auto; padding-right: 6px; }
 .whats-new-dialog__notes h3:first-child { margin-top: 8px; }
 .whats-new-dialog__notes code { font-size: 0.92em; }
+
+/* Firmware is being written: the rest of the app is inert (hooks/use-flash-lock.ts). */
+.flash-lock-banner {
+  display: grid;
+  gap: 2px;
+  margin-bottom: var(--space-3, 12px);
+  padding: 12px 16px;
+  border: 1px solid var(--warning, #d9a441);
+  border-radius: var(--radius-lg);
+  background: rgba(217, 164, 65, 0.14);
+  color: var(--text);
+}
+
+.flash-lock-banner span {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.flash-locked .workspace-sidebar,
+.flash-locked .app-shell > header,
+.flash-locked .app-status-bar,
+.flash-locked .setup-return-wrap {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

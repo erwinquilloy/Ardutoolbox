@@ -92,6 +92,8 @@ import { useSafetyAcks } from './hooks/use-safety-acks'
 import { useTheme } from './hooks/use-theme'
 import { useSetupWizard } from './hooks/use-setup-wizard'
 import { useUnloadGuard } from './hooks/use-unload-guard'
+import { useFlashLock } from './hooks/use-flash-lock'
+import { describeGpsStatus } from './view-models/gps-status'
 import { useTuningWorkbench } from './hooks/use-tuning-workbench'
 import { usePortsView } from './hooks/use-ports-view'
 import { useRcExercises } from './hooks/use-rc-exercises'
@@ -7187,6 +7189,11 @@ export function App() {
   const [elrsBridgeArmed, setElrsBridgeArmed] = useState(false)
   const [elrsFlasherNotice, setElrsFlasherNotice] = useState<ElrsFlasherNotice | undefined>(undefined)
   const [elrsFlashProgress, setElrsFlashProgress] = useState<ElrsFlashProgress | undefined>(undefined)
+  // A firmware write (ArduPilot bootloader, DFU hex or an ELRS receiver) is in
+  // flight: lock the rest of the app and arm the refresh / close prompt.
+  const [firmwareFlashBusy, setFirmwareFlashBusy] = useState(false)
+  const flashLocked = firmwareFlashBusy || (elrsFlashProgress !== undefined && elrsFlashProgress.phase !== 'done')
+  useFlashLock(flashLocked)
   async function handleArmElrsPassthrough(input: {
     destinationPort: number
     timeoutSeconds: number
@@ -9529,11 +9536,13 @@ export function App() {
             : '',
       title: snapshot.liveVerification.fakeGpsActive
         ? 'SYNTHETIC GPS: this configurator is streaming a fabricated fix at the location you entered, for compass calibration without a GPS. The position shown is not measured. Stop it before flying.'
-        : snapshot.liveVerification.globalPosition.verified
-          ? 'GPS fix is verified.'
-          : setupGpsConfigured
-            ? 'GPS is configured but no live fix is verified.'
-            : 'GPS is not configured or no live GPS is present.'
+        : snapshot.liveVerification.gpsReceiver.detected
+          ? `GPS: ${describeGpsStatus(snapshot.liveVerification.gpsReceiver).summary}${snapshot.liveVerification.globalPosition.verified ? '' : '. No verified position yet.'}`
+          : snapshot.liveVerification.globalPosition.verified
+            ? 'GPS fix is verified.'
+            : setupGpsConfigured
+              ? 'GPS is configured but no live fix is verified.'
+              : 'GPS is not configured or no live GPS is present.'
     },
     {
       id: 'rc',
@@ -11473,8 +11482,16 @@ export function App() {
       />
       ) : null}
 
+      {flashLocked ? (
+        <div className="flash-lock-banner" role="alert" data-testid="flash-lock-banner">
+          <strong>Flashing in progress. Do not close, refresh or leave this page.</strong>
+          <span>The rest of the app is locked until the flash and its verify step have finished.</span>
+        </div>
+      ) : null}
+
       {activeViewId === 'flash' ? (
         <FirmwareFlasher
+          onBusyChange={setFirmwareFlashBusy}
           onEnterDfu={
             // Reboot to bootloader / DFU. Only wire when we have a live
             // MAVLink link — otherwise the flasher's wizard works fine

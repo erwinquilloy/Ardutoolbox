@@ -372,6 +372,9 @@ export interface GpsReceiverState {
   /** MAV_GPS_FIX_TYPE: 0 no GPS, 1 no fix, 2 = 2D, 3 = 3D, 4+ augmented. */
   fixType?: number
   satellitesVisible?: number
+  /** Horizontal dilution of precision (GPS_RAW_INT.eph / 100). Undefined when
+   *  the receiver reports "unknown" (65535). */
+  hdop?: number
   lastSeenAtMs?: number
 }
 

@@ -11,7 +11,7 @@
 
 **Ardutoolbox** is a browser-based setup and configuration tool for ArduPilot, with first-class support for **ArduPlane Stratos**, the custom ArduPlane fork. Connect a flight controller over USB (Web Serial) or WebSocket. You can then flash firmware, set up ports, inputs and outputs, peripherals such as the airspeed sensor, calibrate, lay out the OSD, and edit parameters, all without installing a ground station.
 
-**Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.3**
+**Live app:** <https://ardutoolbox.pages.dev> · current version **0.1.4**
 
 **Desktop app (Windows):** download from the [latest release](https://github.com/erwinquilloy/Ardutoolbox/releases/latest). Either run `Ardutoolbox-Setup-0.1.3.exe` (installs for the current user and appears in Add or remove programs), or unzip `Ardutoolbox-0.1.3-win-x64-portable.zip` and run `Ardutoolbox.exe` with no installer. From 0.1.3 the app checks for a newer release on start-up: the installed copy downloads it, asks to restart and then shows what is new once, the portable copy offers the download page. Expert mode and your other settings are kept between launches. The builds are unsigned, so Windows SmartScreen may warn on first run. The desktop app is the same interface as the live app, plus native serial access, file dialogs and firmware flashing.
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
 import { StatusBadge } from '@arduconfig/ui-kit'
+import { describeGpsStatus } from './view-models/gps-status'
 
 interface LiveGpsMapCardProps {
   snapshot: ConfiguratorSnapshot
@@ -75,6 +76,7 @@ function distanceBetweenCoordinatesMeters(a: StableMapFocus, b: StableMapFocus):
 }
 
 export function LiveGpsMapCard({ snapshot, title, subtitle, compact = false, testId, readouts = true }: LiveGpsMapCardProps) {
+  const gpsStatus = describeGpsStatus(snapshot.liveVerification.gpsReceiver)
   const position = snapshot.liveVerification.globalPosition
   const latitudeDeg = position.latitudeDeg
   const longitudeDeg = position.longitudeDeg
@@ -148,6 +150,18 @@ export function LiveGpsMapCard({ snapshot, title, subtitle, compact = false, tes
 
       {readouts ? (
       <div className="gps-map-card__meta">
+        <article data-testid="gps-fix-readout">
+          <span>Fix</span>
+          <strong>{gpsStatus.fix}</strong>
+        </article>
+        <article data-testid="gps-satellites-readout">
+          <span>Satellites</span>
+          <strong>{gpsStatus.satellites}</strong>
+        </article>
+        <article data-testid="gps-hdop-readout">
+          <span>HDOP</span>
+          <strong>{gpsStatus.hdop}</strong>
+        </article>
         <article>
           <span>Latitude</span>
           <strong>{formatCoordinate(position.latitudeDeg, 'N', 'S')}</strong>

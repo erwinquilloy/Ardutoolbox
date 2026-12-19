@@ -40,6 +40,8 @@ export interface DfuHexFlasherProps {
   connectedVehicle?: string
   /** The Flash card's debug log: each DFU step and error lands there too. */
   onDebug?: (msg: string, ...args: unknown[]) => void
+  /** True while a DFU flash runs (erase, write, verify); the host locks the rest of the app. */
+  onBusyChange?: (busy: boolean) => void
 }
 
 export function DfuHexFlasher({
@@ -48,7 +50,8 @@ export function DfuHexFlasher({
   firmwareIndex,
   board,
   connectedVehicle,
-  onDebug
+  onDebug,
+  onBusyChange
 }: DfuHexFlasherProps) {
   const supported = isWebUsbSupported()
   const [dfuArmed, setDfuArmed] = useState(false)
@@ -82,6 +85,11 @@ export function DfuHexFlasher({
   const [fullErase, setFullErase] = useState(true)
   // The phase a flash had reached, so a failure can say what state it left the board in.
   const reachedPhaseRef = useRef<DfuFlashProgress['phase'] | null>(null)
+
+  useEffect(() => {
+    onBusyChange?.(busy)
+    return () => onBusyChange?.(false)
+  }, [busy, onBusyChange])
 
   // Closing or reloading the page mid-flash leaves the board half written.
   useEffect(() => {

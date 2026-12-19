@@ -33,7 +33,9 @@ from the controller, like Mission Planner. It never resumes a partial
 download left by a dropped connection. **Reset to Defaults** asks the vehicle to reset
 every parameter. It asks for confirmation first; take a snapshot before you use
 it. Each row is compact (name, current value, and the draft editor), so more of
-the tree fits on screen.
+the tree fits on screen: the Description column shows two lines (click the row
+for the whole text), and the Parameter column is wide enough for the longest
+ArduPilot name, so ids are never cut off.
 
 Looking parameters up with nothing connected
 --------------------------------------------

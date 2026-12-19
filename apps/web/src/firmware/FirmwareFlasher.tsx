@@ -107,6 +107,10 @@ export interface FirmwareFlasherProps {
    *  "Activate Bootloader (DFU)" button could never actually serve. Rejects
    *  with an explanatory message on firmware built without ENABLE_DFU_BOOT. */
   onEnterRomDfu?: () => Promise<void>
+  /** Called with true from the moment a flash is committed (reboot to the
+   *  bootloader, detect, erase, write, verify) until it is done or has failed,
+   *  so the host can lock the rest of the app meanwhile. */
+  onBusyChange?: (busy: boolean) => void
   /** Optional: reset every parameter to firmware defaults and reboot
    *  (PREFLIGHT_STORAGE param1=2 -> AP_Param::erase_all). Offered here because
    *  flashing firmware does NOT clear parameters, and an operator chasing a
@@ -336,6 +340,16 @@ export function FirmwareFlasher(props: FirmwareFlasherProps) {
   )
 
   const [phase, setPhase] = useState<Phase>('idle')
+  // The ArduPilot-bootloader flash is in flight (not while waiting for the
+  // operator to unplug / replug: nothing is being written then).
+  const flashInFlight = phase === 'rebooting' || phase === 'await-bootloader' || phase === 'detecting' || phase === 'flashing'
+  const [dfuHexBusy, setDfuHexBusy] = useState(false)
+  const onBusyChangeProp = props.onBusyChange
+  const lockHost = flashInFlight || dfuHexBusy
+  useEffect(() => {
+    onBusyChangeProp?.(lockHost)
+    return () => onBusyChangeProp?.(false)
+  }, [lockHost, onBusyChangeProp])
   // In-card copy of the `[flash]` console lines, for field reports.
   const debugLog = useFlashDebugLog()
   const appendDebug = debugLog.append
@@ -2002,6 +2016,7 @@ export function FirmwareFlasher(props: FirmwareFlasherProps) {
             board={props.connectedBoard}
             connectedVehicle={props.connectedVehicle}
             onDebug={appendDebug}
+            onBusyChange={setDfuHexBusy}
           />
         ) : null}
 

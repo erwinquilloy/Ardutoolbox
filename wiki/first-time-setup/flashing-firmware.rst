@@ -16,6 +16,12 @@ three sub-tabs:
    completes. Take a snapshot or export a parameter backup first
    (:doc:`../parameters`) if you want your configuration back afterward.
 
+While a flash runs (from the reboot into the bootloader until the write and its
+verify step have finished) the rest of the app is locked: the tab rail, the
+header and every other button are greyed out and a banner says so, so a stray
+click cannot switch page or drop the link. A refresh or close asks first, and
+choosing *Stay* drops it. The lock lifts when the flash completes or fails.
+
 The **Debug log** button at the bottom of the tab keeps a timestamped record of
 what the flasher did. Attach it to a bug report.
 
