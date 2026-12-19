@@ -85,6 +85,9 @@ public class NativeUsbPlugin extends Plugin {
             } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action)) {
                 JSObject event = new JSObject();
                 event.put("name", device.getDeviceName());
+                event.put("vendorId", device.getVendorId());
+                event.put("productId", device.getProductId());
+                event.put("permitted", usb.hasPermission(device));
                 notifyListeners("attached", event);
             }
         }
@@ -256,6 +259,14 @@ public class NativeUsbPlugin extends Plugin {
         Intent intent = new Intent(ACTION_PERMISSION).setPackage(getContext().getPackageName());
         int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
         usb.requestPermission(device, PendingIntent.getBroadcast(getContext(), 0, intent, flags));
+    }
+
+    /** Ask for permission to one device by name (used when a board re-appears, e.g. in its bootloader). */
+    @PluginMethod
+    public void grant(PluginCall call) {
+        UsbDevice device = usb.getDeviceList().get(call.getString("name", ""));
+        if (device == null) { call.reject("NotFoundError: The device is gone."); return; }
+        askPermission(call, device);
     }
 
     private Session session(PluginCall call) {

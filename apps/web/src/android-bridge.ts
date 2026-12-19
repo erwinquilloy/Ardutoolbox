@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
+import { installAndroidSerial } from './android-serial'
 import { installAndroidUsb } from './android-usb'
 import type { DesktopSocketApi, DesktopSocketOpenOptions } from './desktop-bridge'
 
@@ -43,7 +44,21 @@ export function installAndroidBridge(): void {
   // The app is bundled, so a web service worker only risks serving a stale copy.
   void navigator.serviceWorker?.getRegistrations().then((registrations) => registrations.forEach((r) => void r.unregister()))
   void globalThis.caches?.keys().then((keys) => keys.forEach((key) => void globalThis.caches.delete(key)))
+  // Android's file picker greys out files whose MIME type it does not know (.apj,
+  // .param, .bin ...) when an input says accept=".apj". Offer every file instead;
+  // the pages read the file whatever it is called.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target
+      if (target instanceof HTMLInputElement && target.type === 'file' && target.accept) {
+        target.accept = '*/*'
+      }
+    },
+    true
+  )
   installAndroidUsb()
+  installAndroidSerial()
   const plugin = registerPlugin<NativeSocketsPlugin>('NativeSockets')
   const frameSinks = new Map<string, (frame: Uint8Array) => void>()
   const statusSinks = new Map<string, (status: unknown) => void>()

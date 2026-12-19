@@ -44,6 +44,7 @@ interface Handle {
 }
 interface NativeUsb {
   list(): Promise<{ devices: PluginDevice[] }>
+  grant(options: { name: string }): Promise<PluginDevice>
   requestDevice(options: { filters: unknown[] }): Promise<PluginDevice>
   open(options: { name: string }): Promise<void>
   close(options: { name: string }): Promise<void>
@@ -62,7 +63,10 @@ interface NativeUsb {
   }): Promise<{ bytes: number; data?: string }>
   transferIn(options: { name: string; endpoint: number; length: number }): Promise<{ data: string }>
   transferOut(options: { name: string; endpoint: number; data: string }): Promise<{ bytesWritten: number }>
-  addListener(event: 'attached' | 'detached', listener: (event: { name: string }) => void): Promise<Handle>
+  addListener(
+    event: 'attached' | 'detached',
+    listener: (event: { name: string; vendorId?: number; productId?: number; permitted?: boolean }) => void
+  ): Promise<Handle>
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -216,6 +220,9 @@ function toWebConfiguration(raw: PluginConfiguration): unknown {
   }
 }
 
+/** USB vendors of boards this app talks to; the same list as the manifest's device filter. */
+const FLIGHT_CONTROLLER_VENDORS = new Set([0x1209, 0x0483, 0x2dae, 0x26ac, 0x3162, 0x2e3c, 0x2e8a])
+
 class AndroidUsb extends EventTarget {
   private readonly devices = new Map<string, AndroidUsbDevice>()
   private readonly plugin: NativeUsb
@@ -230,15 +237,37 @@ class AndroidUsb extends EventTarget {
       this.devices.delete(event.name)
       this.dispatch('disconnect', device)
     })
-    void plugin.addListener('attached', () => {
-      void this.getDevices().then((devices) => devices.forEach((device) => this.dispatch('connect', device)))
-    })
+    void plugin.addListener('attached', (event) => void this.onAttached(event))
   }
 
   private dispatch(type: 'connect' | 'disconnect', device: AndroidUsbDevice): void {
     const event = new Event(type) as Event & { device?: AndroidUsbDevice }
     event.device = device
     this.dispatchEvent(event)
+  }
+
+  /**
+   * A board appeared (plugged in, or re-enumerated as its bootloader). Boards
+   * we know get their permission asked for at once, so the page sees a 'connect'
+   * event the way a desktop browser's would; other USB devices are left alone.
+   */
+  private async onAttached(event: { name: string; vendorId?: number; productId?: number; permitted?: boolean }): Promise<void> {
+    if (event.vendorId === undefined || !FLIGHT_CONTROLLER_VENDORS.has(event.vendorId)) {
+      return
+    }
+    let raw: PluginDevice | undefined
+    for (let attempt = 0; attempt < 6 && !raw; attempt += 1) {
+      // The system may grant permission itself (the attach intent); give it a moment.
+      await new Promise((resolve) => setTimeout(resolve, 250))
+      const { devices } = await this.plugin.list().catch(() => ({ devices: [] as PluginDevice[] }))
+      raw = devices.find((candidate) => candidate.name === event.name)
+    }
+    if (!raw) {
+      raw = await this.plugin.grant({ name: event.name }).catch(() => undefined)
+    }
+    if (raw) {
+      this.dispatch('connect', this.remember(raw))
+    }
   }
 
   private remember(raw: PluginDevice): AndroidUsbDevice {
@@ -262,6 +291,12 @@ class AndroidUsb extends EventTarget {
     return this.remember(raw)
   }
 }
+
+export function androidUsbDevices(): AndroidUsb | undefined {
+  return (navigator as unknown as { usb?: AndroidUsb }).usb
+}
+
+export type { AndroidUsbDevice, AndroidUsb }
 
 /** Define navigator.usb inside the Android app; a no-op anywhere it already exists. */
 export function installAndroidUsb(): void {
