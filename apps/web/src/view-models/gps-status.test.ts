@@ -7,10 +7,10 @@ describe('describeGpsStatus', () => {
     expect(out.summary).toBe('3D fix · 14 satellites · HDOP 0.9')
     expect(out.live).toBe(true)
   })
-  it('hides HDOP below a 3D fix', () => {
+  it('shows 99.99 for an unknown HDOP before there is a fix, like Mission Planner', () => {
     const out = describeGpsStatus({ detected: true, fixType: 1, satellitesVisible: 6, hdop: 99.99, lastSeenAtMs: 1000 }, 1500)
-    expect(out.summary).toBe('No fix · 6 satellites · HDOP --')
-    expect(out.hdop).toBe('--')
+    expect(out.summary).toBe('No fix · 6 satellites · HDOP 99.99')
+    expect(out.hdop).toBe('99.99')
   })
   it('says no data when nothing arrived or it went stale', () => {
     expect(describeGpsStatus({ detected: false }).summary).toBe('No GPS data')

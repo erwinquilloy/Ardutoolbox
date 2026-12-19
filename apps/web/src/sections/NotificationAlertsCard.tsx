@@ -11,6 +11,7 @@ import {
   ARDUCOPTER_NOTIFICATION_BUZZER_TYPE_BIT_LABELS,
   ARDUCOPTER_NOTIFICATION_LED_TYPE_BIT_LABELS
 } from '@arduconfig/param-metadata'
+import { BitBadge } from '../views/BitBadge'
 
 import type { deriveOutputMappingSummary } from '@arduconfig/ardupilot-core'
 
@@ -147,6 +148,7 @@ export function NotificationAlertsCard(props: NotificationAlertsCardProps): Reac
                             })
                           }
                         >
+                          <BitBadge bit={numericBit} />
                           {label}
                         </button>
                       )
@@ -223,6 +225,7 @@ export function NotificationAlertsCard(props: NotificationAlertsCardProps): Reac
                             })
                           }
                         >
+                          <BitBadge bit={numericBit} />
                           {label}
                         </button>
                       )

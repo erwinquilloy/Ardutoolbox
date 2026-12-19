@@ -2494,7 +2494,11 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           ]
 
           // Calibration action buttons from the section definition.
-          const sensorActions = section.actions ?? []
+          // Accelerometer and level are run from Open Calibration, where the pose
+          // guide lives; a bare button here ran them with no guidance.
+          const sensorActions = (section.actions ?? []).filter(
+            (actionId) => actionId !== 'calibrate-accelerometer' && actionId !== 'calibrate-level'
+          )
           for (const actionId of sensorActions) {
             actions.push({
               kind: 'guided',

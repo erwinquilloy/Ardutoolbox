@@ -13,6 +13,7 @@ import {
   encodeArducopterSerialBaud
 } from '@arduconfig/param-metadata'
 import { Panel, StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
+import { BitBadge } from '../views/BitBadge'
 import { derivePortLiveness } from '../view-models/port-liveness'
 
 import { SERIAL_BAUD_PRESET_RATES, formatBaudRate, isPresetBaudRate, parseSerialBaudInput, selectedBaudPresetValue } from '../baud-helpers'
@@ -586,6 +587,7 @@ export function PortsSection(props: PortsSectionProps): ReactElement {
                                               }
                                               disabled={!port.editable}
                                             >
+                                              <BitBadge bit={numericBit} />
                                               {label}
                                             </button>
                                           )

@@ -3,6 +3,7 @@ import type { ParameterState } from '@arduconfig/ardupilot-core'
 import { formatParamNumber, formatParamNumberInput } from '@arduconfig/param-metadata'
 
 import { InfoDot } from './InfoDot'
+import { BitBadge } from './BitBadge'
 
 export interface ScopedFieldDraftStatus {
   status: string
@@ -435,7 +436,8 @@ function UnlistedBitButtons({
           title="Set on the vehicle, but this firmware gives it no name. Click to clear it."
           onClick={() => onChange(paramId, String((value & ~(1 << bit)) >>> 0))}
         >
-          Unnamed bit {bit}
+          <BitBadge bit={bit} />
+          Unnamed bit
         </button>
       ))}
     </>
@@ -475,6 +477,7 @@ export function ScopedBitmaskField(props: CommonScopedFieldProps) {
               aria-pressed={checked}
               onClick={() => onChange(parameter.id, String(((checked ? safeCurrent & ~mask : safeCurrent | mask) >>> 0)))}
             >
+              <BitBadge bit={bit} />
               {option.label}
             </button>
           )
@@ -643,6 +646,7 @@ export function ScopedBitmaskPopover(props: CommonScopedFieldProps) {
                 aria-pressed={checked}
                 onClick={() => onChange(parameter.id, String(((checked ? safeCurrent & ~mask : safeCurrent | mask) >>> 0)))}
               >
+                <BitBadge bit={bit} />
                 {option.label}
               </button>
             )

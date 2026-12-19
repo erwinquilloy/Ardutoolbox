@@ -794,7 +794,7 @@ describe('wizard audit 2026-10 — ports and generic steps', () => {
     expect(reviewed.actions.find((action) => action.kind === 'clear-confirmation')).toBeDefined()
   })
 
-  it('generic steps: Sensors offers the declared calibrations and a jump to Calibration; Verify offers the reboot', () => {
+  it('generic steps: Sensors offers the compass calibration (accel and level are in Open Calibration) and a jump to Calibration; Verify offers the reboot', () => {
     const SECTIONS = [
       { id: 'sensors', title: 'Sensors', actions: ['calibrate-accelerometer', 'calibrate-level', 'calibrate-compass'], definition: { requiredParameters: [] } },
       { id: 'verify', title: 'Verify', actions: ['reboot-autopilot'], definition: { requiredParameters: [] } }
@@ -817,8 +817,7 @@ describe('wizard audit 2026-10 — ports and generic steps', () => {
     )
     const sensors = sections[0]
     expect(sensors.actions.filter((action) => action.kind === 'guided').map((action) => (action as { actionId: string }).actionId)).toEqual([
-      'calibrate-accelerometer',
-      'calibrate-level',
+      // Accelerometer and level are run from Open Calibration, not as step buttons.
       'calibrate-compass'
     ])
     const open = sensors.actions.find((action) => action.kind === 'scroll') as { label: string; panelId: string }

@@ -11,6 +11,7 @@ import type { ParameterState } from '@arduconfig/ardupilot-core'
 
 import { ScopedField, ScopedSelectField, ScopedBitmaskField, type ScopedFieldDraftMap } from './ScopedField'
 import { clampCellToLayout, gridCellSize, pointerDragToCell } from '../view-models/osd-preview'
+import { BitBadge } from './BitBadge'
 
 // Character-cell grids per analog/HD video standard. PAL/NTSC are the
 // classic MAX7456 sizes; the HD grids cover MSP DisplayPort digital systems.
@@ -766,6 +767,7 @@ export function OsdView(props: OsdViewProps) {
                               aria-pressed={bit.isChecked}
                               onClick={() => mspOptionsField.onToggleBit(bit.bit, !bit.isChecked)}
                             >
+                              <BitBadge bit={bit.bit} />
                               {bit.label}
                             </button>
                           ))}

@@ -476,6 +476,51 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
     [accelCalCaptureCount]
   )
 
+  // The Compass enable switch lives inside the Compass card (COMPASS_ENABLE).
+  const renderCompassToggle = (): ReactNode => {
+    const compassOn = readRoundedParameter(snapshot, 'COMPASS_ENABLE') !== 0
+  const toggleBlocked = !canApplyDraftParameters || busyAction !== undefined || compassToggleBusy
+  return (
+    <div className="calibration-compass-toggle" data-testid="calibration-compass-toggle">
+      <button
+        type="button"
+        style={buttonStyle(compassOn ? 'primary' : 'secondary')}
+        data-testid="calibration-compass-enable"
+        disabled={toggleBlocked}
+        title={
+          compassOn
+            ? 'Compass is enabled (COMPASS_ENABLE = 1). Click to disable it; the Wizard then skips the compass calibration.'
+            : 'Compass is disabled (COMPASS_ENABLE = 0). Click to enable it.'
+        }
+        onClick={() => {
+          const next = compassOn ? 0 : 1
+          setCompassToggleBusy(true)
+          void (async () => {
+            try {
+              await runtime.setParameter('COMPASS_ENABLE', next, UI_PARAMETER_WRITE_OPTIONS)
+              clearDraft('COMPASS_ENABLE')
+              setParameterNotice({
+                tone: 'success',
+                text: `Compass ${next ? 'enabled' : 'disabled'} (COMPASS_ENABLE = ${next}). Reboot the flight controller for it to take effect.`
+              })
+            } catch (error) {
+              setParameterNotice({
+                tone: 'danger',
+                text: error instanceof Error ? error.message : 'Failed to write COMPASS_ENABLE.'
+              })
+            } finally {
+              setCompassToggleBusy(false)
+            }
+          })()
+        }}
+      >
+        {compassOn ? 'Enabled' : 'Disabled'}
+      </button>
+      <small>{compassOn ? 'Click to disable if this aircraft has no compass.' : 'Compass calibration is skipped while disabled.'}</small>
+    </div>
+  )
+  }
+
   // The cards for one section. Each card already filters on `calibrationTab`,
   // so the section id is passed under that name and the cards are unchanged.
   const renderCalibrationGrid = (calibrationTab: CalibrationSectionId): ReactNode => (
@@ -483,56 +528,10 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
               className="calibration-grid"
               data-testid={calibrationTab === 'sensors' ? 'calibration-grid' : `calibration-grid-${calibrationTab}`}
             >
-              {calibrationTab === 'sensors' && readRoundedParameter(snapshot, 'COMPASS_ENABLE') !== undefined ? (() => {
-                const compassOn = readRoundedParameter(snapshot, 'COMPASS_ENABLE') !== 0
-                const toggleBlocked = !canApplyDraftParameters || busyAction !== undefined || compassToggleBusy
-                return (
-                  <div className="calibration-compass-toggle" data-testid="calibration-compass-toggle">
-                    <strong>Compass</strong>
-                    <button
-                      type="button"
-                      style={buttonStyle(compassOn ? 'primary' : 'secondary')}
-                      data-testid="calibration-compass-enable"
-                      disabled={toggleBlocked}
-                      title={
-                        compassOn
-                          ? 'Compass is enabled (COMPASS_ENABLE = 1). Click to disable it; the Wizard then skips the compass calibration.'
-                          : 'Compass is disabled (COMPASS_ENABLE = 0). Click to enable it.'
-                      }
-                      onClick={() => {
-                        const next = compassOn ? 0 : 1
-                        setCompassToggleBusy(true)
-                        void (async () => {
-                          try {
-                            await runtime.setParameter('COMPASS_ENABLE', next, UI_PARAMETER_WRITE_OPTIONS)
-                            clearDraft('COMPASS_ENABLE')
-                            setParameterNotice({
-                              tone: 'success',
-                              text: `Compass ${next ? 'enabled' : 'disabled'} (COMPASS_ENABLE = ${next}). Reboot the flight controller for it to take effect.`
-                            })
-                          } catch (error) {
-                            setParameterNotice({
-                              tone: 'danger',
-                              text: error instanceof Error ? error.message : 'Failed to write COMPASS_ENABLE.'
-                            })
-                          } finally {
-                            setCompassToggleBusy(false)
-                          }
-                        })()
-                      }}
-                    >
-                      {compassOn ? 'Enabled' : 'Disabled'}
-                    </button>
-                    <small>{compassOn ? 'Click to disable if this aircraft has no compass.' : 'Compass calibration is skipped while disabled.'}</small>
-                  </div>
-                )
-              })() : null}
               {(calibrationTab === 'sensors' ? [
                 { actionId: 'calibrate-accelerometer' as const, title: 'Accelerometer', copy: 'Keep it flat, then step through the six pose prompts until calibration completes.' },
                 { actionId: 'calibrate-level' as const, title: 'Level', copy: 'Set it level on the bench and run a quick level trim (AHRS_TRIM).' },
-                ...((readRoundedParameter(snapshot, 'COMPASS_ENABLE') ?? 1) !== 0
-                  ? [{ actionId: 'calibrate-compass' as const, title: 'Compass', copy: 'Run onboard compass calibration; rotate through all axes when prompted.' }]
-                  : [])
+                { actionId: 'calibrate-compass' as const, title: 'Compass', copy: 'Run onboard compass calibration; rotate through all axes when prompted.' }
               ] : []).map((action) => {
                 const actionState = snapshot.guidedActions[action.actionId]
                 const blockingReason = guidedActionBlockingReason(snapshot, action.actionId)
@@ -581,6 +580,18 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
                   rebootPromptKey !== undefined && !dismissedRebootPrompts.has(rebootPromptKey)
                     ? rebootPromptKey
                     : undefined
+                const compassOff = action.actionId === 'calibrate-compass' && readRoundedParameter(snapshot, 'COMPASS_ENABLE') === 0
+                if (compassOff) {
+                  return (
+                    <article key={action.actionId} className="calibration-card" data-testid="calibration-card-calibrate-compass">
+                      <div className="calibration-card__header">
+                        <strong>{action.title}</strong>
+                        <StatusBadge tone="neutral">disabled</StatusBadge>
+                      </div>
+                      {renderCompassToggle()}
+                    </article>
+                  )
+                }
                 return (
                   <article
                     key={action.actionId}
@@ -592,6 +603,7 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
                       <strong>{action.title}</strong>
                       <StatusBadge tone={badgeTone}>{badgeText}</StatusBadge>
                     </div>
+                    {action.actionId === 'calibrate-compass' && readRoundedParameter(snapshot, 'COMPASS_ENABLE') !== undefined ? renderCompassToggle() : null}
                     {/* Live status summary (pose prompts, progress, completion)
                         falls back to the static copy when idle. */}
                     <p>{actionState.summary ?? action.copy}</p>
@@ -1467,6 +1479,9 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
                       The zero offset auto-calibrates on each boot (cover the pitot, no wind). Enable in-flight
                       ratio auto-cal (ARSPD_AUTOCAL) to refine the airspeed ratio while flying.
                     </p>
+                    <p className="calibration-card__note" data-testid="airspeed-cal-skip-note">
+                      No pitot tube? Skip this card: it only applies to an aircraft with an airspeed sensor.
+                    </p>
                     <div className="config-pills">
                       <span>Ratio: {ratio !== undefined ? ratio.toFixed(2) : 'unknown'}</span>
                       <span>Auto-cal: {autoCalOn ? 'enabled' : 'disabled'}</span>
@@ -1475,19 +1490,25 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
                       type="button"
                       style={buttonStyle('primary')}
                       data-testid="airspeed-cal-autocal"
-                      disabled={!canApply || autoCalOn}
+                      disabled={!canApply}
                       onClick={() => {
                         void (async () => {
                           try {
-                            await runtime.setParameter('ARSPD_AUTOCAL', 1, UI_PARAMETER_WRITE_OPTIONS)
-                            setAirspeedCalNotice({ tone: 'success', text: 'In-flight airspeed ratio auto-cal enabled (ARSPD_AUTOCAL=1).' })
+                            const next = autoCalOn ? 0 : 1
+                            await runtime.setParameter('ARSPD_AUTOCAL', next, UI_PARAMETER_WRITE_OPTIONS)
+                            setAirspeedCalNotice({
+                              tone: 'success',
+                              text: next === 1
+                                ? 'In-flight airspeed ratio auto-cal enabled (ARSPD_AUTOCAL=1).'
+                                : 'In-flight airspeed ratio auto-cal disabled (ARSPD_AUTOCAL=0).'
+                            })
                           } catch (error) {
                             setAirspeedCalNotice({ tone: 'danger', text: error instanceof Error ? error.message : 'Failed to write ARSPD_AUTOCAL.' })
                           }
                         })()
                       }}
                     >
-                      {autoCalOn ? 'Auto-cal already enabled' : 'Enable in-flight ratio auto-cal'}
+                      {autoCalOn ? 'Disable in-flight ratio auto-cal' : 'Enable in-flight ratio auto-cal'}
                     </button>
                     {blocked ? <p className="calibration-card__blocked">{blocked}</p> : null}
                     {airspeedCalNotice ? <p className="calibration-card__blocked">{airspeedCalNotice.text}</p> : null}

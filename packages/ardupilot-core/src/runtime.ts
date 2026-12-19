@@ -3483,7 +3483,8 @@ export class ArduPilotConfiguratorRuntime {
       fixType: message.fixType,
       satellitesVisible: message.satellitesVisible,
       // eph is HDOP x 100; 65535 means unknown.
-      hdop: message.eph !== undefined && message.eph < 65535 ? message.eph / 100 : undefined,
+      // 65535 is ArduPilot's "unknown" (no fix, no satellites yet); clamp to 99.99 like Mission Planner.
+      hdop: message.eph !== undefined ? Math.min(message.eph / 100, 99.99) : undefined,
       lastSeenAtMs: Date.now()
     }
   }

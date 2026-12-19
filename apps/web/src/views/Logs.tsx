@@ -9,6 +9,7 @@ import {
   ScopedSelectField,
   type ScopedFieldDraftMap
 } from './ScopedField'
+import { BitBadge } from './BitBadge'
 
 export interface LogsField {
   parameter: ParameterState
@@ -213,6 +214,7 @@ export function LogsView(props: LogsViewProps) {
                         data-testid={`logs-bitmask-bit-${bit.bit}`}
                         onClick={() => bitmaskField.onToggleBit(bit.bit, !bit.isChecked)}
                       >
+                        <BitBadge bit={bit.bit} />
                         {bit.label}
                       </button>
                     ))}

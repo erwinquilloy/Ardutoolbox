@@ -150,7 +150,7 @@ export interface ParametersSectionProps {
   /** Save a group of selected parameters as a reusable preset. Read-only —
    *  nothing is written to the aircraft. Omitting it hides the whole control. */
   onCreateUserPreset?: (draft: UserPresetDraft) => void
-  /** Paste-parameters trigger button, rendered in the toolbar beside Import Backup. */
+  /** Paste-parameters trigger button, rendered in the toolbar beside Import Params. */
   pasteParamsTrigger?: ReactNode
   /** Paste-parameters expanded panel, rendered below the toolbar. */
   pasteParamsPanel?: ReactNode
@@ -680,12 +680,6 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
           <p>Raw parameter editing is an Expert surface. Use Setup, Ports, Receiver, Outputs, and Power for routine workflow changes first.</p>
         </div>
 
-        {resetToDefaultsSlot ? (
-          <div className="parameter-reset-row" data-testid="parameters-reset-row">
-            {resetToDefaultsSlot}
-          </div>
-        ) : null}
-
         <div className="parameter-toolbar">
           <input
             data-testid="parameter-search-input"
@@ -793,10 +787,31 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
             </div>
 
             <div className="button-row">
+              <button
+                style={buttonStyle('primary')}
+                onClick={() => void handleApplyAllParameterDrafts()}
+                disabled={busyAction !== undefined || !canApplyAllDraftParameters}
+              >
+                {busyAction === 'param:apply-all' ? applyAllBusyLabel : `Apply All (${stagedParameterDrafts.length})`}
+              </button>
+              <button
+                style={buttonStyle()}
+                onClick={handleDiscardAllParameterDrafts}
+                disabled={busyAction !== undefined || parameterDraftSummary.totalEntries === 0}
+              >
+                Discard All
+              </button>
+            </div>
+          </div>
+
+          <div className="parameter-files">
+            <section className="parameter-files__card" data-testid="parameter-save-card">
+              <h4 className="parameter-files__title">Save Params</h4>
+              <div className="parameter-files__actions">
               {/* One Export control — pick the format on click (field request:
                *  the old side-by-side "Export" + "Export Legacy…" read as two
                *  competing buttons). ArduConfigurator JSON keeps full metadata
-               *  and round-trips through Import Backup; the two ground-station
+               *  and round-trips through Import Params; the two ground-station
                *  formats are for handing the file to Mission Planner / QGC.
                *  Controlled value="" resets to the placeholder after each pick
                *  so it reads as a one-shot action, not a persistent mode. */}
@@ -806,7 +821,7 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                 style={buttonStyle('primary')}
                 value=""
                 disabled={busyAction !== undefined || snapshot.parameters.length === 0}
-                title="Export the current parameters — pick a format. ArduConfigurator JSON keeps full metadata and round-trips through Import Backup; Mission Planner / QGroundControl are for handing the file to those ground stations."
+                title="Save the current parameters — pick a format. ArduConfigurator JSON keeps full metadata and round-trips through Import Params; Mission Planner / QGroundControl are for handing the file to those ground stations."
                 onChange={(event) => {
                   const format = event.target.value
                   if (format === 'json') handleExportParameterBackup()
@@ -815,7 +830,7 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                 }}
               >
                 <option value="" disabled>
-                  Export…
+                  Save Params
                 </option>
                 <option value="json">ArduConfigurator JSON</option>
                 <option value="parm">Mission Planner (.parm)</option>
@@ -835,8 +850,10 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                 testId="upload-parameter-backup-button"
                 disabled={busyAction !== undefined || snapshot.parameters.length === 0}
               />
-              <fieldset className="parameter-import-exclusions" data-testid="parameter-export-exclusions">
-                <legend>Skip on export</legend>
+              <span className="parameter-files__hint">.json · .parm · .params</span>
+              </div>
+              <div className="parameter-files__skip" role="group" aria-label="Skip on save" data-testid="parameter-export-exclusions">
+                <span className="parameter-files__skip-label">Skip</span>
                 {([
                   { key: 'calibration', label: 'Calibration', title: 'Leave compass/accel/gyro offsets, scales, and AHRS board-level trims (per-airframe values) out of the backup.' },
                   { key: 'stream-rates', label: 'Stream rates', title: 'Leave the SRn_* MAVLink telemetry stream-rate group out of the backup.' },
@@ -852,7 +869,12 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                     <span>{option.label}</span>
                   </label>
                 ))}
-              </fieldset>
+              </div>
+            </section>
+
+            <section className="parameter-files__card" data-testid="parameter-import-card">
+              <h4 className="parameter-files__title">Import Params</h4>
+              <div className="parameter-files__actions">
               <button
                 data-testid="import-parameter-backup"
                 style={buttonStyle()}
@@ -860,11 +882,13 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                 disabled={busyAction !== undefined || snapshot.parameters.length === 0}
                 title="Import any ArduConfigurator JSON, Mission Planner .parm, or QGroundControl .params file."
               >
-                Import Backup
+                Import Params
               </button>
               {pasteParamsTrigger}
-              <fieldset className="parameter-import-exclusions" data-testid="parameter-import-exclusions">
-                <legend>Skip on import</legend>
+              <span className="parameter-files__hint">reads any of the three</span>
+              </div>
+              <div className="parameter-files__skip" role="group" aria-label="Skip on import" data-testid="parameter-import-exclusions">
+                <span className="parameter-files__skip-label">Skip</span>
                 {([
                   { key: 'calibration', label: 'Calibration', title: 'Skip compass/accel/gyro offsets, scales, and AHRS board-level trims — values you re-measure per airframe.' },
                   { key: 'stream-rates', label: 'Stream rates', title: 'Skip the SRn_* MAVLink telemetry stream-rate group.' },
@@ -880,22 +904,16 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                     <span>{option.label}</span>
                   </label>
                 ))}
-              </fieldset>
-              <button
-                style={buttonStyle('primary')}
-                onClick={() => void handleApplyAllParameterDrafts()}
-                disabled={busyAction !== undefined || !canApplyAllDraftParameters}
-              >
-                {busyAction === 'param:apply-all' ? applyAllBusyLabel : `Apply All (${stagedParameterDrafts.length})`}
-              </button>
-              <button
-                style={buttonStyle()}
-                onClick={handleDiscardAllParameterDrafts}
-                disabled={busyAction !== undefined || parameterDraftSummary.totalEntries === 0}
-              >
-                Discard All
-              </button>
-            </div>
+              </div>
+            </section>
+
+            {resetToDefaultsSlot ? (
+              <section className="parameter-files__card parameter-files__card--warning" data-testid="parameters-reset-row">
+                <h4 className="parameter-files__title parameter-files__title--warning">Warning!</h4>
+                <div className="parameter-files__actions">{resetToDefaultsSlot}</div>
+                <small className="parameter-files__note">Erases every parameter. It asks first; take a snapshot beforehand.</small>
+              </section>
+            ) : null}
           </div>
 
           {pasteParamsPanel}

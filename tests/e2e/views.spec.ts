@@ -715,7 +715,7 @@ test.describe('Parameters tab', () => {
     await expect(exportPicker).toHaveValue('')
     const optionLabels = await exportPicker.locator('option').allTextContents()
     expect(optionLabels).toEqual([
-      'Export…',
+      'Save Params',
       'ArduConfigurator JSON',
       'Mission Planner (.parm)',
       'QGroundControl (.params)'

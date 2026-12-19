@@ -37,9 +37,9 @@ export function describeGpsStatus(gps: GpsReceiverState | undefined, nowMs: numb
   const fixType = gps.fixType
   const fix = fixType === undefined ? '--' : FIX_LABELS[fixType] ?? `Fix type ${fixType}`
   const satellites = gps.satellitesVisible === undefined ? '--' : String(gps.satellitesVisible)
-  // HDOP is only meaningful with a 3D fix; below that ArduPilot sends a stale
-  // or maximum value.
-  const hdop = fixType !== undefined && fixType >= 3 && gps.hdop !== undefined ? gps.hdop.toFixed(1) : '--'
+  // Shown whenever the receiver is talking. With no fix and no satellites yet
+  // ArduPilot sends its "unknown" maximum, which reads 99.99, as in Mission Planner.
+  const hdop = gps.hdop === undefined ? '--' : gps.hdop >= 99.99 ? '99.99' : gps.hdop.toFixed(1)
   const satText = gps.satellitesVisible === undefined ? 'satellites --' : `${gps.satellitesVisible} satellite${gps.satellitesVisible === 1 ? '' : 's'}`
   return { live: true, fix, satellites, hdop, summary: `${fix} · ${satText} · HDOP ${hdop}` }
 }
