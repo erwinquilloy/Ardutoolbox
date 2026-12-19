@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import type { ParameterState } from '@arduconfig/ardupilot-core'
 import { StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
 
@@ -6,6 +6,7 @@ import {
   MIXER_PRESETS,
   boardIdFromBoardVersion,
   boardOutputLayout,
+  inferMixerSelection,
   mixerPlanWrites,
   planMixerPreset,
   type TwinThrust
@@ -31,10 +32,44 @@ export interface MixerPresetsViewProps {
 
 const FUNCTION_RE = /^SERVO(\d+)_FUNCTION$/
 
+const CHOICE_KEY = 'ardutoolbox.mixerPresetChoice'
+function readStoredChoice(): { presetId: string; thrust: TwinThrust } | undefined {
+  try {
+    const raw = window.sessionStorage.getItem(CHOICE_KEY)
+    if (!raw) return undefined
+    const parsed = JSON.parse(raw) as { presetId?: string; thrust?: TwinThrust }
+    if (!MIXER_PRESETS.some((p) => p.id === parsed.presetId)) return undefined
+    return { presetId: parsed.presetId as string, thrust: parsed.thrust === 'plain' ? 'plain' : 'differential' }
+  } catch {
+    return undefined
+  }
+}
+function writeStoredChoice(choice: { presetId: string; thrust: TwinThrust }): void {
+  try {
+    window.sessionStorage.setItem(CHOICE_KEY, JSON.stringify(choice))
+  } catch {
+    /* storage unavailable: the choice just won't outlive the card */
+  }
+}
+
 export function MixerPresetsView(props: MixerPresetsViewProps): ReactElement {
   const { boardVersion, parameters, onStage, onOpenMapping, wizard } = props
-  const [presetId, setPresetId] = useState<string>(MIXER_PRESETS[0].id)
-  const [thrust, setThrust] = useState<TwinThrust>('differential')
+  // The choice outlives this card: switching page and coming back must not reset
+  // it to the first preset. What the vehicle's outputs already spell out wins
+  // (that is what was written); otherwise the last pick this session.
+  const [presetId, setPresetIdState] = useState<string>(() => readStoredChoice()?.presetId ?? MIXER_PRESETS[0].id)
+  const [thrust, setThrustState] = useState<TwinThrust>(() => readStoredChoice()?.thrust ?? 'differential')
+  const choiceTouched = useRef(false)
+  const setPresetId = (id: string) => {
+    choiceTouched.current = true
+    setPresetIdState(id)
+    writeStoredChoice({ presetId: id, thrust })
+  }
+  const setThrust = (value: TwinThrust) => {
+    choiceTouched.current = true
+    setThrustState(value)
+    writeStoredChoice({ presetId, thrust: value })
+  }
 
   const { outputCount, currentFunctions } = useMemo(() => {
     const functions: Record<number, number> = {}
@@ -48,6 +83,14 @@ export function MixerPresetsView(props: MixerPresetsViewProps): ReactElement {
     }
     return { outputCount: count, currentFunctions: functions }
   }, [parameters])
+
+  // Once the parameters are in, open on the preset that was written.
+  const inferred = useMemo(() => inferMixerSelection(currentFunctions), [currentFunctions])
+  useEffect(() => {
+    if (choiceTouched.current || !inferred) return
+    setPresetIdState(inferred.presetId)
+    setThrustState(inferred.thrust)
+  }, [inferred])
 
   const layout = useMemo(() => boardOutputLayout(boardIdFromBoardVersion(boardVersion), outputCount), [boardVersion, outputCount])
   const preset = MIXER_PRESETS.find((p) => p.id === presetId) ?? MIXER_PRESETS[0]

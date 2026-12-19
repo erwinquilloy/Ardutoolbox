@@ -107,3 +107,19 @@ describe('mixer presets', () => {
     expect(single.assignments.find((a) => a.role === 'motor')!.functionValue).toBe(70)
   })
 })
+
+describe('inferMixerSelection', () => {
+  it('reads back a written delta wing, and a plain or differential twin', async () => {
+    const { inferMixerSelection } = await import('./mixer-presets')
+    expect(inferMixerSelection({ 1: 70, 2: 77, 3: 78, 4: 0 })).toEqual({ presetId: 'delta', thrust: 'differential' })
+    expect(inferMixerSelection({ 1: 73, 2: 74, 3: 77, 4: 78 })).toEqual({ presetId: 'delta-twin', thrust: 'differential' })
+    expect(inferMixerSelection({ 1: 70, 2: 70, 3: 77, 4: 78 })).toEqual({ presetId: 'delta-twin', thrust: 'plain' })
+    expect(inferMixerSelection({ 1: 70, 2: 4, 3: 19, 4: 21 })).toEqual({ presetId: 'conventional', thrust: 'differential' })
+    expect(inferMixerSelection({ 1: 70, 2: 4, 3: 79, 4: 80 })).toEqual({ presetId: 'vtail', thrust: 'differential' })
+  })
+  it('says nothing when nothing, or something unlike a preset, is assigned', async () => {
+    const { inferMixerSelection } = await import('./mixer-presets')
+    expect(inferMixerSelection({ 1: 0, 2: 0 })).toBeUndefined()
+    expect(inferMixerSelection({ 1: 70, 2: 77 })).toBeUndefined()
+  })
+})

@@ -92,6 +92,32 @@ export const MIXER_OWNED_FUNCTIONS: ReadonlySet<number> = new Set([
   33, 34, 35, 36, 37, 38, 39, 40
 ])
 
+/**
+ * Which preset the vehicle's outputs currently spell out, so the picker can open
+ * on what was written instead of on its first entry. Looks only at the functions a
+ * preset owns (MIXER_OWNED_FUNCTIONS) on outputs 1..N and needs them to equal one
+ * preset's roles exactly. Undefined when nothing, or something else, is assigned.
+ */
+export function inferMixerSelection(
+  currentFunctions: Readonly<Record<number, number>>
+): { presetId: string; thrust: TwinThrust } | undefined {
+  const owned = Object.values(currentFunctions)
+    .filter((fn) => MIXER_OWNED_FUNCTIONS.has(fn))
+    .sort((a, b) => a - b)
+  if (owned.length === 0) return undefined
+  const same = (left: readonly number[], right: readonly number[]) =>
+    left.length === right.length && left.every((value, index) => value === right[index])
+  for (const preset of MIXER_PRESETS) {
+    const differential = preset.roles.map((r) => r.functionValue).sort((a, b) => a - b)
+    if (same(owned, differential)) return { presetId: preset.id, thrust: 'differential' }
+    if (preset.twin) {
+      const plain = preset.roles.map((r) => (r.role === 'motor' ? THROTTLE.functionValue : r.functionValue)).sort((a, b) => a - b)
+      if (same(owned, plain)) return { presetId: preset.id, thrust: 'plain' }
+    }
+  }
+  return undefined
+}
+
 export interface OutputTimerInfo {
   channel: number
   /** e.g. 'TIM4'. Undefined when the board's table does not say. */
