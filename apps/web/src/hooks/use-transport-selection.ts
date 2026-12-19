@@ -410,6 +410,36 @@ export function useTransportSelection(webSerialSupported: boolean): TransportSel
     }
   }, [probeSerialPort])
 
+  // A board plugged in (or re-plugged) after the app started: the mount probe
+  // above ran once, before it existed, so Connect had no port. Probe again
+  // whenever the browser reports a serial port arriving or leaving.
+  useEffect(() => {
+    if (!webSerialSupported) return undefined
+    const serial = (navigator as unknown as {
+      serial?: { addEventListener?: (type: string, listener: () => void) => void; removeEventListener?: (type: string, listener: () => void) => void }
+    }).serial
+    if (!serial?.addEventListener) return undefined
+    let cancelled = false
+    const refresh = (): void => {
+      // Give the OS a moment to finish enumerating the new port.
+      setTimeout(() => {
+        if (cancelled) return
+        void probeSerialPort().then(({ port, matched }) => {
+          if (cancelled) return
+          setSelectedSerialPort(port)
+          setAutoReconnectAvailable(matched)
+        })
+      }, 400)
+    }
+    serial.addEventListener('connect', refresh)
+    serial.addEventListener('disconnect', refresh)
+    return () => {
+      cancelled = true
+      serial.removeEventListener?.('connect', refresh)
+      serial.removeEventListener?.('disconnect', refresh)
+    }
+  }, [probeSerialPort, webSerialSupported])
+
   const rememberSelectedSerialPort = useCallback((port: WebSerialPortLike) => {
     pickedSerialPortRef.current = port
     setSelectedSerialPort(port)

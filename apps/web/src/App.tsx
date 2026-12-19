@@ -3768,6 +3768,11 @@ export function App() {
           return
         }
       }
+      if (transportMode === 'web-serial' && !selectedSerialPortRef.current) {
+        // Plugged in after the page loaded (the port probe ran before it existed).
+        const fresh = await reacquireSerialPort()
+        if (fresh) selectedSerialPortRef.current = fresh
+      }
       if (transportMode === 'web-serial') {
         try {
           const grantedPorts = await getAvailableWebSerialPorts()

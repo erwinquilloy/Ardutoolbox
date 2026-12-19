@@ -165,6 +165,46 @@ function configurePermissions(window: BrowserWindow): void {
     return false
   })
 
+  // navigator.serial.requestPort() has no picker in Electron: without this
+  // handler the request is dropped and "Choose serial port" does nothing. The
+  // list is the ports present RIGHT NOW, so a board plugged in after the app
+  // started is offered too.
+  window.webContents.session.on('select-serial-port', (event, portList, webContents, callback) => {
+    event.preventDefault()
+    const parent = BrowserWindow.fromWebContents(webContents) ?? undefined
+    const label = (port: Electron.SerialPort): string =>
+      [port.portName, port.displayName].filter((part, index, all) => part && all.indexOf(part) === index).join(' · ') || port.portId
+    const ask = async (): Promise<string> => {
+      if (portList.length === 0) {
+        const options = {
+          type: 'info' as const,
+          buttons: ['OK'],
+          title: 'Choose serial port',
+          message: 'No serial port found.',
+          detail: 'Plug in the flight controller (close Mission Planner or any other app using it), then click Choose serial port again.'
+        }
+        if (parent) await dialog.showMessageBox(parent, options)
+        else await dialog.showMessageBox(options)
+        return ''
+      }
+      const shown = portList.slice(0, 8)
+      const options = {
+        type: 'question' as const,
+        buttons: [...shown.map(label), 'Cancel'],
+        defaultId: 0,
+        cancelId: shown.length,
+        title: 'Choose serial port',
+        message: 'Which serial port is the flight controller on?',
+        detail: portList.length > shown.length ? `${portList.length - shown.length} more ports are not shown.` : undefined
+      }
+      const { response } = parent ? await dialog.showMessageBox(parent, options) : await dialog.showMessageBox(options)
+      return response < shown.length ? shown[response]!.portId : ''
+    }
+    void ask()
+      .catch(() => '')
+      .then((portId) => callback(portId))
+  })
+
   window.webContents.session.setDevicePermissionHandler((details) => {
     if (details.deviceType !== 'serial') {
       return false
