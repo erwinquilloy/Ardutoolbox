@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NativeSocketsPlugin.class);
+        registerPlugin(NativeUsbPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

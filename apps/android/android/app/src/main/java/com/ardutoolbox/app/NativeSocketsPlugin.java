@@ -1,6 +1,7 @@
 package com.ardutoolbox.app;
 
 import android.util.Base64;
+import android.util.Log;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -48,6 +49,65 @@ public class NativeSocketsPlugin extends Plugin {
 
     private final Map<String, Conn> conns = new ConcurrentHashMap<>();
 
+    // Diagnostics, logged once a second to logcat (tag ArduSock).
+    private static final String TAG = "ArduSock";
+    private final java.util.concurrent.atomic.AtomicLong rxPackets = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong rxBytes = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong txPackets = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong txErrors = new java.util.concurrent.atomic.AtomicLong();
+    private Thread statsThread;
+    private final Map<Integer, java.util.concurrent.atomic.AtomicLong> rxIds = new ConcurrentHashMap<>();
+    private final Map<Integer, java.util.concurrent.atomic.AtomicLong> txIds = new ConcurrentHashMap<>();
+
+    /** Counts MAVLink message ids in a datagram (debug only; v1 and v2 framing). */
+    private void countIds(Map<Integer, java.util.concurrent.atomic.AtomicLong> into, byte[] d, int len) {
+        int i = 0;
+        while (i < len) {
+            int b = d[i] & 0xFF;
+            if (b == 0xFD && i + 10 <= len) {
+                int plen = d[i + 1] & 0xFF, incompat = d[i + 2] & 0xFF;
+                int id = (d[i + 7] & 0xFF) | ((d[i + 8] & 0xFF) << 8) | ((d[i + 9] & 0xFF) << 16);
+                into.computeIfAbsent(id, k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
+                i += 12 + plen + ((incompat & 1) != 0 ? 13 : 0);
+            } else if (b == 0xFE && i + 6 <= len) {
+                int plen = d[i + 1] & 0xFF, id = d[i + 5] & 0xFF;
+                into.computeIfAbsent(id, k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
+                i += 8 + plen;
+            } else {
+                i++;
+            }
+        }
+    }
+
+    private String dumpIds(Map<Integer, java.util.concurrent.atomic.AtomicLong> m) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<Integer, java.util.concurrent.atomic.AtomicLong> e : m.entrySet()) {
+            sb.append(e.getKey()).append('=').append(e.getValue().get()).append(' ');
+        }
+        return sb.toString();
+    }
+
+    private void startStats() {
+        if (statsThread != null) return;
+        statsThread = new Thread(() -> {
+            long lastRx = 0, lastTx = 0;
+            int statsTick = 0;
+            while (!conns.isEmpty()) {
+                try { Thread.sleep(1000); } catch (InterruptedException e) { return; }
+                long rx = rxPackets.get(), tx = txPackets.get();
+                Log.i(TAG, "rx=" + rx + " (+" + (rx - lastRx) + ") bytes=" + rxBytes.get() + " tx=" + tx + " (+" + (tx - lastTx) + ") txErr=" + txErrors.get());
+                lastRx = rx; lastTx = tx;
+                if (++statsTick % 5 == 0) {
+                    Log.i(TAG, "RXIDS " + dumpIds(rxIds));
+                    Log.i(TAG, "TXIDS " + dumpIds(txIds));
+                }
+            }
+            statsThread = null;
+        }, "ardusock-stats");
+        statsThread.setDaemon(true);
+        statsThread.start();
+    }
+
     private void emitStatus(String id, String kind, String text) {
         JSObject status = new JSObject();
         status.put("kind", kind);
@@ -64,6 +124,9 @@ public class NativeSocketsPlugin extends Plugin {
         event.put("id", id);
         event.put("data", Base64.encodeToString(data, 0, length, Base64.NO_WRAP));
         notifyListeners("frame", event);
+        rxPackets.incrementAndGet();
+        countIds(rxIds, data, length);
+        rxBytes.addAndGet(length);
     }
 
     @PluginMethod
@@ -90,6 +153,8 @@ public class NativeSocketsPlugin extends Plugin {
                     conn = openUdp(id, localPort, remoteHost, remotePort);
                 }
                 conns.put(id, conn);
+                Log.i(TAG, "open " + kind + " id=" + id + " local=" + localPort + " remote=" + remoteHost + ":" + remotePort);
+                startStats();
                 call.resolve();
                 emitStatus(id, "connected", null);
             } catch (Exception error) {
@@ -126,9 +191,14 @@ public class NativeSocketsPlugin extends Plugin {
                 try {
                     DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
                     socket.receive(packet);
-                    remote[0] = new InetSocketAddress(packet.getAddress(), packet.getPort());
+                    InetSocketAddress seen = new InetSocketAddress(packet.getAddress(), packet.getPort());
+                    if (remote[0] == null || !remote[0].equals(seen)) {
+                        Log.i(TAG, "UDP peer is now " + seen + " (local port " + socket.getLocalPort() + ")");
+                    }
+                    remote[0] = seen;
                     emitFrame(id, buffer, packet.getLength());
                 } catch (IOException error) {
+                    Log.w(TAG, "udp reader ended: " + error);
                     if (!conn.closed) {
                         emitStatus(id, "error", error.getMessage() == null ? "UDP socket error." : error.getMessage());
                     }
@@ -189,8 +259,12 @@ public class NativeSocketsPlugin extends Plugin {
         conn.writer.execute(() -> {
             try {
                 conn.send(bytes);
+                txPackets.incrementAndGet();
+                countIds(txIds, bytes, bytes.length);
                 call.resolve();
             } catch (Exception error) {
+                txErrors.incrementAndGet();
+                Log.w(TAG, "send failed: " + error);
                 call.reject(error.getMessage() == null ? "Send failed." : error.getMessage());
             }
         });

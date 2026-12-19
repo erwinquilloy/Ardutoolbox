@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
+import { installAndroidUsb } from './android-usb'
 import type { DesktopSocketApi, DesktopSocketOpenOptions } from './desktop-bridge'
 
 // Android app (Capacitor): installs the same `window.arduconfigDesktop.socket`
@@ -42,6 +43,7 @@ export function installAndroidBridge(): void {
   // The app is bundled, so a web service worker only risks serving a stale copy.
   void navigator.serviceWorker?.getRegistrations().then((registrations) => registrations.forEach((r) => void r.unregister()))
   void globalThis.caches?.keys().then((keys) => keys.forEach((key) => void globalThis.caches.delete(key)))
+  installAndroidUsb()
   const plugin = registerPlugin<NativeSocketsPlugin>('NativeSockets')
   const frameSinks = new Map<string, (frame: Uint8Array) => void>()
   const statusSinks = new Map<string, (status: unknown) => void>()
