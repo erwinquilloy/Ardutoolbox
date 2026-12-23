@@ -1,6 +1,6 @@
 {
   "name": "@arduconfig/android",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Ardutoolbox for Android: a Capacitor shell around the web app with native UDP, TCP and USB serial.",
   "scripts": {

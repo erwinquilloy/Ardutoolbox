@@ -354,6 +354,7 @@ import { ParametersSection } from './sections/ParametersSection'
 import { PortsSection } from './sections/PortsSection'
 import { PresetsSection } from './sections/PresetsSection'
 import { ReceiverSection } from './sections/ReceiverSection'
+import { RECEIVER_SETUP_BUSY_KEY, ReceiverSetupCard } from './sections/ReceiverSetupCard'
 import { SnapshotsSection } from './sections/SnapshotsSection'
 import { NotificationAlertsCard } from './sections/NotificationAlertsCard'
 import { RelaysView } from './views/RelaysView'
@@ -10289,6 +10290,18 @@ export function App() {
                         // to discover it two tabs over.
                         compassLocationSlot={
                           runtime ? <CalibrationLocationButton snapshot={snapshot} runtime={runtime} /> : undefined
+                        }
+                        receiverSlot={
+                          snapshot.vehicle?.vehicle !== 'ArduSub' ? (
+                            <ReceiverSetupCard
+                              snapshot={snapshot}
+                              serialPorts={serialPortViewModels}
+                              canApplyDraftParameters={canApplyDraftParameters}
+                              busyAction={busyAction}
+                              rebootPending={parameterFollowUp?.requiresReboot ?? false}
+                              onApply={(drafts) => handleApplyScopedParameterDrafts(drafts, RECEIVER_SETUP_BUSY_KEY, 'Receiver')}
+                            />
+                          ) : undefined
                         }
                         maidenFlightSlot={
                           <MaidenFlightCard

@@ -26183,3 +26183,216 @@ a.workspace-nav__item {
   font-size: var(--text-sm);
   font-style: italic;
 }
+
+/* Receiver step: "Which receiver do you have?" (ReceiverSetupCard). */
+.receiver-setup {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.receiver-setup p {
+  margin: 0;
+}
+
+.receiver-setup .receiver-setup__top p,
+.receiver-setup .receiver-setup__note {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.receiver-setup__kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 6px;
+}
+
+.receiver-setup__kind,
+.receiver-setup__segments button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: 500 14px var(--font-ui);
+  cursor: pointer;
+}
+
+.receiver-setup__kind {
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  text-align: left;
+}
+
+.receiver-setup__kind small,
+.receiver-setup__segments small {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.receiver-setup__kind:hover,
+.receiver-setup__segments button:hover {
+  border-color: var(--accent);
+}
+
+.receiver-setup__kind.is-set,
+.receiver-setup__segments button.is-set {
+  background: var(--accent-weak);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.receiver-setup__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.receiver-setup__field {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.receiver-setup__field > span {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.receiver-setup__field select {
+  max-width: 100%;
+  min-height: 36px;
+}
+
+.receiver-setup__segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.receiver-setup__segments button {
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+/* Two classes deep: .setup-wizard__detail p sets a colour of its own. */
+.receiver-setup .receiver-setup__missing {
+  color: var(--warning);
+}
+
+.receiver-setup .receiver-setup__all-set {
+  color: var(--success);
+}
+
+.receiver-setup__rows {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.receiver-setup__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: baseline;
+}
+
+.receiver-setup__row code,
+.receiver-setup__value {
+  color: var(--text-muted);
+  font-family: var(--font-data);
+  font-size: 13px;
+}
+
+.receiver-setup__value {
+  order: 3;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.receiver-setup__value b,
+.receiver-setup__change i {
+  color: var(--accent-strong);
+  font-style: normal;
+}
+
+.receiver-setup__change {
+  display: grid;
+  gap: 3px;
+  order: 2;
+  min-width: 0;
+}
+
+.receiver-setup__change small {
+  margin-left: 4px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.receiver-setup__notes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.receiver-setup__notes .is-warning,
+.receiver-setup__reboot-note {
+  color: var(--warning);
+}
+
+.receiver-setup__reboot-note {
+  font-size: var(--text-sm);
+}
+
+.receiver-setup__all {
+  display: grid;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.receiver-setup__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.receiver-setup__toggle {
+  margin-left: auto;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: 400 13.5px var(--font-ui);
+  cursor: pointer;
+}
+
+.receiver-setup__toggle:hover {
+  color: var(--text);
+}
+
+@media (max-width: 700px) {
+  .receiver-setup__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .receiver-setup__value {
+    order: 2;
+  }
+
+  .receiver-setup__change {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+}

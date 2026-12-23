@@ -15,6 +15,11 @@ describe('draftNeedsReboot', () => {
       expect(draftNeedsReboot({ id: 'SERVO3_FUNCTION', nextValue: fn, definition: flagged }, 5)).toBe(true)
     }
   })
+  it('asks when the ELRS baud option changes, and for no other receiver option', () => {
+    expect(draftNeedsReboot({ id: 'RC_OPTIONS', currentValue: 32, nextValue: 32 + 8192 }, 0)).toBe(true)
+    expect(draftNeedsReboot({ id: 'RC_OPTIONS', currentValue: 32 + 8192, nextValue: 32 }, 0)).toBe(true)
+    expect(draftNeedsReboot({ id: 'RC_OPTIONS', currentValue: 8192, nextValue: 8192 + 256 }, 0)).toBe(false)
+  })
   it('leaves every other reboot-flagged parameter alone', () => {
     expect(draftNeedsReboot({ id: 'MOT_PWM_TYPE', nextValue: 5, definition: flagged }, 0)).toBe(true)
     expect(draftNeedsReboot({ id: 'SERIAL1_PROTOCOL', nextValue: 23, definition: {} }, 5)).toBe(false)

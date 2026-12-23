@@ -654,4 +654,27 @@ test.describe('Guided setup flow', () => {
     }
     expect(errors, `console errors while walking the flow:\n${errors.join('\n')}`).toEqual([])
   })
+
+  test('the Receiver step writes RC_OPTIONS and the port for the chosen receiver', async ({ page }) => {
+    await openGuidedSetup(page, 'radio')
+    const card = page.getByTestId('receiver-setup-card')
+    await expect(card).toBeVisible()
+
+    // F.Port on a UART: the wiring decides SERIALn_OPTIONS, so nothing can be
+    // staged before it is picked. The FrSky telemetry port left on SERIAL1 would
+    // keep the passthrough telemetry off, so it is switched to None.
+    await page.getByTestId('receiver-setup-kind-fport').click()
+    await page.getByTestId('receiver-setup-port').selectOption('4')
+    await expect(page.getByTestId('receiver-setup-apply')).toBeDisabled()
+    await page.locator('[data-testid^="receiver-setup-wiring-"]').first().click()
+    await expect(page.getByTestId('receiver-setup-apply')).toBeEnabled()
+    await expect(page.getByTestId('receiver-setup-row-SERIAL4_OPTIONS')).toBeVisible()
+
+    // CRSF / ELRS: written to the board, then the app's own reboot prompt.
+    await page.getByTestId('receiver-setup-kind-crsf').click()
+    await expect(page.getByTestId('receiver-setup-row-RC_OPTIONS')).toContainText('8960')
+    await page.getByTestId('receiver-setup-apply').click()
+    await expect(page.getByTestId('receiver-setup-all-set')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('workspace-note-reboot')).toBeVisible()
+  })
 })

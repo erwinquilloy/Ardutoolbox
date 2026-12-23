@@ -33,6 +33,8 @@ export interface SetupWizardDetailProps {
    *  control needs the runtime (it streams synthetic GPS_INPUT), which this
    *  presentational component must not import — hence a slot. */
   compassLocationSlot?: ReactNode
+  /** The "Which receiver do you have?" card, on the receiver step only. */
+  receiverSlot?: ReactNode
   /** The "read the first flight's log" card, rendered on the maiden step only. */
   maidenFlightSlot?: ReactNode
   /** Hover-throttle learning + the throttle-controller card, on the hover step only. */
@@ -49,6 +51,7 @@ export function SetupWizardDetail({
   selectedSetupSection,
   snapshot,
   compassLocationSlot,
+  receiverSlot,
   maidenFlightSlot,
   hoverSlot,
   filtersSlot,
@@ -65,6 +68,7 @@ export function SetupWizardDetail({
       {/* The work: whatever the step does on this page. Rendered only when
           there is something, so a step without work stays one column. */}
       {(selectedSetupSection.id === 'compass' && compassLocationSlot) ||
+      (selectedSetupSection.id === 'radio' && receiverSlot) ||
       (selectedSetupSection.id === 'maiden' && maidenFlightSlot) ||
       (selectedSetupSection.id === 'hover' && hoverSlot) ||
       (selectedSetupSection.id === 'filters' && filtersSlot) ||
@@ -75,6 +79,12 @@ export function SetupWizardDetail({
           {selectedSetupSection.id === 'compass' && compassLocationSlot ? (
             <div className="setup-wizard__compass-location" data-testid="setup-wizard-compass-location">
               {compassLocationSlot}
+            </div>
+          ) : null}
+
+          {selectedSetupSection.id === 'radio' && receiverSlot ? (
+            <div className="setup-wizard__receiver" data-testid="setup-wizard-receiver">
+              {receiverSlot}
             </div>
           ) : null}
 

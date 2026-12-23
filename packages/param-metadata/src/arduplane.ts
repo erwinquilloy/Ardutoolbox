@@ -3765,6 +3765,39 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       options: enumOptions(ARDUCOPTER_RC_OPTIONS_BIT_LABELS),
       notes: advancedReceiverNotes
     },
+    // RC receiver protocol allow-list (bitmask). @Bitmask verbatim from
+    // libraries/AP_RCProtocol/AP_RCProtocol.cpp. Bit 0 = All (auto-detect any);
+    // to pin one protocol, clear All and set just its bit (e.g. CRSF = bit 9 =
+    // 512, the usual choice for CRSF/ELRS).
+    RC_PROTOCOLS: {
+      id: 'RC_PROTOCOLS',
+      label: 'RC protocols',
+      description:
+        'Which RC receiver protocols the autopilot will accept. Leave "All" to auto-detect, or select a single protocol to avoid mis-detection (CRSF covers ELRS/TBS Crossfire). Reboot required.',
+      category: 'radio',
+      rebootRequired: true,
+      bitmask: true,
+      options: [
+        { value: 0, label: 'All (auto-detect)' },
+        { value: 1, label: 'PPM' },
+        { value: 2, label: 'IBUS' },
+        { value: 3, label: 'SBUS' },
+        { value: 4, label: 'SBUS (non-inverted)' },
+        { value: 5, label: 'DSM' },
+        { value: 6, label: 'SUMD' },
+        { value: 7, label: 'SRXL' },
+        { value: 8, label: 'SRXL2' },
+        { value: 9, label: 'CRSF' },
+        { value: 10, label: 'ST24' },
+        { value: 11, label: 'FPort' },
+        { value: 12, label: 'FPort2' },
+        { value: 13, label: 'FastSBUS' },
+        { value: 14, label: 'DroneCAN' },
+        { value: 15, label: 'Ghost' },
+        { value: 16, label: 'MAVLink Radio' },
+        { value: 18, label: 'SITL UDP' }
+      ]
+    },
     RC_SPEED: {
       id: 'RC_SPEED',
       label: 'RC Input Rate (legacy)',
