@@ -12,6 +12,7 @@ import { listBoardFirmware, listDronecanNodeFirmware, downloadFirmwareApj, firmw
 import { NativeSocketManager, type SocketOpenOptions } from './native-socket-manager.js'
 import { confinedExistingPath } from './save-path.js'
 import { noteRunVersion, scheduleUpdateCheck, takeWhatsNew } from './auto-update.js'
+import { isDfuBootloader, PickedUsbDevices, usbDeviceLabel } from './usb-picker.js'
 import { startHostedWebUi, type HostedWebUi } from './web-ui-server.js'
 
 const DESKTOP_DEV_SERVER_URL = process.env.ARDUCONFIG_DESKTOP_DEV_SERVER_URL
@@ -158,7 +159,7 @@ function configurePermissions(window: BrowserWindow): void {
   const allowedOriginPrefixes = ['http://127.0.0.1:', 'http://localhost:']
 
   window.webContents.session.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
-    if (permission === 'serial') {
+    if (permission === 'serial' || permission === 'usb') {
       return isAllowedOrigin(requestingOrigin, allowedOriginPrefixes)
     }
 
@@ -205,12 +206,53 @@ function configurePermissions(window: BrowserWindow): void {
       .then((portId) => callback(portId))
   })
 
+  // The same for navigator.usb.requestDevice(), which the .hex flash uses to
+  // find a board in DFU mode: without this handler every request ends in "No
+  // device selected".
+  const pickedUsbDevices = new PickedUsbDevices()
+  window.webContents.session.on('select-usb-device', (event, details, callback) => {
+    event.preventDefault()
+    const deviceList = details.deviceList.filter(isDfuBootloader)
+    const ask = async (): Promise<string | undefined> => {
+      if (deviceList.length === 0) {
+        await dialog.showMessageBox(window, {
+          type: 'info',
+          buttons: ['OK'],
+          title: 'Choose DFU device',
+          message: 'No board in DFU mode found.',
+          detail:
+            'Hold the BOOT (DFU) button on the flight controller while plugging in USB, then start the flash again. ' +
+            'On Windows the board also needs the WinUSB driver, which Zadig can install.'
+        })
+        return undefined
+      }
+      const shown = deviceList.slice(0, 8)
+      const { response } = await dialog.showMessageBox(window, {
+        type: 'question',
+        buttons: [...shown.map(usbDeviceLabel), 'Cancel'],
+        defaultId: 0,
+        cancelId: shown.length,
+        title: 'Choose DFU device',
+        message: 'Which USB device is the flight controller in DFU mode?',
+        detail: deviceList.length > shown.length ? `${deviceList.length - shown.length} more devices are not shown.` : undefined
+      })
+      const device = shown[response]
+      if (device) pickedUsbDevices.add(device)
+      return device?.deviceId
+    }
+    void ask()
+      .catch(() => undefined)
+      .then((deviceId) => callback(deviceId))
+  })
+
   window.webContents.session.setDevicePermissionHandler((details) => {
-    if (details.deviceType !== 'serial') {
+    if (!isAllowedOrigin(details.origin, allowedOriginPrefixes)) {
       return false
     }
-
-    return isAllowedOrigin(details.origin, allowedOriginPrefixes)
+    if (details.deviceType === 'usb') {
+      return pickedUsbDevices.has(details.device as Electron.USBDevice)
+    }
+    return details.deviceType === 'serial'
   })
 }
 

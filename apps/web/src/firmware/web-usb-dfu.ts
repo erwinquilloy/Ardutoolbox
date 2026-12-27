@@ -137,6 +137,15 @@ async function openDfuInterface(device: UsbDeviceLike): Promise<OpenDfuInterface
     await device.close().catch(() => undefined)
     throw new Error('No DFU interface found on this USB device. Is the board in DFU mode (re-plugged into the bootloader)?')
   }
+  // A board's bootloader does nothing but DFU. Laptop webcams and other gear
+  // also carry a DFU interface, next to their own; without a flash map the flash
+  // would mass-erase them, so stop before touching one.
+  if (config?.interfaces.some((candidate) => candidate.alternates.some((alt) => alt.interfaceClass !== DFU_INTERFACE_CLASS))) {
+    await device.close().catch(() => undefined)
+    throw new Error(
+      `${device.productName?.trim() || 'That USB device'} is not a flight controller in DFU mode, so nothing was written. Pick the board's bootloader (for example "STM32 BOOTLOADER").`
+    )
+  }
   await device.claimInterface(interfaceNumber)
   if (alternate.alternateSetting !== 0) {
     await device.selectAlternateInterface(interfaceNumber, alternate.alternateSetting)
