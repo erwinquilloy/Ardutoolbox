@@ -47,6 +47,10 @@ const FLASH_WORD_BYTES = 32
 // asks for a shorter wait than that, so a board still busy after the wait it
 // asked for is usually just erasing; a CLRSTATUS then is stalled.
 const ERASE_WEDGED_AFTER_MS = 10_000
+// The wait an STM32F405 asks for after a mass erase, and the wait it needs
+// (datasheet: up to 32 s). Both values are dfu-util's.
+const MASS_ERASE_FALSE_WAIT_MS = 100
+const MASS_ERASE_WAIT_MS = 35_000
 
 // DfuSe command bytes (download to block 0 = command channel).
 const DFUSE_SET_ADDRESS = 0x21
@@ -318,6 +322,12 @@ export class DfuSeDevice {
    */
   private async pollUntilIdle(kind: 'command' | 'erase' | 'mass-erase' | 'block' = 'command'): Promise<DfuStatus> {
     let status = await this.getStatusTolerant()
+    // The STM32F405 asks for 100 ms after a mass erase that can take 32 s, and
+    // fails the status request if it is polled meanwhile. dfu-util has the same rule.
+    if (kind === 'mass-erase' && status.state === STATE_DFU_DNBUSY && status.pollTimeoutMs === MASS_ERASE_FALSE_WAIT_MS) {
+      await this.sleep(MASS_ERASE_WAIT_MS)
+      status = await this.getStatusTolerant()
+    }
     const started = Date.now()
     let waitedMs = 0
     while (
@@ -611,7 +621,7 @@ export class DfuSeDevice {
           .map((sector) => sector.start)
         await this.eraseSectors(all, kept, onProgress)
       } else {
-        onProgress?.({ phase: 'erase', ratio: 0, label: 'Erasing the whole chip' })
+        onProgress?.({ phase: 'erase', ratio: 0, label: 'Erasing the whole chip (up to 35 seconds)' })
         await this.massErase()
         onProgress?.({ phase: 'erase', ratio: 1, label: 'Erased the whole chip' })
       }
@@ -622,7 +632,7 @@ export class DfuSeDevice {
       // the written image is corrupt and fails verify. Fall back to a mass-erase
       // (same as the full-erase-without-a-layout path) rather than silently
       // programming onto un-erased flash.
-      onProgress?.({ phase: 'erase', ratio: 0, label: 'Erasing the whole chip (the board gave no sector map)' })
+      onProgress?.({ phase: 'erase', ratio: 0, label: 'Erasing the whole chip (the board gave no sector map; up to 35 seconds)' })
       await this.massErase()
       onProgress?.({ phase: 'erase', ratio: 1, label: 'Erased the whole chip' })
     } else {

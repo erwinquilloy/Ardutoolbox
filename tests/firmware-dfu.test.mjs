@@ -267,6 +267,32 @@ test('DfuSeDevice.flash: full erase falls back to a mass-erase when the layout i
   assert.equal(erases[0].data.length, 1, 'mass erase carries no address')
 })
 
+test('DfuSeDevice.flash: a mass erase is not polled before an STM32F405 can answer', async () => {
+  // The F405 asks for 100 ms, then fails every status request until it is done.
+  const mock = mockDfu()
+  const { controlOut, controlIn } = mock.iface
+  let now = 0
+  let erasedAt = 0
+  let announced = false
+  mock.iface.controlOut = async (request, value, data) => {
+    await controlOut(request, value, data)
+    if (request === 1 && value === 0 && data.length === 1 && data[0] === 0x41) erasedAt = now + 32_000
+  }
+  mock.iface.controlIn = async (request, value, length) => {
+    if (request === 3 && now < erasedAt) {
+      if (announced) throw new DOMException('A transfer error has occurred.', 'NetworkError')
+      announced = true
+      return new Uint8Array([0, 100, 0, 0, 4, 0])
+    }
+    return controlIn(request, value, length)
+  }
+  const device = new DfuSeDevice(mock.iface, [], 2048, async (ms) => {
+    now += ms
+  })
+  await device.flash([{ address: 0x08000000, data: new Uint8Array(64).fill(0xab) }], undefined, { fullErase: true })
+  assert.ok(announced && now >= 32_000)
+})
+
 test('DfuSeDevice.flash: a partial erase with no sector map falls back to a mass-erase (never programs un-erased flash)', async () => {
   const mock = mockDfu()
   const device = new DfuSeDevice(mock.iface, [], 2048) // no memory layout

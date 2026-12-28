@@ -27,6 +27,12 @@ const DFU_FUNCTIONAL_DESCRIPTOR = 0x21
 const DEFAULT_TRANSFER_SIZE = 2048
 const GET_DESCRIPTOR = 0x06
 const CONFIGURATION_DESCRIPTOR = 0x0200
+const STRING_DESCRIPTOR = 0x0300
+const INTERFACE_DESCRIPTOR_TYPE = 0x04
+const CONFIGURATION_HEADER_BYTES = 9
+const MAX_CONFIGURATION_BYTES = 4096
+// String languages to ask for: 0 as INAV and Betaflight do, then US English.
+const STRING_LANGUAGES = [0, 0x0409]
 
 // Minimal WebUSB shims — lib.dom's WebUSB types aren't guaranteed in this
 // tsconfig, and we only touch a small slice of the surface.
@@ -108,7 +114,7 @@ interface OpenDfuInterface {
 
 /** Find the DFU interface (preferring the internal-flash alt), claim it, and
  *  wire up class control transfers. */
-async function openDfuInterface(device: UsbDeviceLike): Promise<OpenDfuInterface> {
+async function openDfuInterface(device: UsbDeviceLike, log: (line: string) => void): Promise<OpenDfuInterface> {
   await device.open()
   if (!device.configuration) {
     await device.selectConfiguration(1)
@@ -147,6 +153,21 @@ async function openDfuInterface(device: UsbDeviceLike): Promise<OpenDfuInterface
     )
   }
   await device.claimInterface(interfaceNumber)
+  const descriptors = await readConfigurationDescriptor(device).catch((caught: unknown) => {
+    log(`[dfu] could not read the configuration descriptor: ${String(caught)}`)
+    return new Uint8Array(0)
+  })
+  // The interface name is the board's flash map. Chromium often leaves it empty
+  // (the Windows desktop app does); without it the flash can only mass-erase,
+  // so ask the board itself, as INAV and webdfu do.
+  if (!(alternate.interfaceName ?? '').startsWith('@')) {
+    const named = await readDfuAlternateNames(device, interfaceNumber, descriptors, log)
+    const best = named.find((alt) => alt.interfaceName?.startsWith('@Internal Flash')) ?? named.find((alt) => alt.interfaceName?.startsWith('@'))
+    if (best) {
+      alternate = best
+      log('[dfu] flash map read from the board (the browser gave none)')
+    }
+  }
   if (alternate.alternateSetting !== 0) {
     await device.selectAlternateInterface(interfaceNumber, alternate.alternateSetting)
   }
@@ -176,7 +197,7 @@ async function openDfuInterface(device: UsbDeviceLike): Promise<OpenDfuInterface
     }
   }
 
-  const transferSize = await readTransferSize(device).catch(() => DEFAULT_TRANSFER_SIZE)
+  const transferSize = transferSizeFrom(descriptors)
   return {
     device,
     iface,
@@ -189,29 +210,85 @@ async function openDfuInterface(device: UsbDeviceLike): Promise<OpenDfuInterface
   }
 }
 
-/** Read wTransferSize from the DFU functional descriptor; default 2048 (STM32). */
-async function readTransferSize(device: UsbDeviceLike): Promise<number> {
+async function readDescriptor(device: UsbDeviceLike, value: number, index: number, length: number): Promise<Uint8Array> {
   const result = await device.controlTransferIn(
-    { requestType: 'standard', recipient: 'device', request: GET_DESCRIPTOR, value: CONFIGURATION_DESCRIPTOR, index: 0 },
-    4096
+    { requestType: 'standard', recipient: 'device', request: GET_DESCRIPTOR, value, index },
+    length
   )
   if (result.status !== 'ok' || !result.data) {
-    return DEFAULT_TRANSFER_SIZE
+    throw new Error(`GET_DESCRIPTOR 0x${value.toString(16)} failed (${result.status ?? 'no status'})`)
   }
-  const blob = new Uint8Array(result.data.buffer, result.data.byteOffset, result.data.byteLength)
-  let i = 0
-  while (i + 1 < blob.length) {
-    const bLength = blob[i]
-    if (bLength < 2) {
-      break
-    }
-    if (blob[i + 1] === DFU_FUNCTIONAL_DESCRIPTOR && i + 7 <= blob.length) {
-      const transferSize = blob[i + 5] | (blob[i + 6] << 8)
-      return transferSize > 0 ? transferSize : DEFAULT_TRANSFER_SIZE
-    }
-    i += bLength
+  return new Uint8Array(result.data.buffer, result.data.byteOffset, result.data.byteLength)
+}
+
+/** The whole configuration descriptor: its header says how long it is. */
+async function readConfigurationDescriptor(device: UsbDeviceLike): Promise<Uint8Array> {
+  const header = await readDescriptor(device, CONFIGURATION_DESCRIPTOR, 0, CONFIGURATION_HEADER_BYTES)
+  const total = header.length >= 4 ? header[2] | (header[3] << 8) : 0
+  return readDescriptor(device, CONFIGURATION_DESCRIPTOR, 0, Math.min(Math.max(total, 255), MAX_CONFIGURATION_BYTES))
+}
+
+/** The descriptors packed one after another inside a configuration descriptor. */
+function splitDescriptors(blob: Uint8Array): Uint8Array[] {
+  const parts: Uint8Array[] = []
+  for (let i = 0; i + 1 < blob.length && blob[i] >= 2; i += blob[i]) {
+    parts.push(blob.subarray(i, i + blob[i]))
   }
-  return DEFAULT_TRANSFER_SIZE
+  return parts
+}
+
+/** wTransferSize from the DFU functional descriptor; default 2048 (STM32). */
+function transferSizeFrom(descriptors: Uint8Array): number {
+  const functional = splitDescriptors(descriptors).find((part) => part[1] === DFU_FUNCTIONAL_DESCRIPTOR && part.length >= 7)
+  return (functional && functional[5] | (functional[6] << 8)) || DEFAULT_TRANSFER_SIZE
+}
+
+async function readString(device: UsbDeviceLike, stringIndex: number): Promise<string> {
+  let failure: unknown
+  for (const language of STRING_LANGUAGES) {
+    try {
+      const bytes = await readDescriptor(device, STRING_DESCRIPTOR | stringIndex, language, 255)
+      // Some STM32 bootloaders report a wrong bLength; never read past what arrived.
+      const end = Math.min(bytes[0] ?? 0, bytes.length)
+      let text = ''
+      for (let i = 2; i + 1 < end; i += 2) {
+        text += String.fromCharCode(bytes[i] | (bytes[i + 1] << 8))
+      }
+      text = text.replace(/[^\x20-\x7e]+/g, '')
+      if (text) {
+        return text
+      }
+    } catch (caught) {
+      failure = caught
+    }
+  }
+  throw failure ?? new Error(`string ${stringIndex} is empty`)
+}
+
+/** The DFU alternates of one interface, with the names the board gives them. */
+async function readDfuAlternateNames(
+  device: UsbDeviceLike,
+  interfaceNumber: number,
+  descriptors: Uint8Array,
+  log: (line: string) => void
+): Promise<UsbAlternateInterface[]> {
+  const alternates: UsbAlternateInterface[] = []
+  for (const part of splitDescriptors(descriptors)) {
+    if (part[1] !== INTERFACE_DESCRIPTOR_TYPE || part.length < 9 || part[2] !== interfaceNumber) {
+      continue
+    }
+    const [, , , alternateSetting, , interfaceClass, interfaceSubclass, , stringIndex] = part
+    if (interfaceClass !== DFU_INTERFACE_CLASS || interfaceSubclass !== DFU_INTERFACE_SUBCLASS || stringIndex === 0) {
+      continue
+    }
+    try {
+      const interfaceName = await readString(device, stringIndex)
+      alternates.push({ alternateSetting, interfaceClass, interfaceSubclass, interfaceName })
+    } catch (caught) {
+      log(`[dfu] could not read the name of alternate ${alternateSetting}: ${String(caught)}`)
+    }
+  }
+  return alternates
 }
 
 /**
@@ -242,7 +319,7 @@ export async function flashSegmentsOverDfu(
 ): Promise<{ deviceName: string; transferSize: number }> {
   const log = options?.log ?? ((line: string) => console.info(line))
   const device = await requestDfuDevice()
-  const open = await openDfuInterface(device)
+  const open = await openDfuInterface(device, log)
   // Waits run on a worker's clock so the flash keeps pace in a background tab.
   const clock = createDfuClock()
   try {
